@@ -47,6 +47,7 @@ input:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px rgba(245,158,11
       <img src="https://www.netubex.com/rapfavicon.ico" alt="RAPIDOFLY">
       <h1>RAPIDO<span>FLY</span></h1>
     </div>
+
     <h2 id="authTitle">Bienvenue !</h2>
     <p class="sub" id="authSubtitle">Connectez-vous à votre compte RAPIDOFLY</p>
 
@@ -118,7 +119,6 @@ function showAuth(mode) {
 loginTab.addEventListener("click", () => showAuth("login"));
 registerTab.addEventListener("click", () => showAuth("register"));
 
-// ✅ Redirection interne (reste dans le conteneur TWA)
 function goToApp() { window.location.replace("/"); }
 
 async function submitAuth(endpoint, data, form) {
@@ -162,7 +162,6 @@ registerForm.addEventListener("submit", e => {
   if (firstName.length < 2) return void (authError.textContent = "Entrez votre prénom (2 caractères minimum).");
   if (!validatePhone(phone)) return void (authError.textContent = "Entrez les 9 chiffres de votre numéro RDC.");
   if (password.length < 8) return void (authError.textContent = "Le mot de passe doit contenir au moins 8 caractères.");
-  // ⚠️ Le backend attend "243" + 9 chiffres = 12 chiffres
   submitAuth("register", { firstName, phone: "243" + phone, password }, registerForm);
 });
 
@@ -181,7 +180,7 @@ loginForm.addEventListener("submit", e => {
   });
 });
 
-// ✅ Vérifie session → si déjà connecté, va à l'app
+// Vérifie session → si déjà connecté, redirige vers l'app
 (async function checkExistingSession() {
   try {
     const r = await fetch("/api/auth/me", { credentials: "same-origin" });

@@ -79,7 +79,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .sheet.on{display:flex}
 .sheet-box{background:#0b1326;width:100%;max-width:460px;max-height:94vh;border-radius:26px;padding:14px 16px 18px;overflow-y:auto;border:1px solid rgba(148,163,184,.18)}
 .sheet-title{font-size:17px;font-weight:900;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.prod-modal-grid{display:flex;flex-direction:column;gap:14px}
+.prod-modal-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;align-items:start}
 .prod-modal-media{width:100%;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#111c33;position:relative}
 .prod-modal-media img{width:100%;height:100%;object-fit:cover;display:block}
 .prod-modal-media.no-img{background:linear-gradient(135deg,#162033,#0b1326 60%,#1a2540);display:flex;align-items:center;justify-content:center}
@@ -87,6 +87,8 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .prod-modal-name{font-size:20px;font-weight:900;margin-bottom:8px}
 .prod-modal-price{font-size:26px;font-weight:900;color:#f59e0b;padding-top:6px;border-top:1px solid rgba(148,163,184,.18)}
 .prod-modal-unit{font-size:12px;color:var(--mut);font-weight:700;margin-top:2px}
+.prod-modal-discount{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;background:rgba(22,163,74,.18);border:1px solid rgba(34,197,94,.45);color:#4ade80;font-size:11px;font-weight:900}
+.prod-modal-old{font-size:12px;color:var(--mut);text-decoration:line-through;font-weight:700}
 .prod-modal-desc{font-size:12px;color:#cbd5e1;line-height:1.4;margin-top:8px}
 .prod-modal-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:14px}
 .pm-qty{display:flex;align-items:center;justify-content:space-between;background:#111c33;border:1px solid rgba(148,163,184,.22);border-radius:14px;padding:4px;height:48px}
@@ -329,7 +331,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .auth-btn{width:100%;padding:14px;border-radius:13px;font-weight:900;font-size:14px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;margin-top:8px}
 
 /* ===== IA UI PREMIUM ===== */
-.ia-full{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;overflow:hidden;background:#04070f;transform:translateY(-100%);visibility:hidden;transition:transform .26s cubic-bezier(.22,1,.36,1),visibility .26s;will-change:transform}
+.ia-full{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;overflow:hidden;background:#04070f;transform:translateY(-100%);visibility:hidden;transition:transform .55s cubic-bezier(.22,1,.36,1),visibility .55s;will-change:transform}
 .ia-full.on{transform:translateY(0);visibility:visible}
 .ia-full.dragging{transition:none}
 .ia-bg{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 35% at 15% 0%,rgba(245,158,11,.55),transparent 60%),radial-gradient(ellipse 55% 30% at 100% 12%,rgba(245,158,11,.30),transparent 65%),radial-gradient(ellipse 70% 45% at 50% 100%,rgba(234,88,12,.35),transparent 65%),radial-gradient(ellipse 50% 30% at 0% 55%,rgba(37,99,235,.25),transparent 70%)}
@@ -373,8 +375,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .ia-foot{position:relative;z-index:2;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0));background:linear-gradient(180deg,rgba(4,7,15,.4),rgba(4,7,15,.92));flex-shrink:0}
 .ia-foot::before{content:'';position:absolute;left:0;right:0;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#f59e0b 20%,#fde68a 50%,#f59e0b 80%,transparent);opacity:.75}
 .ia-row{display:flex;gap:8px;align-items:center}
-.ia-attach{width:48px;height:48px;border-radius:50%;flex-shrink:0;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.18);display:grid;place-items:center;color:#e5e7eb}
-.ia-attach svg{width:22px;height:22px}
 .ia-wrap{flex:1;display:flex;align-items:center;background:rgba(10,16,28,.88);border:1.5px solid rgba(148,163,184,.32);border-radius:26px;padding:2px 16px;min-height:48px}
 .ia-wrap textarea{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;padding:11px 0;resize:none;max-height:110px;font-size:15px;line-height:1.4;color:#eef2f5}
 .ia-wrap textarea::placeholder{color:#64748b}
@@ -382,6 +382,83 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .ia-send .ico{width:22px;height:22px}
 .ia-send:disabled{opacity:.45}
 .ia-quit{width:100%;margin-top:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:#f87171;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:7px}
+
+/* ===== FLÈCHE SCROLL BAS IA ===== */
+.ia-scroll-down{
+  position:absolute;
+  right:16px;
+  bottom:120px;
+  z-index:3;
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 45%,#ea580c);
+  color:#1c1405;
+  display:grid;
+  place-items:center;
+  box-shadow:0 0 0 3px rgba(245,158,11,.25),0 0 20px rgba(245,158,11,.75);
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(10px);
+  transition:opacity .25s,transform .25s;
+}
+.ia-scroll-down.show{
+  opacity:1;
+  pointer-events:auto;
+  transform:translateY(0);
+}
+.ia-scroll-down .ico{width:22px;height:22px}
+.ia-scroll-down .ico svg{stroke:#1c1405}
+
+/* ===== CARTES COMMANDE RÉDUCTIBLES ===== */
+.order-mini{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  background:var(--sf);
+  border:1px solid rgba(245,158,11,.24);
+  border-radius:16px;
+  padding:12px 14px;
+  margin-bottom:11px;
+  cursor:pointer;
+}
+.order-mini-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.order-mini .order-bag{
+  width:36px;
+  height:36px;
+  border-radius:11px;
+}
+.order-mini-code{
+  font-size:13px;
+  font-weight:900;
+  color:var(--p);
+  text-decoration:underline;
+}
+.order-mini-date{
+  font-size:10.5px;
+  color:var(--mut);
+  margin-top:2px;
+}
+.order-mini-right{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:4px;
+}
+.order-mini-total{
+  font-size:14px;
+  font-weight:900;
+  color:var(--ink);
+}
+.order-mini:active{
+  transform:scale(.98);
+}
 </style>
 </head>
 <body>
@@ -633,7 +710,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
       <img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="R">
       <div>
         <b>RAPIDO<span>FLY</span></b>
-        <small><span id="iaStatus">Assistant IA · En ligne</span><i class="ia-online-dot" id="iaNavDot"></i></small>
+        <small><span id="iaStatus">Assistant IA · En ligne</span><i class="ia-online-dot" id="iaNavDot2"></i></small>
       </div>
     </div>
     <button class="ia-head-btn" id="iaClear" type="button" aria-label="Supprimer">
@@ -645,11 +722,12 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
     <div id="iaMsgs"></div>
   </div>
 
+  <button class="ia-scroll-down" id="iaScrollDown" type="button" aria-label="Aller en bas">
+    <span class="ico"><svg><use href="#i-chevron"/></svg></span>
+  </button>
+
   <div class="ia-foot">
     <div class="ia-row">
-      <button class="ia-attach" type="button" aria-label="Joindre">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 0 1-7.78-7.78l8.49-8.49a3.5 3.5 0 1 1 4.95 4.95l-8.49 8.49a1.5 1.5 0 0 1-2.12-2.12l7.78-7.78"/></svg>
-      </button>
       <div class="ia-wrap">
         <textarea id="iaInput" rows="1" placeholder="Message..."></textarea>
       </div>
@@ -692,7 +770,8 @@ const WHATSAPP_SERVICE = "243845048412",
     winnerProducts:[], winnerOrders:[],
     cart: JSON.parse(localStorage.getItem("cart") || "[]"),
     cat:"all", search:"", cartStep:1, visibleCount:6,
-    loading:true, editing:null, wmCat:"all", lastAddr:""
+    loading:true, editing:null, wmCat:"all", lastAddr:"",
+    openOrders: JSON.parse(localStorage.getItem("rapido_open_orders") || "[]")
   },
   $ = id => document.getElementById(id),
   esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),
@@ -851,6 +930,7 @@ const applyDiscount = (p, r) => { p = Math.max(0, Number(p) || 0); return Math.c
   getTier = p => { let t = TIERS[0]; for(const x of TIERS) p >= x.min && (t = x); return t; },
   getNextTier = p => { const i = TIERS.findIndex(t => t.id === getTier(p).id); return i < TIERS.length - 1 ? TIERS[i+1] : null; },
   saveCart = () => localStorage.setItem("cart", JSON.stringify(state.cart)),
+  saveOpenOrders = () => localStorage.setItem("rapido_open_orders", JSON.stringify(state.openOrders)),
   cartTotal = () => state.cart.reduce((s, it) => {
     const p = state.products.find(x => x.id === it.id) || it;
     return s + applyDiscount(p.price, getDiscountRate()) * it.qty;
@@ -1030,14 +1110,22 @@ function openProductModal(id){
   const escHandler = e => { if(e.key === "Escape"){ close(); document.removeEventListener("keydown", escHandler); } };
   document.addEventListener("keydown", escHandler);
   const draw = () => {
-    box.innerHTML = `<div class="sheet-title"><span>Produit</span><button class="ico" id="pClose" type="button">${ico("i-x")}</button></div>
+    const base = p.price;
+    const rate = getDiscountRate();
+    const percent = Math.round((1 - (price / base)) * 100);
+    const hasDiscount = percent > 0;
+    const stock = p.stock || 0;
+
+    box.innerHTML = `<div class="sheet-title"><span>Produit</span><button class="ico" id="pClose" type="button" aria-label="Fermer">${ico("i-x")}</button></div>
       <div class="prod-modal-grid">
         <div class="prod-modal-media"><img src="${esc(p.image)}" decoding="async" onerror="this.style.display='none';this.parentElement.classList.add('no-img')"></div>
         <div>
           <div class="prod-modal-name">${esc(p.name)}</div>
           <div class="prod-modal-price">${fmt(price)} FC</div>
-          <div class="prod-modal-unit">/ ${esc(p.unit)}</div>
+          ${hasDiscount ? `<div class="prod-modal-old">${fmt(base)} FC</div><div class="prod-modal-discount">− ${percent}% remise appliquée</div>` : ""}
+          <div class="prod-modal-unit">Unité : ${esc(p.unit)}</div>
           <div class="prod-modal-desc">${esc(p.desc)}</div>
+          ${stock <= 0 ? `<div class="prod-modal-discount" style="background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45);color:#f87171">Rupture de stock</div>` : ""}
         </div>
       </div>
       <div class="prod-modal-actions">
@@ -1234,9 +1322,32 @@ function renderOrders(){
     confirmed:"Commande en préparation", supplying:"Commande en préparation", ready:"Commande en préparation",
     delivering:"Commande en livraison", delivered_paid:"Commande livrée", cancelled:"Commande annulée"
   };
+  const now = Date.now();
   l.innerHTML = badgeHtml + state.orders.map(o => {
     const code = o.orderCode || "RPD-" + String(o.id).slice(-8).toUpperCase(),
-      dateStr = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"}) : "";
+      dateStr = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"}) : "",
+      created = o.createdAt?.seconds ? o.createdAt.seconds * 1000 : 0,
+      isFresh = created && (now - created) < 60 * 60 * 1000,
+      isOpen = isFresh || state.openOrders.includes(o.id);
+
+    const cls = ["cancelled","failed","returned"].includes(o.status) ? "ko" : ["verification","confirmed","supplying","ready","delivering"].includes(o.status) ? "prog" : "pending";
+
+    if(!isOpen){
+      return `<div class="order-mini" data-open-order="${esc(o.id)}">
+        <div class="order-mini-left">
+          <div class="order-bag">${ico("i-bag")}</div>
+          <div>
+            <div class="order-mini-code">${esc(code)}</div>
+            <div class="order-mini-date">${esc(dateStr)}</div>
+          </div>
+        </div>
+        <div class="order-mini-right">
+          <span class="order-status ${cls}">${labels[o.status] || o.status}</span>
+          <span class="order-mini-total">${fmt(o.total)} FC</span>
+        </div>
+      </div>`;
+    }
+
     if(o.status === "delivered_paid"){
       const t = o.deliveredAt?.seconds ? new Date(o.deliveredAt.seconds * 1000).toLocaleString("fr-FR", {day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"}) : "—";
       return `<div class="order-card">
@@ -1252,11 +1363,10 @@ function renderOrders(){
         <div class="order-total-row" style="margin-top:6px"><div>${ico("i-wallet")} Total</div><div class="order-total-val" style="color:#4ade80">${fmt(o.total)} FC</div></div>
       </div>`;
     }
-    const cls = ["cancelled","failed","returned"].includes(o.status) ? "ko" : ["verification","confirmed","supplying","ready","delivering"].includes(o.status) ? "prog" : "pending",
-      created = o.createdAt?.seconds ? o.createdAt.seconds * 1000 : 0,
-      canCancel = created && Date.now() - created < 300000 && !["cancelled","delivered_paid"].includes(o.status),
+
+    const canCancel = created && now - created < 300000 && !["cancelled","delivered_paid"].includes(o.status),
       editableUntil = o.editableUntil?.toDate ? o.editableUntil.toDate().getTime() : o.editableUntil ? new Date(o.editableUntil).getTime() : 0,
-      canEdit = editableUntil > Date.now() && !["cancelled","delivered_paid"].includes(o.status),
+      canEdit = editableUntil > now && !["cancelled","delivered_paid"].includes(o.status),
       items = o.items || [],
       itemsHtml = items.map(i => `<div class="order-art-row"><img src="${esc(i.image || "")}"><div class="nm">${esc(i.name)}</div><div>× ${i.qty}</div></div>`).join(""),
       totalQty = items.reduce((s, x) => s + (x.qty || 0), 0),
@@ -1281,6 +1391,18 @@ function renderOrders(){
       ${canEdit || canCancel ? `<div style="display:flex;gap:8px;margin-top:8px">${canEdit ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11px;font-weight:900;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff" data-edit="${esc(o.id)}">Modifier</button>` : ""}${canCancel ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11px;font-weight:900;background:var(--sf2);color:var(--ink2)" data-cancel="${esc(o.id)}">Annuler</button>` : ""}</div>` : ""}
     </div>`;
   }).join("");
+
+  l.querySelectorAll("[data-open-order]").forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.openOrder;
+      if(!state.openOrders.includes(id)){
+        state.openOrders.push(id);
+        saveOpenOrders();
+      }
+      renderOrders();
+    };
+  });
+
   l.querySelectorAll("[data-copy]").forEach(e => e.onclick = t => { t.stopPropagation(); navigator.clipboard?.writeText(e.dataset.copy); toast("Code copié", e.dataset.copy); });
   l.querySelectorAll("[data-edit]").forEach(e => e.onclick = () => {
     const t = state.orders.find(t => t.id === e.dataset.edit);
@@ -1577,6 +1699,7 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach(b => {
     ["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== b.dataset.tab));
     b.dataset.tab === "champions" && (renderChampions(), renderWMAccess());
     b.dataset.tab === "profile" && renderProfile();
+    if(b.dataset.tab === "orders") renderOrders();
     $("mainScroll").scrollTop = 0;
   };
 });
@@ -1641,7 +1764,7 @@ const IA_STORAGE = "rapido_ia_history",
   ia = {
     full:$("iaFull"), scroll:$("iaScroll"), msgs:$("iaMsgs"), input:$("iaInput"),
     send:$("iaSend"), clear:$("iaClear"), close:$("iaClose"), quit:$("iaQuit"),
-    status:$("iaStatus"), navBtn:$("iaNavBtn"), dot:$("iaNavDot"), tip:$("iaTip"),
+    status:$("iaStatus"), navBtn:$("iaNavBtn"), dot:$("iaNavDot2"), tip:$("iaTip"),
     head:$("iaHead"), grab:$("iaGrab"), nav:$("bottomNav")
   };
 let iaHistory = [];
@@ -1674,6 +1797,7 @@ function iaPush(m, persist = true){
   row.appendChild(bubble);
   ia.msgs.appendChild(row);
   ia.scroll.scrollTop = ia.scroll.scrollHeight;
+  updateScrollDown();
 
   if(persist){
     iaHistory.push({...m, time});
@@ -1682,9 +1806,28 @@ function iaPush(m, persist = true){
 }
 const iaRemoveTyping = () => $("iaTyping")?.remove(),
   iaResize = () => { ia.input.style.height = "auto"; ia.input.style.height = Math.min(ia.input.scrollHeight, 110) + "px"; };
+
 function iaWelcome(){
-  iaPush({role:"ai", text:`Bonjour${state.profile?.firstName ? " " + state.profile.firstName : ""}, je suis l'assistant RAPIDOFLY. Posez votre question sur les produits, la livraison, votre commande, les concours ou le parrainage.`}, false);
+  const h = Number(new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Africa/Lubumbashi",
+    hour: "2-digit",
+    hour12: false
+  }).format(new Date()));
+
+  const greeting =
+    h >= 5 && h < 12 ? "Bonjour" :
+    h >= 12 && h < 18 ? "Bon après-midi" :
+    h >= 18 && h < 23 ? "Bonsoir" :
+    "Bonne nuit";
+
+  const firstName = state.profile?.firstName || state.profile?.name || "";
+
+  iaPush({
+    role: "ai",
+    text: `${greeting}${firstName ? " " + firstName : ""}, je suis l'assistant RAPIDOFLY. Posez votre question sur les produits, la livraison, votre commande, les concours ou le parrainage.`
+  }, false);
 }
+
 async function iaSend(){
   const q = ia.input.value.trim();
   if(!q) return;
@@ -1699,29 +1842,97 @@ async function iaSend(){
   ty.innerHTML = `<div class="ia-avatar"><img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="RAPIDOFLY"></div><div class="ia-bubble" style="padding:12px 16px"><div class="ia-typing"><span></span><span></span><span></span></div></div>`;
   ia.msgs.appendChild(ty);
   ia.scroll.scrollTop = ia.scroll.scrollHeight;
+  updateScrollDown();
   iaSetStatus("load", "Écrit...");
   const body = {question:q};
   state.profile?.firstName && (body.userName = state.profile.firstName);
   const phone = String(state.profile?.phone || "").replace(/\D/g, "").replace(/^0/, "");
   phone && (body.userPhone = phone);
+
+  const FALLBACK_SERVER_MSG = "Allô, je suis momentanément indisponible. J’ai redirigé votre message à l’assistant humain. Si c’est urgent, veuillez le joindre à ce numéro : +243 845 048 412.";
+  const FALLBACK_NETWORK_MSG = "Vous avez un problème de connexion. Veuillez le vérifier puis réessayer.";
+
   try{
-    const c = new AbortController, t = setTimeout(() => c.abort(), 15000);
-    const r = await fetch("https://parent.netube-a97.workers.dev/", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal:c.signal});
-    clearTimeout(t);
+    const r = await fetch("https://parent.netube-a97.workers.dev/", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body)
+    });
+
     iaRemoveTyping();
-    if(!r.ok){ iaSetStatus("error", "Hors ligne"); return iaPush({role:"ai", type:"error", text:`Erreur HTTP ${r.status}.`}); }
+
+    if(!r.ok){
+      console.error("[IA] HTTP", r.status, r.statusText);
+      iaSetStatus("error", "Indisponible");
+      return iaPush({
+        role:"ai",
+        type:"error",
+        text:FALLBACK_SERVER_MSG
+      });
+    }
+
     const d = await r.json();
+    const answer = (d.answer || "").trim();
+
+    if(!answer){
+      console.error("[IA] Réponse vide", d);
+      iaSetStatus("error", "Indisponible");
+      return iaPush({
+        role:"ai",
+        type:"error",
+        text:FALLBACK_SERVER_MSG
+      });
+    }
+
     iaSetStatus("ok", "En ligne");
-    iaPush({role:"ai", text:d.answer || "(réponse vide)", type:d.type || "ia"});
+    iaPush({
+      role:"ai",
+      text:answer,
+      type:d.type || "ia"
+    });
+
   }catch(e){
     iaRemoveTyping();
-    iaSetStatus("error", "Hors ligne");
-    iaPush({role:"ai", type:"error", text:`Impossible de joindre l'assistant.\n${e.message}`});
+    console.error("[IA]", e);
+
+    const isNetworkError =
+      !navigator.onLine ||
+      e.name === "TypeError" ||
+      /network|failed|fetch/i.test(e.message || "");
+
+    if(isNetworkError){
+      iaSetStatus("error", "Hors ligne");
+      iaPush({
+        role:"ai",
+        type:"error",
+        text:FALLBACK_NETWORK_MSG
+      });
+    } else {
+      iaSetStatus("error", "Indisponible");
+      iaPush({
+        role:"ai",
+        type:"error",
+        text:FALLBACK_SERVER_MSG
+      });
+    }
   }finally{
     ia.send.disabled = false;
     ia.input.focus();
   }
 }
+
+const iaScrollDown = $("iaScrollDown");
+function updateScrollDown(){
+  const s = ia.scroll;
+  if(!s) return;
+  const nearTop = s.scrollHeight - s.scrollTop - s.clientHeight > 200;
+  iaScrollDown.classList.toggle("show", nearTop);
+}
+ia.scroll.addEventListener("scroll", updateScrollDown, {passive:true});
+iaScrollDown.onclick = () => {
+  ia.scroll.scrollTo({ top: ia.scroll.scrollHeight, behavior: "smooth" });
+};
+
 const iaClose = () => { ia.full.classList.remove("on"); ia.nav.classList.remove("hide"); };
 let iaDrag = {active:false, startY:0, curY:0};
 function iaDragStart(y){ if(!ia.full.classList.contains("on")) return; iaDrag = {active:true, startY:y, curY:0}; ia.full.classList.add("dragging"); }
@@ -1742,7 +1953,7 @@ ia.navBtn.onclick = () => {
   iaHistory.length ? iaHistory.forEach(m => iaPush(m, false)) : iaWelcome();
   ia.nav.classList.add("hide");
   requestAnimationFrame(() => ia.full.classList.add("on"));
-  setTimeout(() => ia.input.focus(), 280);
+  setTimeout(() => { ia.input.focus(); updateScrollDown(); }, 280);
 };
 
 document.addEventListener("click", e => {
@@ -1753,11 +1964,22 @@ document.addEventListener("click", e => {
     iaSave();
     ia.msgs.innerHTML = "";
     iaWelcome();
+    updateScrollDown();
   }
   if(e.target.closest("#iaSend")) iaSend();
 });
 ia.input.addEventListener("input", iaResize);
 ia.input.addEventListener("keydown", e => { e.key === "Enter" && !e.shiftKey && (e.preventDefault(), iaSend()); });
+
+window.addEventListener("offline", () => {
+  iaSetStatus("error", "Hors ligne");
+  toast("Hors ligne", "Vérifiez votre connexion Internet");
+});
+
+window.addEventListener("online", () => {
+  iaSetStatus("ok", "En ligne");
+  toast("En ligne", "Connexion rétablie");
+});
 
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("dblclick", e => e.preventDefault(), {passive:false});
@@ -1794,6 +2016,7 @@ window.__rapidoReady = true;
     renderChampions();
     renderWMAccess();
     renderProfile();
+    updateScrollDown();
   }catch(e){
     state.loading = false;
     renderChips();

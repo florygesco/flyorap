@@ -91,7 +91,10 @@ async function register(request, env) {
   try {
     await env.DB.prepare(`INSERT INTO users (id, name, first_name, phone, email, password_hash, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, 'nouveau', 0.02, ?, 0, ?)`)
       .bind(userId, firstName, firstName, phone, email, passwordHash, "FLY" + phone.slice(-4) + Math.random().toString(36).substring(2, 5).toUpperCase(), Math.floor(Date.now() / 1000)).run();
-  } catch { return json({ success: false, message: "Impossible de créer le compte." }, 409); }
+  } catch (err) {
+    console.error("REGISTER INSERT ERROR:", err);
+    return json({ success: false, message: "REGISTER_ERROR: " + (err.message || String(err)) }, 500);
+  }
   const token = await createSession(env, userId);
   return json({ success: true, message: "Compte créé avec succès.", user: { id: userId, firstName, phone, email } }, 201, { "Set-Cookie": cookieHeader(token) });
 }
@@ -600,28 +603,38 @@ async function adminIA(request, env) {
   }
 }
 
-// ===== SETUP ADMIN (une seule fois) =====
+// ===== SETUP ADMIN (une seule fois) — AVEC try/catch pour retourner l'erreur réelle =====
 async function setupAdmin(request, env) {
-  let body;
-  try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const existing = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
-  if (existing) return json({ success: false, message: "Un administrateur existe déjà. Cette route est désactivée." }, 403);
-  const name = String(body.name || "").trim();
-  const phone = String(body.phone || "").replace(/\D/g, "");
-  const password = String(body.password || "");
-  if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
-  if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide (9 chiffres)." }, 400);
-  if (password.length < 6) return json({ success: false, message: "Mot de passe : 6 caractères minimum." }, 400);
-  const fullPhone = "243" + phone;
-  const dup = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
-  if (dup) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
-  const hash = await hashPassword(password);
-  const id = crypto.randomUUID();
-  await env.DB.prepare(`
-    INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', 0.02, ?, 0, ?)
-  `).bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
-  return json({ success: true, id, message: "Compte admin créé.", user: { id, name, phone: fullPhone, role: "admin" } });
+  try {
+    let body;
+    try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
+
+    const existing = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
+    if (existing) return json({ success: false, message: "Un administrateur existe déjà. Cette route est désactivée." }, 403);
+
+    const name = String(body.name || "").trim();
+    const phone = String(body.phone || "").replace(/\D/g, "");
+    const password = String(body.password || "");
+    if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
+    if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide (9 chiffres)." }, 400);
+    if (password.length < 6) return json({ success: false, message: "Mot de passe : 6 caractères minimum." }, 400);
+
+    const fullPhone = "243" + phone;
+    const dup = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
+    if (dup) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
+
+    const hash = await hashPassword(password);
+    const id = crypto.randomUUID();
+    await env.DB.prepare(`
+      INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', 0.02, ?, 0, ?)
+    `).bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
+
+    return json({ success: true, id, message: "Compte admin créé.", user: { id, name, phone: fullPhone, role: "admin" } });
+  } catch (err) {
+    console.error("SETUP_ERROR:", err);
+    return json({ success: false, message: "SETUP_ERROR: " + (err.message || String(err)), stack: String(err.stack || "").slice(0, 500) }, 500);
+  }
 }
 
 // ===== ROUTER =====
@@ -681,7 +694,7 @@ export default {
       return env.ASSETS.fetch(request);
     } catch (error) {
       console.error("Worker error:", error);
-      return json({ success: false, message: "Erreur interne du serveur." }, 500);
+      return json({ success: false, message: "Erreur interne du serveur.", error: String(error.message || error) }, 500);
     }
   }
 };

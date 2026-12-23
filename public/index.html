@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#060b17">
 <title>RAPIDOFLY</title>
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" href="https://www.netubex.com/rapfavicon.ico">
+<link rel="icon" href="https://florygesco.github.io/flyora-im/favicon.ico">
 <style>
 :root{--p:#f59e0b;--a:#ea580c;--ink:#f8fafc;--ink2:#cbd5e1;--mut:#a3aec0;--ln:#1b2538;--bg:#060b17;--sf:#0e1628;--sf2:#152036;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -382,7 +382,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
   <div class="top-bar-wrap">
     <div class="top-bar">
       <div class="brand">
-        <img src="https://www.netubex.com/rapfavicon.ico" alt="R">
+        <img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="R">
         <div>
           <h1>RAPIDO<span>FLY</span></h1>
           <div class="sub"><span style="color:#f59e0b">-</span>Lubumbashi<span style="color:#f59e0b">-</span></div>
@@ -428,7 +428,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 
     <div id="viewChampions" class="hidden">
       <div class="ch-page-head">
-        <img src="offre1.png" alt="">
+        <span class="ico" style="width:38px;height:38px;color:#fbbf24"><svg><use href="#i-trophy"/></svg></span>
         <div><h2>Concours</h2><p>Gagnez des récompenses en étant le meilleur</p></div>
       </div>
       <button class="wm-access-card" id="wmAccessCard">
@@ -576,7 +576,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
   <div class="ia-head" id="iaHead">
     <button class="ia-back" id="iaClose"><span class="ico"><svg><use href="#i-x"/></svg></span></button>
     <div class="ia-brand">
-      <img src="https://www.netubex.com/rapfavicon.ico" alt="R">
+      <img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="R">
       <div><b>RAPIDO<span>FLY</span></b><small id="iaStatus">Assistant IA · En ligne</small></div>
     </div>
     <button class="ia-head-btn" id="iaClear"><span class="ico"><svg><use href="#i-trash"/></svg></span></button>
@@ -916,10 +916,10 @@ function renderCart(){
     ed = !!state.editing,
     addr = ed && state.editing.address || state.lastAddr || "";
   const pb = promo
-    ? `<div class="del-promo"><img src="vehicule.png"><div class="t"><b>Livraison promotionnelle</b><span>Tarif réduit actuellement disponible.</span></div><div class="r"><span class="badge">PROMO</span><div class="price">${fmt(DELIVERY_PROMO)} FC</div></div></div>`
+    ? `<div class="del-promo"><span class="ico" style="width:44px;height:44px;color:#34d399"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison promotionnelle</b><span>Tarif réduit actuellement disponible.</span></div><div class="r"><span class="badge">PROMO</span><div class="price">${fmt(DELIVERY_PROMO)} FC</div></div></div>`
     : sun
-    ? `<div class="del-promo"><img src="vehicule.png"><div class="t"><b>Livraison offerte</b><span>Dimanche spécial RAPIDOFLY.</span></div><div class="r"><span class="badge">0 FC</span><div class="price">Offerte</div></div></div>`
-    : `<div class="del-promo std"><img src="vehicule.png"><div class="t"><b>Livraison standard</b><span>30 à 45 minutes à Lubumbashi.</span></div><div class="r"><span class="badge">STANDARD</span><div class="price">${fmt(DELIVERY_STD)} FC</div></div></div>`;
+    ? `<div class="del-promo"><span class="ico" style="width:44px;height:44px;color:#34d399"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison offerte</b><span>Dimanche spécial RAPIDOFLY.</span></div><div class="r"><span class="badge">0 FC</span><div class="price">Offerte</div></div></div>`
+    : `<div class="del-promo std"><span class="ico" style="width:44px;height:44px;color:#fbbf24"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison standard</b><span>30 à 45 minutes à Lubumbashi.</span></div><div class="r"><span class="badge">STANDARD</span><div class="price">${fmt(DELIVERY_STD)} FC</div></div></div>`;
   const mb = low ? `<div class="del-min"><div class="top"><b>Minimum requis</b><span>${fmt(MIN_ORDER)} FC</span></div><div class="bar"><i style="width:${Math.min(100, sub / MIN_ORDER * 100)}%"></i></div><p>Ajoutez <b>${fmt(MIN_ORDER - sub)} FC</b> de produits pour continuer.</p></div>` : "",
     xb = high ? `<div class="del-min" style="background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35)"><div class="top"><b>Plafond dépassé</b><span style="color:#f87171">${fmt(plaf)} FC</span></div><p>Maximum autorisé pour votre palier : <b>${fmt(plaf)} FC</b>.</p></div>` : "";
   b.innerHTML = `<div class="del-addr"><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>Adresse de livraison</b></div><textarea id="addrInput" rows="3" placeholder="Av. Kasavubu, quartier... référence">${esc(addr)}</textarea><small>Précisez votre avenue, quartier et référence.</small></div>${pb}<div class="del-sum"><h4>${ico("i-bag")}Résumé de commande</h4><div class="r"><span>${ico("i-cart")} Sous-total</span><b>${fmt(sub)} FC</b></div><div class="r"><span>${ico("i-truck")} Livraison</span><b>${sun ? "Offerte" : fmt(del) + " FC"}</b></div><div class="total"><span>Total à payer</span><b>${fmt(total)} FC</b></div></div>${mb}${xb}`;
@@ -1096,15 +1096,15 @@ function bindWinnerBadge(){
 }
 
 const CHAMPS = [
-  {k:"conso", img:"offre1.png", title:"Meilleur Consommateur 2026", sub:"Éligible à 10 commandes · Proclamation 31/12", unit:"commandes", reward:"2 000 000 FC", rule:"10 commandes livrées / 30 jours"},
-  {k:"dimanche", img:"offre3.png", title:"Spécial Dimanche", sub:"Commandez plus ce jour-là", unit:"jours", reward:"10 000 FC + transport offert", rule:"6 jours lun → sam"}
+  {k:"conso", icon:"i-trophy", title:"Meilleur Consommateur 2026", sub:"Éligible à 10 commandes · Proclamation 31/12", unit:"commandes", reward:"2 000 000 FC", rule:"10 commandes livrées / 30 jours"},
+  {k:"dimanche", icon:"i-gift", title:"Spécial Dimanche", sub:"Commandez plus ce jour-là", unit:"jours", reward:"10 000 FC + transport offert", rule:"6 jours lun → sam"}
 ];
 
 function renderChampions(){
   const w = $("champCards");
   if(!w.dataset.built){
     w.innerHTML = CHAMPS.map(x => `<div class="offer-card" id="card-${x.k}">
-      <div class="offer-banner"><img src="${x.img}"><div><h3>${x.title}</h3><span>${x.sub}</span></div></div>
+      <div class="offer-banner"><span class="ico" style="width:44px;height:44px;color:#1c1405"><svg><use href="#${x.icon}"/></svg></span><div><h3>${x.title}</h3><span>${x.sub}</span></div></div>
       <div class="offer-body">
         ${x.k === "conso" ? `<div class="champ-countdown"><span class="ico"><svg><use href="#i-alert"/></svg></span><div><b>Proclamation officielle : 31/12/2026</b><span id="consoDaysLeft">— jours restants</span></div></div>` : ""}
         <div class="offer-prog-box"><span>Éligibilité</span><b id="${x.k === "conso" ? "progConso" : "progDim"}">0 / ${x.k === "conso" ? 10 : 6} ${x.unit}</b></div>

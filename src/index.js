@@ -210,17 +210,40 @@ async function cancelOrder(request, env, orderId) {
   return json({ success: true, message: "Commande annulée." });
 }
 
+// ===== WINNER MARKET =====
 async function exchangeWinner(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const productId = body.productId, price = Number(body.price) || 0;
-  const u = await env.DB.prepare("SELECT conso_prize FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
+  const productId = String(body.productId || "").trim();
+  const price = Number(body.price) || 0;
+  const name = String(body.name || "").trim();
+  const image = String(body.image || "").trim();
+  if (!productId) return json({ success: false, message: "Produit invalide." }, 400);
+  if (price <= 0) return json({ success: false, message: "Prix invalide." }, 400);
+  const u = await env.DB.prepare("SELECT conso_prize, name, phone FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
   const balance = u?.conso_prize || 0;
   if (balance < price) return json({ success: false, message: "Solde insuffisant." }, 400);
+  const orderId = crypto.randomUUID();
+  const now = Math.floor(Date.now() / 1000);
+  const code = "WIN-" + String(now).slice(-6) + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
   await env.DB.prepare("UPDATE users SET conso_prize = conso_prize - ? WHERE id = ?").bind(price, user.id).run();
-  await env.DB.prepare("INSERT INTO winner_orders (id, user_id, product_id, price, status, created_at) VALUES (?, ?, ?, ?, 'pending_delivery', ?)").bind(crypto.randomUUID(), user.id, productId, price, Math.floor(Date.now() / 1000)).run();
-  return json({ success: true, message: "Échange confirmé." });
+  await env.DB.prepare(`
+    INSERT INTO winner_orders (id, user_id, product_id, product_name, product_image, price, status, code, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+  `).bind(orderId, user.id, productId, name, image, price, code, now).run();
+  return json({ success: true, message: "Réservation enregistrée.", id: orderId, code, productName: name, price });
+}
+async function listWinnerOrders(request, env) {
+  const user = await getAuthenticatedUser(request, env);
+  if (!user) return json({ success: false, message: "Non authentifié." }, 401);
+  const rows = await env.DB.prepare("SELECT * FROM winner_orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
+  const list = (rows.results || []).map(o => ({
+    id: o.id, productId: o.product_id, productName: o.product_name || "—",
+    productImage: o.product_image || "", price: o.price, status: o.status || "pending",
+    code: o.code || null, createdAt: o.created_at ? { seconds: o.created_at } : null
+  }));
+  return json({ success: true, orders: list });
 }
 
 // ===== STAFF =====
@@ -426,6 +449,36 @@ async function staffCampagneToggle(request, env) {
   else await env.DB.prepare("UPDATE users SET prospection_mode = 0 WHERE id = ?").bind(u.id).run();
   return json({ success: true });
 }
+async function staffWinnerOrders(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
+  const rows = await env.DB.prepare(`
+    SELECT w.*, u.name as user_name, u.phone as user_phone
+    FROM winner_orders w LEFT JOIN users u ON u.id = w.user_id
+    ORDER BY w.created_at DESC LIMIT 200
+  `).all();
+  const list = (rows.results || []).map(o => ({
+    id: o.id, userId: o.user_id, userName: o.user_name || "—", userPhone: o.user_phone || "—",
+    productId: o.product_id, productName: o.product_name || "—", productImage: o.product_image || "",
+    price: o.price, status: o.status || "pending", code: o.code || null,
+    createdAt: o.created_at ? { seconds: o.created_at } : null
+  }));
+  return json({ success: true, winnerOrders: list });
+}
+async function staffUpdateWinnerOrder(request, env, id) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || !["gerant","livreur"].includes(profileRow.role)) return json({ success: false }, 403);
+  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
+  const next = String(body.status || "");
+  if (!["pending","preparing","delivering","delivered","cancelled"].includes(next))
+    return json({ success: false, message: "Statut invalide." }, 400);
+  await env.DB.prepare("UPDATE winner_orders SET status = ? WHERE id = ?").bind(next, id).run();
+  return json({ success: true, status: next });
+}
 
 export default {
   async fetch(request, env) {
@@ -448,6 +501,7 @@ export default {
       if (method === "POST" && path.startsWith("/api/orders/") && path.endsWith("/cancel")) return await cancelOrder(request, env, path.split("/")[3]);
       // WINNERS
       if (method === "POST" && path === "/api/winners/exchange") return await exchangeWinner(request, env);
+      if (method === "GET"  && path === "/api/winners/orders") return await listWinnerOrders(request, env);
       // STAFF
       if (method === "POST" && path === "/api/staff/login") return await staffLogin(request, env);
       if (method === "GET"  && path === "/api/staff/me") return await staffMe(request, env);
@@ -465,6 +519,8 @@ export default {
       if (method === "GET"  && path === "/api/staff/prospects") return await staffProspects(request, env);
       if (method === "POST" && path === "/api/staff/prospects") return await staffCreateProspect(request, env);
       if (method === "POST" && path === "/api/staff/campagne/toggle") return await staffCampagneToggle(request, env);
+      if (method === "GET"  && path === "/api/staff/winner-orders") return await staffWinnerOrders(request, env);
+      if (method === "PUT"  && path.startsWith("/api/staff/winner-orders/")) return await staffUpdateWinnerOrder(request, env, path.split("/")[4]);
       // 404 API
       if (path.startsWith("/api/")) return json({ success: false, message: "Route API introuvable." }, 404);
       // Assets

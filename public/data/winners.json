@@ -1,0 +1,76 @@
+{
+  "products": [
+    {
+      "id": "w1",
+      "name": "Smart TV 80 pouces",
+      "price": 1800000,
+      "image": "winer1.png",
+      "category": "Électronique",
+      "stock": 1,
+      "desc": "TV LED 4K UHD"
+    },
+    {
+      "id": "w2",
+      "name": "Moto",
+      "price": 2000000,
+      "image": "winer2.png",
+      "category": "Véhicule",
+      "stock": 1,
+      "desc": "Moto 125cc"
+    },
+    {
+      "id": "w3",
+      "name": "Kit complet solaire",
+      "price": 1500000,
+      "image": "winer3.png",
+      "category": "Énergie",
+      "stock": 1,
+      "desc": "Panneaux + batterie + onduleur"
+    },
+    {
+      "id": "w4",
+      "name": "Garde-robe",
+      "price": 450000,
+      "image": "winer4.png",
+      "category": "Maison",
+      "stock": 1,
+      "desc": "Armoire 4 portes"
+    },
+    {
+      "id": "w5",
+      "name": "Climatiseur",
+      "price": 1000000,
+      "image": "winer5.png",
+      "category": "Électroménager",
+      "stock": 1,
+      "desc": "Split 12000 BTU"
+    },
+    {
+      "id": "w6",
+      "name": "Cuiseur vapeur SEB",
+      "price": 345000,
+      "image": "winer6.png",
+      "category": "Électroménager",
+      "stock": 1,
+      "desc": "Cuiseur vapeur 8L"
+    },
+    {
+      "id": "w7",
+      "name": "Fer à repasser Tefal",
+      "price": 130000,
+      "image": "winer7.png",
+      "category": "Électroménager",
+      "stock": 1,
+      "desc": "Fer vapeur 2600W"
+    },
+    {
+      "id": "w8",
+      "name": "Téléphone Samsung",
+      "price": 487000,
+      "image": "winer8.png",
+      "category": "Électronique",
+      "stock": 1,
+      "desc": "Galaxy A15 128Go"
+    }
+  ]
+}

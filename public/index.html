@@ -276,6 +276,17 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .wm-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .wm-row .wm-card-name{flex:1;min-width:0}
 .wm-row .wm-card-price{flex-shrink:0;white-space:nowrap}
+.wm-concours{margin:0 0 14px}
+.wm-concours-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;color:#fbbf24;margin:0 2px 10px}
+.wm-concours-title .ico{width:18px;height:18px}
+.wm-concours-rail{display:flex;gap:10px;overflow-x:auto;padding:0 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wm-concours-rail::-webkit-scrollbar{display:none}
+.wm-concours-item{flex:0 0 auto;width:170px;border-radius:16px;overflow:hidden;background:var(--sf);border:1px solid rgba(245,158,11,.35);position:relative}
+.wm-concours-item img{width:100%;height:110px;object-fit:cover;display:block;background:var(--sf2)}
+.wm-concours-item .wm-concours-cap{padding:8px 10px;font-size:11px;font-weight:800;color:var(--ink2);line-height:1.35}
+.wm-concours-item .wm-concours-cap b{color:#fbbf24}
+.wm-concours-item .wm-concours-tag{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:99px;font-size:9px;font-weight:900;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#1c1405}
+#wmIaBtn{position:fixed;bottom:80px;right:18px;z-index:96;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 45%,#ea580c);display:grid;place-items:center;color:#fff;box-shadow:0 0 0 3px rgba(245,158,11,.28),0 0 22px rgba(245,158,11,.85),0 8px 22px rgba(234,88,12,.55)}
 #modalConfirm{position:fixed;inset:0;z-index:250;background:rgba(2,6,15,.85);display:none;align-items:center;justify-content:center;padding:22px}
 #modalConfirm.on{display:flex}
 .confirm-box{background:#0b1326;border:1px solid rgba(148,163,184,.2);border-radius:20px;padding:22px;width:100%;max-width:340px;text-align:center}
@@ -471,11 +482,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
         </div>
         <button class="share-cta" id="shareAppBtn"><span class="ico"><svg><use href="#i-whatsapp"/></svg></span>Partager sur WhatsApp</button>
       </div>
-      <a class="prof-line" id="waServiceBtn" href="#" target="_blank">
-        <span class="ic"><span class="ico"><svg><use href="#i-whatsapp"/></svg></span></span>
-        <span class="lbl">Service client RAPIDOFLY<span style="display:block;font-size:10.5px;color:#4ade80;font-weight:800">+243 845 048 412</span></span>
-        <span class="val" style="color:#25d366;font-weight:900">Appeler</span>
-      </a>
       <div class="prof-card">
         <div class="prof-card-title">Compte & préférences</div>
         <button class="prof-line" id="openChampFromProfile">
@@ -495,7 +501,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
         </div>
       </div>
       <button class="logout-btn" id="logoutBtn"><span class="ico"><svg><use href="#i-logout"/></svg></span> Se déconnecter</button>
-      <p class="auth-foot" style="text-align:center;color:#64748b;font-size:11px;margin-top:16px">RAPIDOFLY · Une solution <b style="color:#f59e0b;font-weight:900">NeTubeX</b></p>
+      <p class="auth-foot" style="text-align:center;color:#64748b;font-size:11px;margin-top:16px">RAPIDOFLY</p>
     </div>
   </div>
 
@@ -550,11 +556,19 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
         <span id="wmMotivBody" class="hidden">Effectuez <b>10 commandes livrées en 30 jours</b> pour être éligible jusqu'à <b>2 000 000 FC</b>, ou commandez un panier chaque jour du <b>lundi au samedi</b> pour bénéficier jusqu'à <b>10 000 FC gratuits</b>.</span>
       </div>
     </div>
+    <div class="wm-concours">
+      <div class="wm-concours-title">
+        <span class="ico"><svg><use href="#i-gift"/></svg></span>
+        <span>🎁 Offres RAPIDOFLY</span>
+      </div>
+      <div class="wm-concours-rail" id="wmConcoursRail"></div>
+    </div>
     <div class="cat-rail" id="wmChips"></div>
     <div class="grid" id="wmCards"></div>
     <div class="empty-state hidden" id="wmEmpty">Aucun prix disponible</div>
     <div style="padding:18px 4px 8px;text-align:center"><button class="ghost-btn" id="wmExitBtn">Quitter le marché</button></div>
   </div>
+  <button id="wmIaBtn" onclick="document.getElementById('wmFull').classList.remove('on');document.getElementById('iaNavBtn').click();"><span class="ico"><svg><use href="#i-sparkle"/></svg></span></button>
 </div>
 
 <div class="ia-full" id="iaFull">
@@ -592,7 +606,10 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 <div class="lat-toast-wrap" id="toastWrap"></div>
 
 <script type="module">
-const WHATSAPP_SERVICE = "243845048412", MIN_ORDER = 10000, DELIVERY_STD = 3500, DELIVERY_PROMO = 3000,
+const WHATSAPP_SERVICE = "243845048412",
+  MIN_ORDER = 10000,
+  DELIVERY_STD = 3500,
+  DELIVERY_PROMO = 3000,
   TIERS = [
     {id:"nouveau", plafond:20000, min:0},
     {id:"ancien", plafond:35000, min:20},
@@ -620,6 +637,15 @@ const WHATSAPP_SERVICE = "243845048412", MIN_ORDER = 10000, DELIVERY_STD = 3500,
     return "+243 " + s;
   };
 
+const WM_BASE = "https://florygesco.github.io/flyora-im/";
+const PRODUCTS_JSON = WM_BASE + "products.json";
+const WINNERS_JSON = WM_BASE + "winners.json";
+
+function redirectToLogin(){
+  sessionStorage.setItem("rapido_redirect_guard", String(Date.now()));
+  window.location.replace("/login.html");
+}
+
 async function fetchMe(){
   try{
     const c = new AbortController, t = setTimeout(() => c.abort(), 8000);
@@ -629,11 +655,6 @@ async function fetchMe(){
     const d = await r.json();
     return d && d.authenticated ? d.user : null;
   }catch(e){ return null; }
-}
-
-function redirectToLogin(){
-  sessionStorage.setItem("rapido_redirect_guard", String(Date.now()));
-  window.location.replace("/login.html");
 }
 
 async function logoutUser(){
@@ -673,24 +694,38 @@ function toast(t, m){
   setTimeout(() => e.remove(), 2400);
 }
 
+const normalizeProduct = p => {
+  const pr = Number(p.price ?? p.prix ?? 0) || 4500;
+  const st = Number(p.stock);
+  return {
+    ...p,
+    price: pr,
+    stock: isNaN(st) || st <= 0 ? 1 : st,
+    unit: p.unit || "pièce",
+    image: p.image || p.img || "",
+    category: p.category || "Alimentation",
+    desc: p.desc || "Produit de qualité, livré rapidement à Lubumbashi."
+  };
+};
+
 async function loadProducts(){
   try{
-    const c = new AbortController, t = setTimeout(() => c.abort(), 6000);
-    const r = await fetch("/api/products", {credentials:"same-origin", signal:c.signal});
+    const c = new AbortController, t = setTimeout(() => c.abort(), 8000);
+    const r = await fetch(PRODUCTS_JSON + "?t=" + Date.now(), {signal:c.signal});
     clearTimeout(t);
-    if(!r.ok) throw Error();
+    if(!r.ok) throw Error("HTTP " + r.status);
     const d = await r.json();
-    state.products = (Array.isArray(d) ? d : d.products || []).map(normalizeProduct);
+    const raw = (Array.isArray(d) ? d : d.products || []).map(normalizeProduct);
+    const checks = await Promise.all(raw.map(p => new Promise(resolve => {
+      if(!p.image) return resolve(false);
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = p.image;
+    })));
+    state.products = raw.filter((_, i) => checks[i]);
   }catch(e){ state.products = []; }
 }
-
-const normalizeProduct = p => {
-  const pr = Number(p.price ?? p.prix ?? 0) || 4500, st = Number(p.stock);
-  return {...p, price:pr, stock: isNaN(st) || st <= 0 ? 10 : st,
-    unit: p.unit || "pièce", image: p.image || p.img || "",
-    category: p.category || "Alimentation",
-    desc: p.desc || "Produit de qualité, livré rapidement à Lubumbashi."};
-};
 
 async function loadOrders(){
   try{
@@ -705,12 +740,21 @@ async function loadOrders(){
 
 async function loadWinnerProducts(){
   try{
-    const c = new AbortController, t = setTimeout(() => c.abort(), 3000);
-    const r = await fetch("/data/winners.json?t=" + Date.now(), {signal:c.signal});
+    const c = new AbortController, t = setTimeout(() => c.abort(), 6000);
+    const r = await fetch(WINNERS_JSON + "?t=" + Date.now(), {signal:c.signal});
     clearTimeout(t);
     if(!r.ok) throw Error("HTTP " + r.status);
     const d = await r.json();
-    state.winnerProducts = d.products || [];
+    const raw = d.products || [];
+    const checks = await Promise.all(raw.map(p => new Promise(resolve => {
+      const src = p.image || (p.file ? WM_BASE + p.file : "");
+      if(!src) return resolve(false);
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = src;
+    })));
+    state.winnerProducts = raw.filter((_, i) => checks[i]);
   }catch(e){ state.winnerProducts = []; }
 }
 
@@ -1115,7 +1159,28 @@ function renderChampions(){
   }
 }
 
+async function renderWMConcours(){
+  const rail = $("wmConcoursRail");
+  if(!rail) return;
+  const list = state.winnerProducts || [];
+  if(!list.length){
+    rail.innerHTML = '<div class="empty-state" style="padding:10px">Aucune offre disponible</div>';
+    return;
+  }
+  rail.innerHTML = list.map((x, i) => `
+    <div class="wm-concours-item">
+      <img src="${esc(x.image || (WM_BASE + (x.file || "")))}" loading="lazy">
+      <span class="wm-concours-tag">#${i+1}</span>
+      <div class="wm-concours-cap">
+        ${esc(x.name || "Offre")}
+        ${x.price ? `<br><b style="color:#fbbf24">${fmt(x.price)} FC</b>` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
 function renderWMAccess(){
+  renderWMConcours();
   const del = state.orders.filter(o => o.status === "delivered_paid").length,
     ref = (state.profile?.referrals || []).filter(r => r.hasOrdered === true).length,
     elig = del >= 10 || ref >= 10,
@@ -1154,7 +1219,7 @@ function renderWMAccess(){
           : `<button class="wm-card-btn" disabled><span class="ico"><svg><use href="#i-gift"/></svg></span>Solde insuffisant</button>`
         : `<button class="wm-card-btn" disabled><span class="ico"><svg><use href="#i-shield"/></svg></span>Réservé</button>`;
     return `<div class="wm-card">
-      <div class="wm-card-img"><img src="${esc(p.image)}" loading="lazy"><span class="wm-card-badge">${esc(p.category || "PRIX")}</span></div>
+      <div class="wm-card-img"><img src="${esc(p.image || (WM_BASE + (p.file || "")))}" loading="lazy"><span class="wm-card-badge">${esc(p.category || "PRIX")}</span></div>
       <div class="wm-card-body">
         <div class="wm-row"><div class="wm-card-name">${esc(p.name)}</div><div class="wm-card-price">${fmt(p.price)} FC</div></div>
         <div style="font-size:10px;font-weight:700;color:var(--mut);margin-top:2px">Stock : ${p.stock ?? "—"}</div>
@@ -1169,7 +1234,7 @@ function renderWMAccess(){
       if(!p) return;
       confirmDialog("Réserver ce prix ?", `${fmt(p.price)} FC seront débités de votre solde concours pour : ${p.name}.`, async () => {
         try{
-          const r = await fetch("/api/winners/exchange", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({productId:p.id, price:p.price, name:p.name, image:p.image})});
+          const r = await fetch("/api/winners/exchange", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({productId:p.id, price:p.price, name:p.name, image:p.image || (WM_BASE + (p.file || ""))})});
           const d = await r.json();
           if(!r.ok || !d.success) throw Error(d.message || "Erreur");
           await loadProfile(); await loadWinnerOrders(); renderWMAccess();
@@ -1212,7 +1277,6 @@ function renderProfile(){
   $("statPts").textContent = pts;
   $("statOrd").textContent = (p.orderCount || 0) + state.orders.length;
   $("miPhone").textContent = fmtPhone(p.phone);
-  $("waServiceBtn").href = `https://wa.me/${WHATSAPP_SERVICE}?text=${encodeURIComponent("Bonjour RAPIDOFLY, j'ai besoin d'assistance.")}`;
   $("shareCodeVal").textContent = p.promoCode || "RAPIDO-—";
   $("shareCopyBtn").onclick = () => { const code = $("shareCodeVal").textContent; navigator.clipboard?.writeText(code); toast("Code copié", code); };
   $("shareAppBtn").onclick = async () => {
@@ -1409,7 +1473,7 @@ window.__rapidoReady = true;
       loadWinnerProducts(),
       loadWinnerOrders()
     ]);
-    const timeout = new Promise(r => setTimeout(() => r("timeout"), 5000));
+    const timeout = new Promise(r => setTimeout(() => r("timeout"), 10000));
     await Promise.race([loadAll, timeout]);
 
     state.loading = false;

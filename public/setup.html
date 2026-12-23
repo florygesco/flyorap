@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060b17"><title>RAPIDO — Setup Admin</title><link rel="icon" href="https://www.netubex.com/rapfavicon.ico"><style>:root{--p:#f59e0b;--bg:#060b17;--sf:#0e1628;--ln:#1b2538;--ink:#f8fafc;--ink2:#cbd5e1;--mut:#94a3b8;--red:#ef4444;--green:#10b981}*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:Inter,system-ui,sans-serif}body{background:radial-gradient(circle at 20% 15%,rgba(239,68,68,.18),transparent 45%),radial-gradient(circle at 80% 85%,rgba(245,158,11,.14),transparent 45%),var(--bg);color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0)) 16px calc(24px + env(safe-area-inset-bottom,0))}button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}.wrap{width:100%;max-width:440px}.brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:26px}.brand img{width:54px;height:54px;border-radius:14px}.brand h1{font-size:22px;font-weight:900}.brand h1 span{color:var(--p)}.card{background:linear-gradient(165deg,#131c2e,#0e1626);border:1px solid rgba(239,68,68,.35);border-radius:22px;padding:26px 22px;box-shadow:0 24px 60px -12px rgba(0,0,0,.85)}.card h2{font-size:20px;font-weight:900;text-align:center;margin-bottom:4px;color:#f87171}.card .sub{font-size:12px;color:var(--mut);text-align:center;margin-bottom:22px;font-weight:700;line-height:1.5}.info{background:rgba(6,11,23,.7);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:18px}.info-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(148,163,184,.15);font-size:13px}.info-row:last-child{border-bottom:0}.info-row .lbl{color:var(--mut);font-weight:700}.info-row .val{color:var(--ink);font-weight:900;font-family:ui-monospace,monospace}.info-row .val.code{color:#fbbf24;letter-spacing:1px}.btn{width:100%;padding:16px;border-radius:13px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 10px 26px rgba(220,38,38,.45);margin-top:8px;transition:transform .12s,opacity .2s}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.55;cursor:wait}.btn.green{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 10px 26px rgba(22,163,74,.4)}.msg{margin-top:14px;padding:12px 14px;border-radius:13px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.5;display:none}.msg.ok{display:block;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#4ade80}.msg.err{display:block;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#f87171}.msg.info{display:block;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);color:#fbbf24}.redirect{margin-top:16px;text-align:center;font-size:12px;color:var(--mut);font-weight:700}.redirect a{color:var(--p);text-decoration:underline;font-weight:900}.hide{display:none!important}</style></head><body>
+<div class="wrap"><div class="brand"><img src="https://www.netubex.com/rapfavicon.ico" alt="R"><h1>RAPIDO<span>SETUP</span></h1></div>
+<div class="card" id="setupCard"><h2>⚠️ Création administrateur</h2><div class="sub">App de configuration — à supprimer après usage</div>
+<div class="info">
+<div class="info-row"><span class="lbl">Nom complet</span><span class="val">Flory</span></div>
+<div class="info-row"><span class="lbl">Téléphone</span><span class="val">+243 976 809 131</span></div>
+<div class="info-row"><span class="lbl">Mot de passe</span><span class="val code">Theone12$</span></div>
+<div class="info-row"><span class="lbl">Rôle</span><span class="val" style="color:#f87171">ADMIN</span></div>
+</div>
+<button class="btn" id="createBtn">🚀 Créer le compte admin</button>
+<div class="msg" id="msg"></div>
+<div class="redirect" id="redirectBox"><a href="/admin/">Aller à l'app admin →</a></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const ADMIN={name:"Flory",phone:"976809131",password:"Theone12$",role:"admin"};
+function msg(txt,cls='info'){$('msg').textContent=txt;$('msg').className='msg '+(txt?cls:'')}
+$('createBtn').onclick=async()=>{
+  const btn=$('createBtn');btn.disabled=true;btn.textContent='Création en cours...';msg('','');
+  try{
+    const r=await fetch('/api/setup/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ADMIN)});
+    const d=await r.json();
+    if(!r.ok||!d.success)throw Error(d.message||'Erreur');
+    msg('✅ Compte admin créé avec succès !\nVous pouvez maintenant vous connecter sur /admin/','ok');
+    $('setupCard').classList.add('done');
+    setTimeout(()=>{window.location.href='/admin/'},2000);
+  }catch(e){
+    msg('❌ '+e.message,'err');
+    btn.disabled=false;btn.textContent='🚀 Créer le compte admin';
+  }
+};
+</script></body></html>

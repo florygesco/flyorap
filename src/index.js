@@ -1,5 +1,5 @@
 const COOKIE_NAME = "rapidofly_session";
-const PBKDF2_ITERATIONS = 310000;
+const PBKDF2_ITERATIONS = 100000;
 const COOKIE_MAX_AGE = 34560000;
 const MIN_ORDER = 10000;
 const DELIVERY_STD = 3500;

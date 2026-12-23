@@ -76,6 +76,7 @@ function publicUser(user) {
 }
 const getTier = p => { let t = TIERS[0]; for (const x of TIERS) if (p >= x.min) t = x; return t; };
 
+// ===== AUTH CLIENT =====
 async function register(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const firstName = String(body.firstName || "").trim(), phone = String(body.phone || "").trim(), password = body.password;
@@ -126,6 +127,7 @@ async function updatePhone(request, env) {
   return json({ success: true, message: "Téléphone modifié." });
 }
 
+// ===== PROFILE =====
 async function profile(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -145,12 +147,14 @@ async function profile(request, env) {
   });
 }
 
+// ===== PRODUCTS =====
 async function products(request, env) {
   const rows = await env.DB.prepare('SELECT id, name, price, image, category, stock, unit, "desc" as description FROM product ORDER BY name ASC').all();
   const list = (rows.results || []).map(p => ({ id: p.id, name: p.name, price: Number(p.price) || 0, image: p.image || "", category: p.category || "Alimentation", stock: Number(p.stock) || 0, unit: p.unit || "pièce", desc: p.description || "" }));
   return json({ success: true, products: list });
 }
 
+// ===== ORDERS =====
 function genOrderCode() { const d = new Date(); return `RPD-${String(d.getFullYear()).slice(-2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`; }
 const genDeliveryCode = () => String(Math.floor(1000 + 9000 * Math.random()));
 
@@ -221,7 +225,7 @@ async function exchangeWinner(request, env) {
   const image = String(body.image || "").trim();
   if (!productId) return json({ success: false, message: "Produit invalide." }, 400);
   if (price <= 0) return json({ success: false, message: "Prix invalide." }, 400);
-  const u = await env.DB.prepare("SELECT conso_prize, name, phone FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
+  const u = await env.DB.prepare("SELECT conso_prize FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
   const balance = u?.conso_prize || 0;
   if (balance < price) return json({ success: false, message: "Solde insuffisant." }, 400);
   const orderId = crypto.randomUUID();
@@ -480,6 +484,147 @@ async function staffUpdateWinnerOrder(request, env, id) {
   return json({ success: true, status: next });
 }
 
+// ===== ADMIN =====
+async function adminLogin(request, env) {
+  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
+  const phone = String(body.phone || "").trim(), password = body.password;
+  if (!/^\d{9}$/.test(phone) || typeof password !== "string" || password.length === 0)
+    return json({ success: false, message: "Identifiants incorrects." }, 401);
+  const fullPhone = "243" + phone;
+  const user = await env.DB.prepare("SELECT id, name, phone, password_hash, role FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
+  if (!user || !user.password_hash || !(await verifyPassword(password, user.password_hash)))
+    return json({ success: false, message: "Identifiants incorrects." }, 401);
+  if (user.role !== "admin")
+    return json({ success: false, message: "Accès administrateur requis." }, 403);
+  const token = await createSession(env, user.id);
+  return json({ success: true, user: { id: user.id, name: user.name, phone: user.phone, role: user.role } }, 200, { "Set-Cookie": cookieHeader(token) });
+}
+async function adminMe(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false, authenticated: false }, 401);
+  const row = await env.DB.prepare("SELECT id, name, phone, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!row || row.role !== "admin") return json({ success: false, message: "Accès admin requis." }, 403);
+  return json({ success: true, authenticated: true, user: { id: row.id, name: row.name, phone: row.phone, role: row.role } });
+}
+async function adminCreateStaff(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "admin") return json({ success: false }, 403);
+  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
+  const name = String(body.name || "").trim(), phone = String(body.phone || "").replace(/\D/g, ""), password = String(body.password || ""), role = String(body.role || "");
+  if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
+  if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide." }, 400);
+  if (password.length < 6) return json({ success: false, message: "Mot de passe min 6 car." }, 400);
+  if (!["gerant","approvisionneur","livreur"].includes(role)) return json({ success: false, message: "Rôle invalide." }, 400);
+  const fullPhone = "243" + phone;
+  const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
+  if (existing) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
+  const hash = await hashPassword(password);
+  const id = crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nouveau', 0.02, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, role, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
+  return json({ success: true, id, message: "Compte créé." });
+}
+async function adminListStaff(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "admin") return json({ success: false }, 403);
+  const rows = await env.DB.prepare("SELECT id, name, first_name, phone, email, role FROM users WHERE role IN ('admin','gerant','approvisionneur','livreur') ORDER BY created_at DESC LIMIT 200").all();
+  return json({ success: true, staff: rows.results || [] });
+}
+async function adminCreateAdmin(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false, message: "Non authentifié." }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "admin") return json({ success: false, message: "Admin requis." }, 403);
+  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
+  const name = String(body.name || "").trim();
+  const phone = String(body.phone || "").replace(/\D/g, "");
+  const password = String(body.password || "");
+  if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
+  if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide (9 chiffres)." }, 400);
+  if (password.length < 6) return json({ success: false, message: "Mot de passe : 6 caractères minimum." }, 400);
+  const fullPhone = "243" + phone;
+  const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
+  if (existing) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
+  const hash = await hashPassword(password);
+  const id = crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', 0.02, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
+  return json({ success: true, id, message: "Compte admin créé." });
+}
+async function adminIA(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "admin") return json({ success: false }, 403);
+  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
+  const question = String(body.question || "").trim();
+  if (!question) return json({ success: false, message: "Question vide." }, 400);
+  const today = Math.floor(Date.now() / 1000) - 86400;
+  const stats = await env.DB.prepare(`
+    SELECT COUNT(*) as total_orders,
+      SUM(CASE WHEN status = 'delivered_paid' THEN 1 ELSE 0 END) as delivered,
+      SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled,
+      SUM(CASE WHEN status = 'delivered_paid' THEN total ELSE 0 END) as ca_delivered,
+      SUM(total) as ca_total
+    FROM orders WHERE created_at >= ?
+  `).bind(today).first();
+  const byStatus = await env.DB.prepare("SELECT status, COUNT(*) as n FROM orders WHERE created_at >= ? GROUP BY status").bind(today).all();
+  const topLivreurs = await env.DB.prepare(`
+    SELECT delivery_user_name, COUNT(*) as n, SUM(total) as ca
+    FROM orders WHERE status = 'delivered_paid' AND created_at >= ? AND delivery_user_name IS NOT NULL
+    GROUP BY delivery_user_name ORDER BY n DESC LIMIT 5
+  `).bind(today).all();
+  const context = {
+    date: new Date().toISOString(),
+    commandes_24h: stats?.total_orders || 0,
+    livrees: stats?.delivered || 0,
+    annulees: stats?.cancelled || 0,
+    ca_livre: stats?.ca_delivered || 0,
+    ca_total: stats?.ca_total || 0,
+    par_statut: (byStatus.results || []).map(s => ({ status: s.status, count: s.n })),
+    top_livreurs: (topLivreurs.results || []).map(l => ({ nom: l.delivery_user_name, livraisons: l.n, ca: l.ca }))
+  };
+  try {
+    const r = await fetch("https://parent.netube-a97.workers.dev/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, userName: "Admin RAPIDOFLY", context, mode: "admin" })
+    });
+    if (!r.ok) return json({ success: false, message: "Erreur IA (" + r.status + ")." }, 502);
+    const data = await r.json();
+    return json({ success: true, answer: data.answer || "(réponse vide)" });
+  } catch (e) {
+    return json({ success: false, message: "IA indisponible : " + e.message }, 502);
+  }
+}
+
+// ===== SETUP ADMIN (une seule fois) =====
+async function setupAdmin(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
+  const existing = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
+  if (existing) return json({ success: false, message: "Un administrateur existe déjà. Cette route est désactivée." }, 403);
+  const name = String(body.name || "").trim();
+  const phone = String(body.phone || "").replace(/\D/g, "");
+  const password = String(body.password || "");
+  if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
+  if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide (9 chiffres)." }, 400);
+  if (password.length < 6) return json({ success: false, message: "Mot de passe : 6 caractères minimum." }, 400);
+  const fullPhone = "243" + phone;
+  const dup = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
+  if (dup) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
+  const hash = await hashPassword(password);
+  const id = crypto.randomUUID();
+  await env.DB.prepare(`
+    INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', 0.02, ?, 0, ?)
+  `).bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
+  return json({ success: true, id, message: "Compte admin créé.", user: { id, name, phone: fullPhone, role: "admin" } });
+}
+
+// ===== ROUTER =====
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), path = url.pathname, method = request.method;
@@ -521,6 +666,15 @@ export default {
       if (method === "POST" && path === "/api/staff/campagne/toggle") return await staffCampagneToggle(request, env);
       if (method === "GET"  && path === "/api/staff/winner-orders") return await staffWinnerOrders(request, env);
       if (method === "PUT"  && path.startsWith("/api/staff/winner-orders/")) return await staffUpdateWinnerOrder(request, env, path.split("/")[4]);
+      // ADMIN
+      if (method === "POST" && path === "/api/admin/login") return await adminLogin(request, env);
+      if (method === "GET"  && path === "/api/admin/me") return await adminMe(request, env);
+      if (method === "POST" && path === "/api/admin/staff") return await adminCreateStaff(request, env);
+      if (method === "GET"  && path === "/api/admin/staff") return await adminListStaff(request, env);
+      if (method === "POST" && path === "/api/admin/create-admin") return await adminCreateAdmin(request, env);
+      if (method === "POST" && path === "/api/admin/ia") return await adminIA(request, env);
+      // SETUP (usage unique)
+      if (method === "POST" && path === "/api/setup/admin") return await setupAdmin(request, env);
       // 404 API
       if (path.startsWith("/api/")) return json({ success: false, message: "Route API introuvable." }, 404);
       // Assets

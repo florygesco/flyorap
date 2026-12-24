@@ -22,16 +22,20 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 #appView{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;z-index:2}
 .top-bar-wrap{flex-shrink:0;background:var(--bg);border-bottom:1px solid var(--ln)}
 .top-bar{padding:10px 14px;display:flex;align-items:center;gap:8px}
-.brand{flex:1;display:flex;align-items:center;gap:10px}
-.brand img{width:48px;height:48px}
-.brand h1{font-size:16px;font-weight:900;background:linear-gradient(180deg,#fff 30%,#fbbf24);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:48px;height:48px;flex-shrink:0}
+.brand h1{font-size:16px;font-weight:900;background:linear-gradient(180deg,#fff 30%,#fbbf24);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
 .brand h1 span{background:linear-gradient(180deg,#fbbf24,#ea580c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .brand .sub{font-size:9px;color:var(--mut);font-weight:800;letter-spacing:1.5px}
-.cart-pill{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:14px;background:var(--sf);border:1px solid var(--ln)}
+.profile-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);color:var(--ink2);flex-shrink:0;min-width:52px}
+.profile-btn .ico{width:20px;height:20px;color:var(--p)}
+.profile-btn .profile-lbl{font-size:9.5px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.profile-btn:active{transform:scale(.96)}
+.cart-pill{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);flex-shrink:0}
 .cart-pill .badge-count{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:900}
 .cart-pill .total-txt{font-size:12.5px;font-weight:900}
 .scroll-area{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-#viewShop,#viewOrders,#viewProfile{padding:12px 12px 130px}
+#viewShop,#viewOrders{padding:12px 12px 130px}
 .search-bar{display:flex;align-items:center;gap:10px;background:var(--sf);border:1.5px solid var(--ln);border-radius:22px;padding:6px 6px 6px 16px;margin-bottom:10px}
 .search-bar .search-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .search-bar .search-left .ico{width:22px;height:22px;color:var(--ink2);flex-shrink:0}
@@ -41,8 +45,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .search-ai-btn{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;position:relative;flex-shrink:0;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 45%,#ea580c);color:#fff;box-shadow:0 0 0 3px rgba(245,158,11,.22),0 0 18px rgba(245,158,11,.75)}
 .search-ai-btn .ico{width:24px;height:24px}
 .search-ai-btn .ia-badge{position:absolute;bottom:-4px;right:-4px;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#1c1405;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;border:1.5px solid var(--bg)}
-.sunday-banner{width:100%;overflow:hidden;margin-bottom:10px;transform-origin:center;transform:scaleX(0);opacity:0;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .4s}
-.sunday-banner.on{transform:scaleX(1);opacity:1}
+.sunday-banner{width:100%;margin-bottom:10px}
 .sunday-inner{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#fde68a,#fbbf24 45%,#d97706);color:#1c1405}
 .sunday-inner.ready{background:linear-gradient(135deg,#4ade80,#16a34a)}
 .sunday-inner.open{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;animation:sundayPulse 1.6s ease-in-out infinite}
@@ -85,7 +88,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .empty-state{text-align:center;padding:40px 20px;color:var(--mut);font-size:13px;font-weight:600}
 .skel{background:linear-gradient(90deg,var(--sf) 25%,var(--sf2) 50%,var(--sf) 75%);background-size:200% 100%;animation:sk 1.3s infinite;border-radius:12px}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
-.bottom-nav{position:fixed;bottom:10px;left:12px;right:12px;z-index:60;background:rgba(14,22,40,.72);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(148,163,184,.22);border-radius:24px;padding:8px 10px;display:flex;justify-content:space-around;box-shadow:0 16px 40px rgba(0,0,0,.75);transition:transform .35s,opacity .35s}
+.bottom-nav{position:fixed;bottom:10px;left:12px;right:12px;z-index:60;background:rgba(14,22,40,.72);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(148,163,184,.22);border-radius:24px;padding:8px 10px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.75);transition:transform .35s,opacity .35s}
 .bottom-nav.hide{transform:translateY(140%);opacity:0;pointer-events:none}
 .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border-radius:14px;color:var(--mut);font-size:9.5px;font-weight:800;position:relative}
 .nav-btn.on{color:var(--p)}
@@ -155,34 +158,21 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .del-min .bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:99px;transition:width .35s}
 .del-min p{font-size:11px;font-weight:700;color:var(--ink2);margin-top:8px}
 .del-min p b{color:#fbbf24}
-.prof-hero{border-radius:22px;padding:18px;background:linear-gradient(135deg,#111c33,#0b1326 55%,#3b2104);border:1px solid rgba(245,158,11,.4);margin-bottom:12px}
-.prof-top{display:flex;align-items:center;gap:13px}
-.prof-av{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#fbbf24,#ea580c);display:grid;place-items:center;font-size:26px;font-weight:900;color:#1c1405}
-.prof-meta h2{font-size:19px;font-weight:900}
-.prof-meta .tel{font-size:12px;color:#cbd5e1;font-weight:700}
+.acc-head{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.acc-av{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#fbbf24,#ea580c);display:grid;place-items:center;font-size:26px;font-weight:900;color:#1c1405;flex-shrink:0}
+.acc-name{font-size:18px;font-weight:900}
+.acc-phone{font-size:12px;color:#cbd5e1;font-weight:700}
 .prof-badges{display:flex;gap:6px;margin-top:7px}
 .badge-tier,.badge-remise{padding:3px 9px;border-radius:99px;font-size:9px;font-weight:900}
 .badge-tier{background:rgba(245,158,11,.22);color:#fbbf24;border:1px solid rgba(245,158,11,.5)}
 .badge-remise{background:rgba(22,163,74,.22);color:#4ade80;border:1px solid rgba(34,197,94,.45)}
-.prof-bar-wrap{margin-top:14px}
+.prof-bar-wrap{margin-bottom:14px}
 .prof-bar-lbl{display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#cbd5e1;margin-bottom:5px;text-transform:uppercase}
 .prof-bar-lbl b{color:#fbbf24}
 .prof-bar{height:7px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}
 .prof-bar .fill{height:100%;background:linear-gradient(90deg,#16a34a,#4ade80)}
 .prof-note{font-size:10px;color:#94a3b8;font-weight:700;margin-top:7px}
-.prof-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.kpi{background:var(--sf);border:1px solid var(--ln);border-radius:15px;padding:12px 6px;text-align:center}
-.kpi .v{font-size:22px;font-weight:900;color:var(--p)}
-.kpi .l{font-size:8.5px;color:var(--mut);font-weight:800;text-transform:uppercase;margin-top:4px}
-.sunday-card{background:linear-gradient(135deg,#2a1a05,#0e1628);border:1px solid rgba(251,146,60,.45);border-radius:20px;padding:16px;margin-bottom:12px}
-.sunday-card-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
-.sunday-card-ic{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#fbbf24,#ea580c);display:grid;place-items:center;color:#1c1405}
-.sunday-card-txt b{display:block;font-size:14px;font-weight:900}
-.sunday-card-txt span{display:block;font-size:11px;font-weight:700;color:#cbd5e1;margin-top:2px}
-.sunday-card-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:8px}
-.sunday-card-bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .4s}
-.sunday-card-state{font-size:11.5px;font-weight:800;color:#fbbf24}
-.prof-share{background:linear-gradient(135deg,#182338,#0e1628);border:1px solid rgba(245,158,11,.38);border-radius:20px;padding:16px;margin-bottom:12px}
+.acc-share{background:linear-gradient(135deg,#182338,#0e1628);border:1px solid rgba(245,158,11,.38);border-radius:18px;padding:14px;margin-bottom:12px}
 .share-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .share-ic{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#f59e0b,#ea580c);display:grid;place-items:center;color:#fff}
 .share-txt b{display:block;font-size:14px;font-weight:900}
@@ -193,14 +183,14 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .share-code-val{flex:1;font-size:15px;font-weight:900;color:#fde68a;letter-spacing:1.2px;word-break:break-all}
 .share-copy-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:10px;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.5);color:#fbbf24;font-size:10.5px;font-weight:900}
 .share-copy-btn .ico{width:14px;height:14px}
+.acc-bonus{font-size:11px;font-weight:800;color:#4ade80;margin:-4px 0 10px;text-align:center}
+.acc-bonus.off{color:#94a3b8}
 .share-cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px 16px;border-radius:14px;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(135deg,#25d366,#16a34a)}
-.prof-card{background:var(--sf);border:1px solid var(--ln);border-radius:18px;overflow:hidden;margin-bottom:12px}
-.prof-card-title{font-size:10px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.9px;padding:12px 15px 6px}
-.prof-line{display:flex;align-items:center;gap:11px;padding:13px 15px;border-top:1px solid var(--ln);width:100%;text-align:left;text-decoration:none;color:inherit}
+.prof-line{display:flex;align-items:center;gap:11px;padding:13px 15px;border-top:1px solid var(--ln);width:100%;text-align:left;text-decoration:none;color:inherit;border-radius:14px;background:var(--sf);border:1px solid var(--ln);margin-bottom:10px}
 .prof-line .ic{width:34px;height:34px;border-radius:10px;background:#182338;display:grid;place-items:center;color:#fbbf24;flex-shrink:0}
 .prof-line .lbl{flex:1;font-size:13px;font-weight:800}
 .prof-line .val{font-size:12px;font-weight:800;color:var(--mut)}
-.logout-btn{width:100%;padding:14px;border-radius:15px;font-weight:900;font-size:13.5px;background:rgba(239,68,68,.16);border:1.5px solid rgba(239,68,68,.45);color:#f87171;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:16px}
+.logout-btn{width:100%;padding:14px;border-radius:15px;font-weight:900;font-size:13.5px;background:rgba(239,68,68,.16);border:1.5px solid rgba(239,68,68,.45);color:#f87171;display:flex;align-items:center;justify-content:center;gap:7px}
 .order-card{background:var(--sf);border-radius:19px;padding:14px;margin-bottom:11px;border:1px solid rgba(245,158,11,.24)}
 .order-card.sunday{border-color:rgba(251,146,60,.65)}
 .order-top{display:flex;align-items:flex-start;gap:11px;margin-bottom:10px}
@@ -214,7 +204,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .order-status.ok{background:rgba(22,163,74,.2);color:#4ade80}
 .order-status.ko{background:rgba(239,68,68,.2);color:#f87171}
 .order-status.prog{background:rgba(37,99,235,.2);color:#60a5fa}
-.order-status.sunday{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff}
 .order-articles{background:rgba(6,11,23,.55);border:1px solid var(--ln);border-radius:15px;padding:10px;margin-bottom:10px}
 .order-art-row{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid rgba(148,163,184,.12)}
 .order-art-row:first-of-type{border-top:0}
@@ -365,7 +354,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
-<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
 <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
 <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
@@ -383,6 +371,10 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 <div class="sub"><span style="color:#f59e0b">-</span>Lubumbashi<span style="color:#f59e0b">-</span></div>
 </div>
 </div>
+<button class="profile-btn" id="profileBtn">
+<span class="ico"><svg><use href="#i-user"/></svg></span>
+<span class="profile-lbl">Profil</span>
+</button>
 <button class="cart-pill" id="cartPill">
 <span class="ico"><svg><use href="#i-cart"/></svg></span>
 <span class="badge-count" id="cartCount">0</span>
@@ -434,74 +426,9 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 <div class="head-row"><h3>Mes commandes</h3></div>
 <div id="ordersList"></div>
 </div>
-<div id="viewProfile" class="hidden">
-<div class="prof-hero">
-<div class="prof-top">
-<div class="prof-av" id="profAv">?</div>
-<div class="prof-meta">
-<h2 id="profName">—</h2>
-<div class="tel" id="profPhone">—</div>
-<div class="prof-badges">
-<span class="badge-tier" id="profTier">NOUVEAU</span>
-<span class="badge-remise" id="profDisc">-2 %</span>
-</div>
-</div>
-</div>
-<div class="prof-bar-wrap">
-<div class="prof-bar-lbl"><span id="profNextTier">Prochain palier</span><b id="profNextPts">—</b></div>
-<div class="prof-bar"><div class="fill" id="profBar" style="width:0%"></div></div>
-<div class="prof-note" id="profPlafond">—</div>
-</div>
-</div>
-<div class="prof-kpi">
-<div class="kpi"><div class="v" id="statPts">0</div><div class="l">Points</div></div>
-<div class="kpi"><div class="v" id="statOrd">0</div><div class="l">Commandes</div></div>
-</div>
-<div class="sunday-card">
-<div class="sunday-card-head">
-<div class="sunday-card-ic"><span class="ico"><svg><use href="#i-trophy"/></svg></span></div>
-<div class="sunday-card-txt">
-<b>Dimanche RAPIDOFLY</b>
-<span>6 commandes livrées lun 7h30 → sam 18h00</span>
-</div>
-</div>
-<div class="sunday-card-bar"><i id="profSundayBar" style="width:0%"></i></div>
-<div class="sunday-card-state" id="profSundayState">—</div>
-</div>
-<div class="prof-share">
-<div class="share-head">
-<span class="share-ic"><span class="ico"><svg><use href="#i-share"/></svg></span></span>
-<div class="share-txt"><b>Partager RAPIDOFLY</b><span>+3 % pendant 24h à chaque commande de votre invité</span></div>
-</div>
-<div class="share-code-box">
-<div class="share-code-lbl">Votre code promo</div>
-<div class="share-code-row">
-<span class="share-code-val" id="shareCodeVal">—</span>
-<button class="share-copy-btn" id="shareCopyBtn"><span class="ico"><svg><use href="#i-copy"/></svg></span>Copier</button>
-</div>
-</div>
-<button class="share-cta" id="shareAppBtn"><span class="ico"><svg><use href="#i-whatsapp"/></svg></span>Partager sur WhatsApp</button>
-</div>
-<div class="prof-card">
-<div class="prof-card-title">Compte & préférences</div>
-<button class="prof-line" id="editPhoneBtn">
-<span class="ic"><span class="ico"><svg><use href="#i-phone"/></svg></span></span>
-<span class="lbl">Téléphone</span>
-<span class="val" id="miPhone">—</span>
-</button>
-<div class="prof-line">
-<span class="ic"><span class="ico"><svg><use href="#i-pin"/></svg></span></span>
-<span class="lbl">Ville</span>
-<span class="val">Lubumbashi</span>
-</div>
-</div>
-<button class="logout-btn" id="logoutBtn"><span class="ico"><svg><use href="#i-logout"/></svg></span> Se déconnecter</button>
-<p class="auth-foot" style="text-align:center;color:#64748b;font-size:11px;margin-top:16px">RAPIDOFLY</p>
-</div>
 </div>
 <div class="bottom-nav" id="bottomNav">
 <button class="nav-btn on" data-tab="shop"><span class="ico"><svg><use href="#i-home"/></svg></span>Market</button>
-<button class="nav-btn" data-tab="orders"><span class="ico"><svg><use href="#i-package"/></svg></span>Commandes</button>
 <button class="nav-btn nav-ia" id="iaNavBtn">
 <div class="ia-orb">
 <span class="ia-dot" id="iaNavDot"></span>
@@ -509,10 +436,52 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 <span class="ia-nav-label">IA</span>
 </div>
 </button>
-<button class="nav-btn" data-tab="profile"><span class="ico"><svg><use href="#i-user"/></svg></span>Profil</button>
+<button class="nav-btn" data-tab="orders"><span class="ico"><svg><use href="#i-package"/></svg></span>Commandes</button>
 </div>
 </div>
 <div class="sheet" id="sheetProduct"><div class="sheet-box" id="productBox"></div></div>
+<div class="sheet" id="sheetAccount">
+<div class="sheet-box">
+<div class="sheet-title"><span>Mon compte</span><button class="ico" id="accClose"><span class="ico"><svg><use href="#i-x"/></svg></span></button></div>
+<div class="acc-head">
+<div class="acc-av" id="accAv">?</div>
+<div>
+<div class="acc-name" id="accName">—</div>
+<div class="acc-phone" id="accPhone">—</div>
+<div class="prof-badges">
+<span class="badge-tier" id="accTier">NOUVEAU</span>
+<span class="badge-remise" id="accDisc">-2 %</span>
+</div>
+</div>
+</div>
+<div class="prof-bar-wrap">
+<div class="prof-bar-lbl"><span id="accNextTier">Prochain palier</span><b id="accNextPts">—</b></div>
+<div class="prof-bar"><div class="fill" id="accBar" style="width:0%"></div></div>
+<div class="prof-note" id="accPlafond">—</div>
+</div>
+<div class="acc-share">
+<div class="share-head">
+<span class="share-ic"><span class="ico"><svg><use href="#i-share"/></svg></span></span>
+<div class="share-txt"><b>Partager RAPIDOFLY</b><span>+3 % pendant 24h à chaque commande de votre invité</span></div>
+</div>
+<div class="share-code-box">
+<div class="share-code-lbl">Votre code promo</div>
+<div class="share-code-row">
+<span class="share-code-val" id="accCode">—</span>
+<button class="share-copy-btn" id="accCopy"><span class="ico"><svg><use href="#i-copy"/></svg></span>Copier</button>
+</div>
+</div>
+<div class="acc-bonus" id="accBonus">—</div>
+<button class="share-cta" id="accWa"><span class="ico"><svg><use href="#i-whatsapp"/></svg></span>Partager sur WhatsApp</button>
+</div>
+<button class="prof-line" id="accEditPhone">
+<span class="ic"><span class="ico"><svg><use href="#i-phone"/></svg></span></span>
+<span class="lbl">Téléphone</span>
+<span class="val" id="accPhoneVal">—</span>
+</button>
+<button class="logout-btn" id="accLogout"><span class="ico"><svg><use href="#i-logout"/></svg></span> Se déconnecter</button>
+</div>
+</div>
 <div class="sheet" id="sheetPhone">
 <div class="sheet-box">
 <div class="sheet-title"><span>Modifier le téléphone</span><button class="ico" id="phClose"><span class="ico"><svg><use href="#i-x"/></svg></span></button></div>
@@ -592,6 +561,7 @@ SUNDAY_COUNT_START_HOUR = 7,
 SUNDAY_COUNT_START_MIN = 30,
 SUNDAY_COUNT_END_HOUR = 18,
 IA_MAX_LEN = 500,
+FOOTER_SHOW_DELAY = 2000,
 TIERS = [
 {id:"nouveau", plafond:20000, min:0},
 {id:"ancien", plafond:35000, min:20},
@@ -786,15 +756,6 @@ return new Date(s);
 function isSundayWindowOpen(){
 const d = lubNow();
 return d.getDay() === 0 && d.getHours() >= SUNDAY_WINDOW_START_HOUR && d.getHours() < SUNDAY_WINDOW_END_HOUR;
-}
-function isSundayCountWindow(){
-const d = lubNow();
-const day = d.getDay();
-const h = d.getHours(), m = d.getMinutes();
-if(day >= 1 && day <= 5) return true;
-if(day === 6) return h < SUNDAY_COUNT_END_HOUR || (h === SUNDAY_COUNT_END_HOUR && m === 0);
-if(day === 1) return h > SUNDAY_COUNT_START_HOUR || (h === SUNDAY_COUNT_START_HOUR && m >= SUNDAY_COUNT_START_MIN);
-return false;
 }
 function sundayEligible(){
 const s = state.profile?.sunday;
@@ -1255,12 +1216,13 @@ renderShop();
 await loadProfile();
 await loadOrders();
 renderOrders();
-renderProfile();
-renderSundayBanner(true);
+renderAccount();
+renderSundayBanner();
 closeCart();
 document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
 document.querySelector('.nav-btn[data-tab="orders"]')?.classList.add("on");
-["shop","orders","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "orders"));
+["shop","orders"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "orders"));
+$("bottomNav").classList.remove("hide");
 $("mainScroll").scrollTop = 0;
 }catch(err){
 clearInterval(timer);
@@ -1343,44 +1305,102 @@ await fetch(`/api/orders/${e.dataset.cancel}/cancel`, {method:"POST", credential
 await loadOrders(); renderOrders();
 }));
 }
-function renderProfile(){
+function renderAccount(){
 if(!state.profile) return;
 const p = state.profile, pts = p.points || 0, tier = getTier(pts), next = getNextTier(pts), rate = getDiscountRate();
-$("profAv").textContent = (p.firstName || p.name || "?").charAt(0).toUpperCase();
-$("profName").textContent = p.firstName || p.name || "—";
-$("profPhone").textContent = fmtPhone(p.phone);
-$("profTier").textContent = tier.id.toUpperCase();
-$("profDisc").textContent = "-" + Math.round(100 * rate) + " %";
+$("accAv").textContent = (p.firstName || p.name || "?").charAt(0).toUpperCase();
+$("accName").textContent = p.firstName || p.name || "—";
+$("accPhone").textContent = fmtPhone(p.phone);
+$("accTier").textContent = tier.id.toUpperCase();
+$("accDisc").textContent = "-" + Math.round(100 * rate) + " %";
 if(next){
 const pr = Math.min(100, (pts - tier.min) / (next.min - tier.min) * 100);
-$("profBar").style.width = pr + "%";
-$("profNextTier").textContent = "Prochain : " + next.id;
-$("profNextPts").textContent = (next.min - pts) + " pts";
-$("profPlafond").textContent = "Plafond " + fmt(tier.plafond) + " FC";
+$("accBar").style.width = pr + "%";
+$("accNextTier").textContent = "Prochain : " + next.id;
+$("accNextPts").textContent = (next.min - pts) + " pts";
+$("accPlafond").textContent = "Plafond " + fmt(tier.plafond) + " FC";
 } else {
-$("profBar").style.width = "100%";
-$("profNextTier").textContent = "Palier max";
-$("profNextPts").textContent = "VIP";
-$("profPlafond").textContent = "Plafond " + fmt(tier.plafond) + " FC";
+$("accBar").style.width = "100%";
+$("accNextTier").textContent = "Palier max";
+$("accNextPts").textContent = "VIP";
+$("accPlafond").textContent = "Plafond " + fmt(tier.plafond) + " FC";
 }
-$("statPts").textContent = pts;
-$("statOrd").textContent = (p.orderCount || 0) + state.orders.length;
-$("miPhone").textContent = fmtPhone(p.phone);
-$("shareCodeVal").textContent = p.promoCode || "RAPIDO-—";
-$("shareCopyBtn").onclick = () => { const code = $("shareCodeVal").textContent; navigator.clipboard?.writeText(code); toast("Code copié", code); };
-$("shareAppBtn").onclick = async () => {
-const code = state.profile?.promoCode || "RAPIDO-—", url = location.href,
-text = `Commandez vos courses à Lubumbashi sur RAPIDOFLY !\n\nUtilisez mon code promo : ${code}\n${url}`;
-try{ navigator.share ? await navigator.share({title:"RAPIDOFLY", text, url}) : window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank"); }catch{}
-};
-const s = p.sunday || {count:0, goal:SUNDAY_GOAL, eligible:false, rewardUsed:false};
+$("accPhoneVal").textContent = fmtPhone(p.phone);
+$("accCode").textContent = p.promoCode || "RAPIDO-—";
+const bonusUntil = p.referralBonusExpiresAt ? new Date(p.referralBonusExpiresAt).getTime() : 0;
+const bonusActive = bonusUntil > Date.now();
+const bEl = $("accBonus");
+bEl.textContent = bonusActive
+? "Bonus parrainage actif : +3 % jusqu'à " + new Date(bonusUntil).toLocaleString("fr-FR", {hour:"2-digit", minute:"2-digit", day:"numeric", month:"short"})
+: "Bonus parrainage inactif";
+bEl.classList.toggle("off", !bonusActive);
+}
+function openAccount(){
+renderAccount();
+$("sheetAccount").classList.add("on");
+}
+function renderSundayBanner(){
+const inner = $("sundayInner");
+const title = $("sundayTitle"), sub = $("sundaySub"), bar = $("sundayBar");
+if(!state.profile) return;
+const s = state.profile.sunday || {count:0, goal:SUNDAY_GOAL, eligible:false, rewardUsed:false};
 const cnt = Math.min(SUNDAY_GOAL, s.count || 0);
-$("profSundayBar").style.width = (cnt / SUNDAY_GOAL * 100) + "%";
-let stTxt;
-if(s.rewardUsed) stTxt = "✔ Utilisé cette semaine";
-else if(cnt >= SUNDAY_GOAL) stTxt = isSundayWindowOpen() ? "🎁 OUVERT — commandez maintenant" : "✔ Prêt — ouverture dimanche 16h–18h";
-else stTxt = cnt + " / " + SUNDAY_GOAL + " commandes livrées cette semaine";
-$("profSundayState").textContent = stTxt;
+const d = lubNow();
+const day = d.getDay(), h = d.getHours(), m = d.getMinutes();
+inner.classList.remove("ready","open","off");
+let txt = "", txtSub = "";
+if(s.rewardUsed){
+txt = "Dimanche utilisé";
+txtSub = "Reprenez lundi 7h30";
+inner.classList.add("off");
+} else if(day === 0 && h >= SUNDAY_WINDOW_START_HOUR && h < SUNDAY_WINDOW_END_HOUR){
+if(cnt >= SUNDAY_GOAL){
+txt = "🎁 Dimanche OUVERT";
+txtSub = "Commandez maintenant · 10 000 FC + livraison 0 FC";
+inner.classList.add("open");
+} else {
+txt = "🎁 Dimanche RAPIDOFLY";
+txtSub = cnt + "/" + SUNDAY_GOAL + " cette semaine — revenez lundi";
+inner.classList.add("off");
+}
+} else if(day === 0 && h >= SUNDAY_WINDOW_END_HOUR){
+txt = "⏰ Dimanche terminé";
+txtSub = "Reprise lundi 7h30";
+inner.classList.add("off");
+} else if(day === 0 && h < SUNDAY_WINDOW_START_HOUR){
+if(cnt >= SUNDAY_GOAL){
+const mins = (SUNDAY_WINDOW_START_HOUR - h) * 60 - m;
+txt = "✔ Prêt pour dimanche";
+txtSub = "Ouverture dans " + Math.floor(mins / 60) + "h" + String(mins % 60).padStart(2, "0");
+inner.classList.add("ready");
+} else {
+txt = "Dimanche RAPIDOFLY";
+txtSub = cnt + "/" + SUNDAY_GOAL + " — encore " + (SUNDAY_GOAL - cnt) + " avant 16h";
+inner.classList.add("off");
+}
+} else if(day === 6 && (h > SUNDAY_COUNT_END_HOUR || (h === SUNDAY_COUNT_END_HOUR && m > 0))){
+if(cnt >= SUNDAY_GOAL){
+txt = "✔ Prêt pour dimanche";
+txtSub = "Ouverture dimanche 16h–18h";
+inner.classList.add("ready");
+} else {
+txt = "⏰ Trop tard cette semaine";
+txtSub = "Reprenez lundi 7h30";
+inner.classList.add("off");
+}
+} else {
+if(cnt >= SUNDAY_GOAL){
+txt = "✔ Prêt pour dimanche";
+txtSub = "Ouverture dimanche 16h–18h";
+inner.classList.add("ready");
+} else {
+txt = "Dimanche RAPIDOFLY";
+txtSub = cnt + "/" + SUNDAY_GOAL + " · encore " + (SUNDAY_GOAL - cnt) + " pour gagner 10 000 FC";
+}
+}
+title.textContent = txt;
+sub.textContent = txtSub;
+bar.style.width = (cnt / SUNDAY_GOAL * 100) + "%";
 }
 let pendingConfirm = null;
 function confirmDialog(t, m, a){
@@ -1394,108 +1414,31 @@ if(e.target.id === "modalConfirm"){ $("modalConfirm").classList.remove("on"); pe
 };
 $("confirmCancel").onclick = () => { $("modalConfirm").classList.remove("on"); pendingConfirm = null; };
 $("confirmOk").onclick = async () => { const f = pendingConfirm; $("modalConfirm").classList.remove("on"); f && await f(); };
-let bannerTimer = null;
-function renderSundayBanner(force = false){
-const banner = $("sundayBanner"), inner = $("sundayInner");
-const title = $("sundayTitle"), sub = $("sundaySub"), bar = $("sundayBar");
-if(!state.profile) return;
-const s = state.profile.sunday || {count:0, goal:SUNDAY_GOAL, eligible:false, rewardUsed:false};
-const cnt = Math.min(SUNDAY_GOAL, s.count || 0);
-const d = lubNow();
-const day = d.getDay(), h = d.getHours(), m = d.getMinutes();
-inner.classList.remove("ready","open","off");
-let txt = "", txtSub = "", visible = false;
-if(s.rewardUsed){
-txt = "Dimanche utilisé";
-txtSub = "Reprenez lundi 7h30";
-inner.classList.add("off");
-visible = true;
-} else if(day === 0 && h >= SUNDAY_WINDOW_START_HOUR && h < SUNDAY_WINDOW_END_HOUR){
-if(cnt >= SUNDAY_GOAL){
-txt = "🎁 Dimanche OUVERT";
-txtSub = "Commandez maintenant · 10 000 FC + livraison 0 FC";
-inner.classList.add("open");
-visible = true;
-} else {
-txt = "🎁 Dimanche RAPIDOFLY";
-txtSub = cnt + "/" + SUNDAY_GOAL + " cette semaine — revenez lundi";
-inner.classList.add("off");
-visible = true;
-}
-} else if(day === 0 && h >= SUNDAY_WINDOW_END_HOUR){
-txt = "⏰ Dimanche terminé";
-txtSub = "Reprise lundi 7h30";
-inner.classList.add("off");
-visible = true;
-} else if(day === 0 && h < SUNDAY_WINDOW_START_HOUR){
-if(cnt >= SUNDAY_GOAL){
-const mins = (SUNDAY_WINDOW_START_HOUR - h) * 60 - m;
-txt = "✔ Prêt pour dimanche";
-txtSub = "Ouverture dans " + Math.floor(mins / 60) + "h" + String(mins % 60).padStart(2, "0");
-inner.classList.add("ready");
-visible = true;
-} else {
-txt = "Dimanche RAPIDOFLY";
-txtSub = cnt + "/" + SUNDAY_GOAL + " — encore " + (SUNDAY_GOAL - cnt) + " avant 16h";
-inner.classList.add("off");
-visible = true;
-}
-} else if(day === 6 && (h > SUNDAY_COUNT_END_HOUR || (h === SUNDAY_COUNT_END_HOUR && m > 0))){
-if(cnt >= SUNDAY_GOAL){
-txt = "✔ Prêt pour dimanche";
-txtSub = "Ouverture dimanche 16h–18h";
-inner.classList.add("ready");
-} else {
-txt = "⏰ Trop tard cette semaine";
-txtSub = "Reprenez lundi 7h30";
-inner.classList.add("off");
-}
-visible = true;
-} else {
-if(cnt >= SUNDAY_GOAL){
-txt = "✔ Prêt pour dimanche";
-txtSub = "Ouverture dimanche 16h–18h";
-inner.classList.add("ready");
-} else {
-txt = "Dimanche RAPIDOFLY";
-txtSub = cnt + "/" + SUNDAY_GOAL + " · encore " + (SUNDAY_GOAL - cnt) + " pour gagner 10 000 FC";
-}
-visible = true;
-}
-title.textContent = txt;
-sub.textContent = txtSub;
-bar.style.width = (cnt / SUNDAY_GOAL * 100) + "%";
-if(!visible){ banner.classList.remove("on"); return; }
-banner.classList.add("on");
-if(!inner.classList.contains("open")){
-clearTimeout(bannerTimer);
-bannerTimer = setTimeout(() => banner.classList.remove("on"), 4000);
-}
-}
-function showBannerBriefly(){
-const banner = $("sundayBanner");
-if(!banner) return;
-banner.classList.remove("on");
-void banner.offsetWidth;
-renderSundayBanner();
-}
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b => {
 b.onclick = () => {
 document.querySelectorAll(".nav-btn[data-tab]").forEach(x => x.classList.remove("on"));
 b.classList.add("on");
-["shop","orders","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== b.dataset.tab));
-b.dataset.tab === "profile" && renderProfile();
-if(b.dataset.tab === "shop") showBannerBriefly();
+["shop","orders"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== b.dataset.tab));
+b.dataset.tab === "shop" && renderSundayBanner();
+$("bottomNav").classList.remove("hide");
 $("mainScroll").scrollTop = 0;
 };
 });
-$("cartPill").onclick = () => { state.cartStep = 1; state.editing = null; openCart(); };
-$("cartBackBtn").onclick = () => { if(state.cartStep === 2 && !state.editing){ state.cartStep = 1; renderCart(); } else closeCart(); };
-$("editPhoneBtn").onclick = () => {
+$("profileBtn").onclick = openAccount;
+$("accClose").onclick = () => $("sheetAccount").classList.remove("on");
+$("sheetAccount").onclick = e => { if(e.target.id === "sheetAccount") $("sheetAccount").classList.remove("on"); };
+$("accCopy").onclick = () => { const code = $("accCode").textContent; navigator.clipboard?.writeText(code); toast("Code copié", code); };
+$("accWa").onclick = async () => {
+const code = state.profile?.promoCode || "RAPIDO-—", url = location.href,
+text = `Commandez vos courses à Lubumbashi sur RAPIDOFLY !\n\nUtilisez mon code promo : ${code}\n${url}`;
+try{ navigator.share ? await navigator.share({title:"RAPIDOFLY", text, url}) : window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank"); }catch{}
+};
+$("accEditPhone").onclick = () => {
 $("inNewPhone").value = (state.profile?.phone || "").replace(/^0/, "").replace(/^243/, "");
 $("phErr").textContent = "";
 $("sheetPhone").classList.add("on");
 };
+$("accLogout").onclick = () => confirmDialog("Se déconnecter ?", "Votre session sera fermée.", logoutUser);
 $("phClose").onclick = $("phCancel").onclick = () => $("sheetPhone").classList.remove("on");
 $("sheetPhone").onclick = e => { if(e.target.id === "sheetPhone") $("sheetPhone").classList.remove("on"); };
 $("phSave").onclick = async () => {
@@ -1506,16 +1449,27 @@ const r = await fetch("/api/auth/phone", {method:"PUT", headers:{"Content-Type":
 d = await r.json();
 if(!r.ok || !d.success) throw Error(d.message || "Erreur");
 state.profile.phone = "243" + phone;
-renderProfile();
+renderAccount();
 $("sheetPhone").classList.remove("on");
 toast("Téléphone modifié", "Prochaine modification dans 7 jours");
 }catch(e){ $("phErr").textContent = e.message || "Erreur"; }
 };
-$("logoutBtn").onclick = () => confirmDialog("Se déconnecter ?", "Votre session sera fermée.", logoutUser);
+$("cartPill").onclick = () => { state.cartStep = 1; state.editing = null; openCart(); };
+$("cartBackBtn").onclick = () => { if(state.cartStep === 2 && !state.editing){ state.cartStep = 1; renderCart(); } else closeCart(); };
 $("search").oninput = e => { state.search = e.target.value; state.visibleCount = 6; filterShop(); };
 $("searchAiBtn").onclick = () => { ia.navBtn.click(); };
 let __scrollLock = false;
+let __footerTimer = null;
 $("mainScroll").addEventListener("scroll", () => {
+const shopVisible = !$("viewShop").classList.contains("hidden");
+if(shopVisible){
+$("bottomNav").classList.add("hide");
+if(__footerTimer) clearTimeout(__footerTimer);
+__footerTimer = setTimeout(() => {
+$("bottomNav").classList.remove("hide");
+__footerTimer = null;
+}, FOOTER_SHOW_DELAY);
+}
 if(state.loading || __scrollLock) return;
 const el = $("mainScroll");
 if(el.scrollTop + el.clientHeight >= el.scrollHeight - 200){
@@ -1690,7 +1644,7 @@ toast("En ligne", "Connexion rétablie");
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("dblclick", e => e.preventDefault(), {passive:false});
 document.addEventListener("selectstart", e => { /INPUT|TEXTAREA/.test(e.target.tagName) || e.preventDefault(); });
-setInterval(() => { renderSundayBanner(false); }, 60000);
+setInterval(() => { renderSundayBanner(); }, 60000);
 window.__rapidoReady = true;
 (async function init(){
 try{
@@ -1715,8 +1669,8 @@ updateCartPill();
 renderChips();
 renderShop();
 renderOrders();
-renderProfile();
-setTimeout(showBannerBriefly, 400);
+renderAccount();
+renderSundayBanner();
 }catch(e){
 state.loading = false;
 renderChips();

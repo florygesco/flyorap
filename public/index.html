@@ -66,6 +66,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .card-price small{font-size:10px;color:var(--mut);display:block}
 .card-price .old{font-size:10px;color:var(--mut);text-decoration:line-through;display:block}
 .card-add{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;display:grid;place-items:center}
+.card-add:disabled{background:var(--sf2);color:var(--mut)}
 .empty-state{text-align:center;padding:40px 20px;color:var(--mut);font-size:13px;font-weight:600}
 .skel{background:linear-gradient(90deg,var(--sf) 25%,var(--sf2) 50%,var(--sf) 75%);background-size:200% 100%;animation:sk 1.3s infinite;border-radius:12px}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
@@ -92,7 +93,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .cart-item .pr{font-size:12px;color:var(--mut);font-weight:700}
 .qty-ctrl{display:flex;align-items:center;gap:5px;background:var(--sf2);border-radius:99px;padding:3px}
 .qty-ctrl button{width:24px;height:24px;border-radius:50%;background:var(--sf);display:grid;place-items:center}
-.qty-ctrl span{min-width:16px;text-align:center;font-weight:800;font-size:12px}
 .qty-ctrl input{width:42px;text-align:center;background:transparent;border:0;color:#fff;font-weight:900;font-size:13px;padding:0}
 .cart-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom,0));border-top:1px solid var(--ln);background:var(--bg)}
 .totals{padding:10px 12px;background:var(--sf2);border-radius:13px;margin-bottom:8px}
@@ -278,7 +278,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .wm-concours-item .wm-concours-cap{padding:8px 10px;font-size:11px;font-weight:800;color:var(--ink2);line-height:1.35}
 .wm-concours-item .wm-concours-cap b{color:#fbbf24}
 .wm-concours-item .wm-concours-tag{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:99px;font-size:9px;font-weight:900;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#1c1405}
-#wmIaBtn{position:fixed;bottom:80px;right:18px;z-index:96;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 45%,#ea580c);display:grid;place-items:center;color:#fff;box-shadow:0 0 0 3px rgba(245,158,11,.28),0 0 22px rgba(245,158,11,.85),0 8px 22px rgba(234,88,12,.55)}
 #modalConfirm{position:fixed;inset:0;z-index:250;background:rgba(2,6,15,.85);display:none;align-items:center;justify-content:center;padding:22px}
 #modalConfirm.on{display:flex}
 .confirm-box{background:#0b1326;border:1px solid rgba(148,163,184,.2);border-radius:20px;padding:22px;width:100%;max-width:340px;text-align:center}
@@ -294,14 +293,10 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .lat-toast .t-ico{width:26px;height:26px;border-radius:9px;background:rgba(245,158,11,.18);color:var(--p);display:grid;place-items:center}
 .nav-btn.nav-ia{position:relative;flex:0 0 auto;width:64px;margin-top:-26px;justify-content:flex-end}
 .nav-ia .ia-orb{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 45%,#ea580c);display:grid;place-items:center;color:#fff;box-shadow:0 0 0 3px rgba(245,158,11,.28),0 0 22px rgba(245,158,11,.85),0 8px 22px rgba(234,88,12,.55);position:relative}
-.nav-ia .ia-tip{position:absolute;top:-42px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1b1204,#0b1326);border:1px solid rgba(245,158,11,.65);border-radius:12px;padding:6px 10px;white-space:nowrap;animation:iaTip 2.6s ease-in-out infinite}
-.nav-ia .ia-tip b{display:block;font-size:10.5px;font-weight:900;color:#fbbf24}
-.nav-ia .ia-tip span{display:block;font-size:9px;font-weight:800;color:#e2e8f0}
 .nav-ia .ia-dot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#10b981;border:2px solid #060b17;z-index:2}
 .nav-ia .ia-dot.err{background:#ef4444}
 .nav-ia .ia-dot.load{background:#f59e0b}
 .ia-nav-label{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#fde68a,#f59e0b);color:#1c1405;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;border:1.5px solid #060b17;z-index:3}
-@keyframes iaTip{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
 .field label{display:block;font-size:11.5px;font-weight:800;color:var(--ink2);margin-bottom:6px}
 .phone-wrap{display:flex;align-items:center;gap:8px;background:var(--sf);border:1.5px solid var(--ln);border-radius:14px;padding:0 12px}
 .phone-wrap .pfx{font-size:14px;font-weight:900;color:var(--p)}
@@ -359,8 +354,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .ia-send:disabled{opacity:.45}
 .ia-quit{width:100%;margin-top:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:#f87171;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:7px}
 #iaCounter{font-size:10.5px;font-weight:800;color:#94a3b8;text-align:right;padding:4px 18px 0}
-
-/* ===== FICHE PRODUIT PRO (capture exacte) ===== */
 .pd-sheet{background:#0b1326;width:100%;max-width:420px;border-radius:26px;padding:18px 18px 20px;border:1px solid rgba(148,163,184,.16);max-height:94vh;overflow-y:auto}
 .pd-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .pd-head h3{font-size:21px;font-weight:900;letter-spacing:.2px}
@@ -402,7 +395,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 </style>
 </head>
 <body>
-
 <svg width="0" height="0" style="position:absolute">
 <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
@@ -434,1477 +426,1412 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
 </svg>
-
 <div id="appView">
-  <div class="top-bar-wrap">
-    <div class="top-bar">
-      <div class="brand">
-        <img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="R">
-        <div>
-          <h1>RAPIDO<span>FLY</span></h1>
-          <div class="sub"><span style="color:#f59e0b">-</span>Lubumbashi<span style="color:#f59e0b">-</span></div>
-        </div>
-      </div>
-      <button class="cart-pill" id="cartPill">
-        <span class="ico"><svg><use href="#i-cart"/></svg></span>
-        <span class="badge-count" id="cartCount">0</span>
-        <span class="total-txt" id="cartTotal">0 FC</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="scroll-area" id="mainScroll">
-    <div id="viewShop">
-      <div class="search-bar">
-        <div class="search-left">
-          <span class="ico"><svg><use href="#i-search"/></svg></span>
-          <input id="search" placeholder="Rechercher un produit...">
-        </div>
-        <span class="search-sep"></span>
-        <button class="search-ai-btn" id="searchAiBtn" type="button">
-          <span class="ico"><svg><use href="#i-sparkle"/></svg></span>
-          <span class="ia-badge">IA</span>
-        </button>
-      </div>
-      <div class="trust-bar">
-        <div class="trust-item"><span class="ico"><svg><use href="#i-shield"/></svg></span><div class="t-txt">Paiement<br>à la livraison</div></div>
-        <div class="trust-item"><span class="ico"><svg><use href="#i-truck"/></svg></span><div class="t-txt">Livraison<br>rapide</div></div>
-        <div class="trust-item"><span class="ico"><svg><use href="#i-headset"/></svg></span><div class="t-txt">Assistance<br>24/7</div></div>
-      </div>
-      <div class="head-row"><h3>Tous les produits</h3></div>
-      <div class="cat-rail" id="chips"></div>
-      <div class="grid" id="cards">
-        <div class="skel" style="height:190px"></div>
-        <div class="skel" style="height:190px"></div>
-        <div class="skel" style="height:190px"></div>
-        <div class="skel" style="height:190px"></div>
-        <div class="skel" style="height:190px"></div>
-        <div class="skel" style="height:190px"></div>
-      </div>
-      <div class="empty-state hidden" id="shopEmpty">Aucun produit trouvé</div>
-    </div>
-
-    <div id="viewOrders" class="hidden">
-      <div class="head-row"><h3>Mes commandes</h3></div>
-      <div id="ordersList"></div>
-    </div>
-
-    <div id="viewChampions" class="hidden">
-      <div class="ch-page-head">
-        <span class="ico" style="width:38px;height:38px;color:#fbbf24"><svg><use href="#i-trophy"/></svg></span>
-        <div><h2>Concours</h2><p>Gagnez des récompenses en étant le meilleur</p></div>
-      </div>
-      <button class="wm-access-card" id="wmAccessCard">
-        <div class="wm-access-left">
-          <div class="wm-access-ic"><span class="ico"><svg><use href="#i-gift"/></svg></span></div>
-          <div class="wm-access-txt"><b>WinnerMarket</b><span>PC, téléphones, TV et plus</span></div>
-        </div>
-        <div class="wm-access-right">
-          <div class="wm-access-balance locked" id="wmAccessBalance">Réservé</div>
-          <span class="ico"><svg><use href="#i-arrow-right"/></svg></span>
-        </div>
-      </button>
-      <div id="champCards"></div>
-      <div class="ch-top-sec"><h4>Top 5 Consommateurs</h4><div id="topConso"></div></div>
-    </div>
-
-    <div id="viewProfile" class="hidden">
-      <div class="prof-hero">
-        <div class="prof-top">
-          <div class="prof-av" id="profAv">?</div>
-          <div class="prof-meta">
-            <h2 id="profName">—</h2>
-            <div class="tel" id="profPhone">—</div>
-            <div class="prof-badges">
-              <span class="badge-tier" id="profTier">NOUVEAU</span>
-              <span class="badge-remise" id="profDisc">-2 %</span>
-            </div>
-          </div>
-        </div>
-        <div class="prof-bar-wrap">
-          <div class="prof-bar-lbl"><span id="profNextTier">Prochain palier</span><b id="profNextPts">—</b></div>
-          <div class="prof-bar"><div class="fill" id="profBar" style="width:0%"></div></div>
-          <div class="prof-note" id="profPlafond">—</div>
-        </div>
-      </div>
-      <div class="prof-kpi">
-        <div class="kpi"><div class="v" id="statPts">0</div><div class="l">Points</div></div>
-        <div class="kpi"><div class="v" id="statOrd">0</div><div class="l">Commandes</div></div>
-      </div>
-      <div class="prof-share">
-        <div class="share-head">
-          <span class="share-ic"><span class="ico"><svg><use href="#i-share"/></svg></span></span>
-          <div class="share-txt"><b>Partager RAPIDOFLY</b><span>Invitez vos proches avec votre code promo</span></div>
-        </div>
-        <div class="share-code-box">
-          <div class="share-code-lbl">Votre code promo</div>
-          <div class="share-code-row">
-            <span class="share-code-val" id="shareCodeVal">—</span>
-            <button class="share-copy-btn" id="shareCopyBtn"><span class="ico"><svg><use href="#i-copy"/></svg></span>Copier</button>
-          </div>
-        </div>
-        <button class="share-cta" id="shareAppBtn"><span class="ico"><svg><use href="#i-whatsapp"/></svg></span>Partager sur WhatsApp</button>
-      </div>
-      <div class="prof-card">
-        <div class="prof-card-title">Compte & préférences</div>
-        <button class="prof-line" id="openChampFromProfile">
-          <span class="ic"><span class="ico"><svg><use href="#i-trophy"/></svg></span></span>
-          <span class="lbl">Champions RAPIDOFLY</span>
-          <span class="val">Concours</span>
-        </button>
-        <button class="prof-line" id="editPhoneBtn">
-          <span class="ic"><span class="ico"><svg><use href="#i-phone"/></svg></span></span>
-          <span class="lbl">Téléphone</span>
-          <span class="val" id="miPhone">—</span>
-        </button>
-        <div class="prof-line">
-          <span class="ic"><span class="ico"><svg><use href="#i-pin"/></svg></span></span>
-          <span class="lbl">Ville</span>
-          <span class="val">Lubumbashi</span>
-        </div>
-      </div>
-      <button class="logout-btn" id="logoutBtn"><span class="ico"><svg><use href="#i-logout"/></svg></span> Se déconnecter</button>
-      <p class="auth-foot" style="text-align:center;color:#64748b;font-size:11px;margin-top:16px">RAPIDOFLY</p>
-    </div>
-  </div>
-
-  <div class="bottom-nav" id="bottomNav">
-    <button class="nav-btn on" data-tab="shop"><span class="ico"><svg><use href="#i-home"/></svg></span>Market</button>
-    <button class="nav-btn" data-tab="orders"><span class="ico"><svg><use href="#i-package"/></svg></span>Commandes</button>
-    <button class="nav-btn nav-ia" id="iaNavBtn">
-      <div class="ia-tip" id="iaTip"><b>Assistant IA</b><span>Touchez-moi</span></div>
-      <div class="ia-orb">
-        <span class="ia-dot" id="iaNavDot"></span>
-        <span class="ico"><svg><use href="#i-sparkle"/></svg></span>
-        <span class="ia-nav-label">IA</span>
-      </div>
-    </button>
-    <button class="nav-btn" data-tab="champions"><span class="ico"><svg><use href="#i-trophy"/></svg></span>Concours</button>
-    <button class="nav-btn" data-tab="profile"><span class="ico"><svg><use href="#i-user"/></svg></span>Profil</button>
-  </div>
+<div class="top-bar-wrap">
+<div class="top-bar">
+<div class="brand">
+<img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="R">
+<div>
+<h1>RAPIDO<span>FLY</span></h1>
+<div class="sub"><span style="color:#f59e0b">-</span>Lubumbashi<span style="color:#f59e0b">-</span></div>
 </div>
-
+</div>
+<button class="cart-pill" id="cartPill">
+<span class="ico"><svg><use href="#i-cart"/></svg></span>
+<span class="badge-count" id="cartCount">0</span>
+<span class="total-txt" id="cartTotal">0 FC</span>
+</button>
+</div>
+</div>
+<div class="scroll-area" id="mainScroll">
+<div id="viewShop">
+<div class="search-bar">
+<div class="search-left">
+<span class="ico"><svg><use href="#i-search"/></svg></span>
+<input id="search" placeholder="Rechercher un produit...">
+</div>
+<span class="search-sep"></span>
+<button class="search-ai-btn" id="searchAiBtn" type="button">
+<span class="ico"><svg><use href="#i-sparkle"/></svg></span>
+<span class="ia-badge">IA</span>
+</button>
+</div>
+<div class="trust-bar">
+<div class="trust-item"><span class="ico"><svg><use href="#i-shield"/></svg></span><div class="t-txt">Paiement<br>à la livraison</div></div>
+<div class="trust-item"><span class="ico"><svg><use href="#i-truck"/></svg></span><div class="t-txt">Livraison<br>rapide</div></div>
+<div class="trust-item"><span class="ico"><svg><use href="#i-headset"/></svg></span><div class="t-txt">Assistance<br>24/7</div></div>
+</div>
+<div class="head-row"><h3>Tous les produits</h3></div>
+<div class="cat-rail" id="chips"></div>
+<div class="grid" id="cards">
+<div class="skel" style="height:190px"></div>
+<div class="skel" style="height:190px"></div>
+<div class="skel" style="height:190px"></div>
+<div class="skel" style="height:190px"></div>
+<div class="skel" style="height:190px"></div>
+<div class="skel" style="height:190px"></div>
+</div>
+<div class="empty-state hidden" id="shopEmpty">Aucun produit trouvé</div>
+</div>
+<div id="viewOrders" class="hidden">
+<div class="head-row"><h3>Mes commandes</h3></div>
+<div id="ordersList"></div>
+</div>
+<div id="viewChampions" class="hidden">
+<div class="ch-page-head">
+<span class="ico" style="width:38px;height:38px;color:#fbbf24"><svg><use href="#i-trophy"/></svg></span>
+<div><h2>Concours</h2><p>Gagnez des récompenses en étant le meilleur</p></div>
+</div>
+<button class="wm-access-card" id="wmAccessCard">
+<div class="wm-access-left">
+<div class="wm-access-ic"><span class="ico"><svg><use href="#i-gift"/></svg></span></div>
+<div class="wm-access-txt"><b>WinnerMarket</b><span>PC, téléphones, TV et plus</span></div>
+</div>
+<div class="wm-access-right">
+<div class="wm-access-balance locked" id="wmAccessBalance">Réservé</div>
+<span class="ico"><svg><use href="#i-arrow-right"/></svg></span>
+</div>
+</button>
+<div id="champCards"></div>
+<div class="ch-top-sec"><h4>Top 5 Consommateurs</h4><div id="topConso"></div></div>
+</div>
+<div id="viewProfile" class="hidden">
+<div class="prof-hero">
+<div class="prof-top">
+<div class="prof-av" id="profAv">?</div>
+<div class="prof-meta">
+<h2 id="profName">—</h2>
+<div class="tel" id="profPhone">—</div>
+<div class="prof-badges">
+<span class="badge-tier" id="profTier">NOUVEAU</span>
+<span class="badge-remise" id="profDisc">-2 %</span>
+</div>
+</div>
+</div>
+<div class="prof-bar-wrap">
+<div class="prof-bar-lbl"><span id="profNextTier">Prochain palier</span><b id="profNextPts">—</b></div>
+<div class="prof-bar"><div class="fill" id="profBar" style="width:0%"></div></div>
+<div class="prof-note" id="profPlafond">—</div>
+</div>
+</div>
+<div class="prof-kpi">
+<div class="kpi"><div class="v" id="statPts">0</div><div class="l">Points</div></div>
+<div class="kpi"><div class="v" id="statOrd">0</div><div class="l">Commandes</div></div>
+</div>
+<div class="prof-share">
+<div class="share-head">
+<span class="share-ic"><span class="ico"><svg><use href="#i-share"/></svg></span></span>
+<div class="share-txt"><b>Partager RAPIDOFLY</b><span>Invitez vos proches avec votre code promo</span></div>
+</div>
+<div class="share-code-box">
+<div class="share-code-lbl">Votre code promo</div>
+<div class="share-code-row">
+<span class="share-code-val" id="shareCodeVal">—</span>
+<button class="share-copy-btn" id="shareCopyBtn"><span class="ico"><svg><use href="#i-copy"/></svg></span>Copier</button>
+</div>
+</div>
+<button class="share-cta" id="shareAppBtn"><span class="ico"><svg><use href="#i-whatsapp"/></svg></span>Partager sur WhatsApp</button>
+</div>
+<div class="prof-card">
+<div class="prof-card-title">Compte & préférences</div>
+<button class="prof-line" id="openChampFromProfile">
+<span class="ic"><span class="ico"><svg><use href="#i-trophy"/></svg></span></span>
+<span class="lbl">Champions RAPIDOFLY</span>
+<span class="val">Concours</span>
+</button>
+<button class="prof-line" id="editPhoneBtn">
+<span class="ic"><span class="ico"><svg><use href="#i-phone"/></svg></span></span>
+<span class="lbl">Téléphone</span>
+<span class="val" id="miPhone">—</span>
+</button>
+<div class="prof-line">
+<span class="ic"><span class="ico"><svg><use href="#i-pin"/></svg></span></span>
+<span class="lbl">Ville</span>
+<span class="val">Lubumbashi</span>
+</div>
+</div>
+<button class="logout-btn" id="logoutBtn"><span class="ico"><svg><use href="#i-logout"/></svg></span> Se déconnecter</button>
+<p class="auth-foot" style="text-align:center;color:#64748b;font-size:11px;margin-top:16px">RAPIDOFLY</p>
+</div>
+</div>
+<div class="bottom-nav" id="bottomNav">
+<button class="nav-btn on" data-tab="shop"><span class="ico"><svg><use href="#i-home"/></svg></span>Market</button>
+<button class="nav-btn" data-tab="orders"><span class="ico"><svg><use href="#i-package"/></svg></span>Commandes</button>
+<button class="nav-btn nav-ia" id="iaNavBtn">
+<div class="ia-orb">
+<span class="ia-dot" id="iaNavDot"></span>
+<span class="ico"><svg><use href="#i-sparkle"/></svg></span>
+<span class="ia-nav-label">IA</span>
+</div>
+</button>
+<button class="nav-btn" data-tab="champions"><span class="ico"><svg><use href="#i-trophy"/></svg></span>Concours</button>
+<button class="nav-btn" data-tab="profile"><span class="ico"><svg><use href="#i-user"/></svg></span>Profil</button>
+</div>
+</div>
 <div class="sheet" id="sheetProduct"><div class="sheet-box" id="productBox"></div></div>
-
 <div class="sheet" id="sheetPhone">
-  <div class="sheet-box">
-    <div class="sheet-title"><span>Modifier le téléphone</span><button class="ico" id="phClose"><span class="ico"><svg><use href="#i-x"/></svg></span></button></div>
-    <div class="field"><label>Nouveau numéro WhatsApp</label>
-      <div class="phone-wrap"><span class="pfx">+243</span><input id="inNewPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="970000000"></div>
-    </div>
-    <div class="err" id="phErr"></div>
-    <button class="auth-btn" id="phSave">Enregistrer</button>
-    <button class="ghost-btn" id="phCancel">Annuler</button>
-  </div>
+<div class="sheet-box">
+<div class="sheet-title"><span>Modifier le téléphone</span><button class="ico" id="phClose"><span class="ico"><svg><use href="#i-x"/></svg></span></button></div>
+<div class="field"><label>Nouveau numéro WhatsApp</label>
+<div class="phone-wrap"><span class="pfx">+243</span><input id="inNewPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="970000000"></div>
 </div>
-
+<div class="err" id="phErr"></div>
+<button class="auth-btn" id="phSave">Enregistrer</button>
+<button class="ghost-btn" id="phCancel">Annuler</button>
+</div>
+</div>
 <div class="cart-full" id="cartFull">
-  <div class="cart-head">
-    <button class="cart-back" id="cartBackBtn"><span class="ico"><svg><use href="#i-arrow-left"/></svg></span></button>
-    <h3 id="cartHeadTitle">Panier</h3>
-    <span id="cartStepTag">1 / 2</span>
-  </div>
-  <div class="cart-body" id="cartBody"></div>
-  <div class="cart-foot" id="cartFoot"></div>
+<div class="cart-head">
+<button class="cart-back" id="cartBackBtn"><span class="ico"><svg><use href="#i-arrow-left"/></svg></span></button>
+<h3 id="cartHeadTitle">Panier</h3>
+<span id="cartStepTag">1 / 2</span>
 </div>
-
+<div class="cart-body" id="cartBody"></div>
+<div class="cart-foot" id="cartFoot"></div>
+</div>
 <div class="wm-full" id="wmFull">
-  <div class="wm-head">
-    <button class="cart-back" id="wmBackBtn"><span class="ico"><svg><use href="#i-arrow-left"/></svg></span></button>
-    <h3>WinnerMarket</h3>
-    <span class="wm-head-balance" id="wmHeadBalance">— FC</span>
-  </div>
-  <div class="wm-scroll">
-    <div id="wmBalanceWrap"></div>
-    <div class="wm-motivation" id="wmMotivation">
-      <span class="wm-motivation-ic"><span class="ico"><svg><use href="#i-trophy"/></svg></span></span>
-      <div class="wm-motivation-txt">
-        <b id="wmMotivToggle">Comment gagner votre solde ?<span class="ico" id="wmMotivChevron"><svg><use href="#i-chevron"/></svg></span></b>
-        <span id="wmMotivBody" class="hidden">Effectuez <b>10 commandes livrées en 30 jours</b> pour être éligible jusqu'à <b>2 000 000 FC</b>, ou commandez un panier chaque jour du <b>lundi au samedi</b> pour bénéficier jusqu'à <b>10 000 FC gratuits</b>.</span>
-      </div>
-    </div>
-    <div class="wm-concours">
-      <div class="wm-concours-title">
-        <span class="ico"><svg><use href="#i-gift"/></svg></span>
-        <span>🎁 Offres RAPIDOFLY</span>
-      </div>
-      <div class="wm-concours-rail" id="wmConcoursRail"></div>
-    </div>
-    <div class="cat-rail" id="wmChips"></div>
-    <div class="grid" id="wmCards"></div>
-    <div class="empty-state hidden" id="wmEmpty">Aucun prix disponible</div>
-    <div style="padding:18px 4px 8px;text-align:center"><button class="ghost-btn" id="wmExitBtn">Quitter le marché</button></div>
-  </div>
-  <button id="wmIaBtn" onclick="document.getElementById('wmFull').classList.remove('on');document.getElementById('iaNavBtn').click();"><span class="ico"><svg><use href="#i-sparkle"/></svg></span></button>
+<div class="wm-head">
+<button class="cart-back" id="wmBackBtn"><span class="ico"><svg><use href="#i-arrow-left"/></svg></span></button>
+<h3>WinnerMarket</h3>
+<span class="wm-head-balance" id="wmHeadBalance">— FC</span>
 </div>
-
+<div class="wm-scroll">
+<div id="wmBalanceWrap"></div>
+<div class="wm-motivation" id="wmMotivation">
+<span class="wm-motivation-ic"><span class="ico"><svg><use href="#i-trophy"/></svg></span></span>
+<div class="wm-motivation-txt">
+<b id="wmMotivToggle">Comment gagner votre solde ?<span class="ico" id="wmMotivChevron"><svg><use href="#i-chevron"/></svg></span></b>
+<span id="wmMotivBody" class="hidden">Effectuez <b>10 commandes livrées en 30 jours</b> pour être éligible jusqu'à <b>2 000 000 FC</b>, ou commandez un panier chaque jour du <b>lundi au samedi</b> pour bénéficier jusqu'à <b>10 000 FC gratuits</b>.</span>
+</div>
+</div>
+<div class="wm-concours">
+<div class="wm-concours-title">
+<span class="ico"><svg><use href="#i-gift"/></svg></span>
+<span>🎁 Offres RAPIDOFLY</span>
+</div>
+<div class="wm-concours-rail" id="wmConcoursRail"></div>
+</div>
+<div class="cat-rail" id="wmChips"></div>
+<div class="grid" id="wmCards"></div>
+<div class="empty-state hidden" id="wmEmpty">Aucun prix disponible</div>
+<div style="padding:18px 4px 8px;text-align:center"><button class="ghost-btn" id="wmExitBtn">Quitter le marché</button></div>
+</div>
+</div>
 <div class="ia-full" id="iaFull">
-  <div class="ia-bg"></div>
-  <div class="ia-grab" id="iaGrab"><span></span></div>
-  <div class="ia-head" id="iaHead">
-    <button class="ia-back" id="iaClose" type="button" aria-label="Fermer">
-      <span class="ico"><svg><use href="#i-x"/></svg></span>
-    </button>
-    <div class="ia-brand">
-      <img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="R">
-      <div>
-        <b>RAPIDO<span>FLY</span></b>
-        <small><span id="iaStatus">Assistant IA · En ligne</span><i class="ia-online-dot" id="iaNavDot2"></i></small>
-      </div>
-    </div>
-    <button class="ia-head-btn" id="iaClear" type="button" aria-label="Supprimer">
-      <span class="ico"><svg><use href="#i-trash"/></svg></span>
-    </button>
-  </div>
-  <div class="ia-scroll" id="iaScroll">
-    <div id="iaMsgs"></div>
-  </div>
-  <div class="ia-foot">
-    <div class="ia-row">
-      <div class="ia-wrap">
-        <textarea id="iaInput" rows="1" maxlength="500" placeholder="Message (500 caractères max)..."></textarea>
-      </div>
-      <button class="ia-send" id="iaSend" type="button">
-        <span class="ico"><svg><use href="#i-send"/></svg></span>
-      </button>
-    </div>
-    <button class="ia-quit" id="iaQuit" type="button">Quitter l'assistant</button>
-  </div>
+<div class="ia-bg"></div>
+<div class="ia-grab" id="iaGrab"><span></span></div>
+<div class="ia-head" id="iaHead">
+<button class="ia-back" id="iaClose" type="button" aria-label="Fermer">
+<span class="ico"><svg><use href="#i-x"/></svg></span>
+</button>
+<div class="ia-brand">
+<img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="R">
+<div>
+<b>RAPIDO<span>FLY</span></b>
+<small><span id="iaStatus">Assistant IA · En ligne</span><i class="ia-online-dot" id="iaNavDot2"></i></small>
 </div>
-
+</div>
+<button class="ia-head-btn" id="iaClear" type="button" aria-label="Supprimer">
+<span class="ico"><svg><use href="#i-trash"/></svg></span>
+</button>
+</div>
+<div class="ia-scroll" id="iaScroll">
+<div id="iaMsgs"></div>
+</div>
+<div class="ia-foot">
+<div class="ia-row">
+<div class="ia-wrap">
+<textarea id="iaInput" rows="1" maxlength="500" placeholder="Message (500 caractères max)..."></textarea>
+</div>
+<button class="ia-send" id="iaSend" type="button">
+<span class="ico"><svg><use href="#i-send"/></svg></span>
+</button>
+</div>
+<div id="iaCounter">0 / 500</div>
+<button class="ia-quit" id="iaQuit" type="button">Quitter l'assistant</button>
+</div>
+</div>
 <div id="modalConfirm">
-  <div class="confirm-box">
-    <div class="confirm-icon"><span class="ico"><svg><use href="#i-alert"/></svg></span></div>
-    <h3 id="confirmTitle">Confirmer</h3>
-    <p id="confirmMsg">—</p>
-    <div class="confirm-actions">
-      <button class="confirm-btn cancel" id="confirmCancel">Annuler</button>
-      <button class="confirm-btn danger" id="confirmOk">Confirmer</button>
-    </div>
-  </div>
+<div class="confirm-box">
+<div class="confirm-icon"><span class="ico"><svg><use href="#i-alert"/></svg></span></div>
+<h3 id="confirmTitle">Confirmer</h3>
+<p id="confirmMsg">—</p>
+<div class="confirm-actions">
+<button class="confirm-btn cancel" id="confirmCancel">Annuler</button>
+<button class="confirm-btn danger" id="confirmOk">Confirmer</button>
 </div>
-
+</div>
+</div>
 <div class="lat-toast-wrap" id="toastWrap"></div>
-
 <script type="module">
 const WHATSAPP_SERVICE = "243845048412",
-  MIN_ORDER = 5000,
-  DELIVERY_STD = 2500,
-  DELIVERY_PROMO = 2000,
-  IA_MAX_LEN = 500,
-  TIERS = [
-    {id:"nouveau", plafond:20000, min:0},
-    {id:"ancien", plafond:35000, min:20},
-    {id:"fidele", plafond:50000, min:50},
-    {id:"pro", plafond:100000, min:100},
-    {id:"vip", plafond:1000000, min:200}
-  ],
-  state = {
-    user:null, profile:null, products:[], orders:[], topConso:[],
-    winnerProducts:[], winnerOrders:[],
-    cart: JSON.parse(localStorage.getItem("cart") || "[]"),
-    cat:"all", search:"", cartStep:1, visibleCount:6,
-    loading:true, editing:null, wmCat:"all", lastAddr:""
-  },
-  $ = id => document.getElementById(id),
-  esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),
-  fmt = n => new Intl.NumberFormat("fr-FR").format(Math.round(n || 0)),
-  ico = (n, c = "") => `<span class="ico ${c}"><svg><use href="#${n}"/></svg></span>`,
-  pct = n => Number(n || 0).toFixed(1).replace(".", ","),
-  fmtPhone = p => {
-    if(!p) return "—";
-    let s = String(p).replace(/\D/g, "");
-    s.startsWith("243") && (s = s.slice(3));
-    s.startsWith("0") && (s = s.slice(1));
-    return "+243 " + s;
-  };
-
+MIN_ORDER = 5000,
+DELIVERY_STD = 3000,
+DELIVERY_PROMO = 2500,
+IA_MAX_LEN = 500,
+TIERS = [
+{id:"nouveau", plafond:20000, min:0},
+{id:"ancien", plafond:35000, min:20},
+{id:"fidele", plafond:50000, min:50},
+{id:"pro", plafond:100000, min:100},
+{id:"vip", plafond:1000000, min:200}
+],
+state = {
+user:null, profile:null, products:[], orders:[], topConso:[],
+winnerProducts:[], winnerOrders:[],
+cart: JSON.parse(localStorage.getItem("cart") || "[]"),
+cat:"all", search:"", cartStep:1, visibleCount:6,
+loading:true, editing:null, wmCat:"all", lastAddr:""
+},
+$ = id => document.getElementById(id),
+esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),
+fmt = n => new Intl.NumberFormat("fr-FR").format(Math.round(n || 0)),
+ico = (n, c = "") => `<span class="ico ${c}"><svg><use href="#${n}"/></svg></span>`,
+pct = n => Number(n || 0).toFixed(1).replace(".", ","),
+fmtPhone = p => {
+if(!p) return "—";
+let s = String(p).replace(/\D/g, "");
+s.startsWith("243") && (s = s.slice(3));
+s.startsWith("0") && (s = s.slice(1));
+return "+243 " + s;
+};
 const WM_BASE = "https://florygesco.github.io/flyora-im/";
 const PRODUCTS_JSON = WM_BASE + "products.json";
 const WINNERS_JSON = WM_BASE + "winners.json";
-
 const CAT_LABELS = {
-  alim:"Alimentation", epic:"Épicerie", fruit:"Fruits & Légumes",
-  bouch:"Boucherie", bois_s:"Boissons sans alcool", bois_l:"Produits laitiers",
-  bois_a:"Boissons alcoolisées", gourm:"Gourmandises", boul:"Boulangerie",
-  bijou:"Bijouterie", pharm:"Pharmacie", habill:"Habillement"
+alim:"Alimentation", epic:"Épicerie", fruit:"Fruits & Légumes",
+bouch:"Boucherie", bois_s:"Boissons sans alcool", bois_l:"Produits laitiers",
+bois_a:"Boissons alcoolisées", gourm:"Gourmandises", boul:"Boulangerie",
+bijou:"Bijouterie", pharm:"Pharmacie", habill:"Habillement"
 };
-
-/* ========== CACHE IMAGES INDEXEDDB 24H ========== */
 const IMG_DB_NAME = "rapido_img_db";
 const IMG_STORE = "images";
 const IMG_CACHE_TTL = 24 * 60 * 60 * 1000;
 let __imgDB = null;
-
+const __blobURLs = new Map();
 function openImgDB(){
-  return new Promise((resolve, reject) => {
-    if(__imgDB) return resolve(__imgDB);
-    const req = indexedDB.open(IMG_DB_NAME, 1);
-    req.onupgradeneeded = e => {
-      const db = e.target.result;
-      if(!db.objectStoreNames.contains(IMG_STORE)){
-        const store = db.createObjectStore(IMG_STORE, { keyPath: "url" });
-        store.createIndex("exp", "exp", { unique: false });
-      }
-    };
-    req.onsuccess = e => { __imgDB = e.target.result; resolve(__imgDB); };
-    req.onerror = () => reject(req.error);
-  });
+return new Promise((resolve, reject) => {
+if(__imgDB) return resolve(__imgDB);
+const req = indexedDB.open(IMG_DB_NAME, 1);
+req.onupgradeneeded = e => {
+const db = e.target.result;
+if(!db.objectStoreNames.contains(IMG_STORE)){
+const store = db.createObjectStore(IMG_STORE, { keyPath: "url" });
+store.createIndex("exp", "exp", { unique: false });
+}
+};
+req.onsuccess = e => { __imgDB = e.target.result; resolve(__imgDB); };
+req.onerror = () => reject(req.error);
+});
 }
 async function imgCacheGet(url){
-  if(!url) return null;
-  try{
-    const db = await openImgDB();
-    return await new Promise(resolve => {
-      const tx = db.transaction(IMG_STORE, "readonly");
-      const req = tx.objectStore(IMG_STORE).get(url);
-      req.onsuccess = () => {
-        const rec = req.result;
-        if(rec && rec.exp > Date.now()){ resolve(rec.blob); }
-        else { if(rec) imgCacheDelete(url); resolve(null); }
-      };
-      req.onerror = () => resolve(null);
-    });
-  }catch{ return null; }
+if(!url) return null;
+try{
+const db = await openImgDB();
+return await new Promise(resolve => {
+const tx = db.transaction(IMG_STORE, "readonly");
+const req = tx.objectStore(IMG_STORE).get(url);
+req.onsuccess = () => {
+const rec = req.result;
+if(rec && rec.exp > Date.now()){ resolve(rec.blob); }
+else { if(rec) imgCacheDelete(url); resolve(null); }
+};
+req.onerror = () => resolve(null);
+});
+}catch{ return null; }
 }
 async function imgCacheSet(url, blob){
-  if(!url || !blob) return;
-  try{
-    const db = await openImgDB();
-    await new Promise(resolve => {
-      const tx = db.transaction(IMG_STORE, "readwrite");
-      tx.objectStore(IMG_STORE).put({ url, blob, exp: Date.now() + IMG_CACHE_TTL, size: blob.size });
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    });
-  }catch{}
+if(!url || !blob) return;
+try{
+const db = await openImgDB();
+await new Promise(resolve => {
+const tx = db.transaction(IMG_STORE, "readwrite");
+tx.objectStore(IMG_STORE).put({ url, blob, exp: Date.now() + IMG_CACHE_TTL, size: blob.size });
+tx.oncomplete = () => resolve();
+tx.onerror = () => resolve();
+});
+}catch{}
 }
 async function imgCacheDelete(url){
-  try{
-    const db = await openImgDB();
-    await new Promise(resolve => {
-      const tx = db.transaction(IMG_STORE, "readwrite");
-      tx.objectStore(IMG_STORE).delete(url);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    });
-  }catch{}
+try{
+const db = await openImgDB();
+await new Promise(resolve => {
+const tx = db.transaction(IMG_STORE, "readwrite");
+tx.objectStore(IMG_STORE).delete(url);
+tx.oncomplete = () => resolve();
+tx.onerror = () => resolve();
+});
+}catch{}
 }
 async function imgCacheCleanup(){
-  try{
-    const db = await openImgDB();
-    const now = Date.now();
-    await new Promise(resolve => {
-      const tx = db.transaction(IMG_STORE, "readwrite");
-      const store = tx.objectStore(IMG_STORE);
-      const idx = store.index("exp");
-      const range = IDBKeyRange.upperBound(now);
-      const req = idx.openCursor(range);
-      req.onsuccess = e => {
-        const cursor = e.target.result;
-        if(cursor){ cursor.delete(); cursor.continue(); }
-      };
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    });
-  }catch{}
+try{
+const db = await openImgDB();
+const now = Date.now();
+await new Promise(resolve => {
+const tx = db.transaction(IMG_STORE, "readwrite");
+const store = tx.objectStore(IMG_STORE);
+const idx = store.index("exp");
+const range = IDBKeyRange.upperBound(now);
+const req = idx.openCursor(range);
+req.onsuccess = e => {
+const cursor = e.target.result;
+if(cursor){ cursor.delete(); cursor.continue(); }
+};
+tx.oncomplete = () => resolve();
+tx.onerror = () => resolve();
+});
+}catch{}
+}
+function getCachedImageURLSync(url){
+return __blobURLs.get(url) || null;
 }
 async function getCachedImageURL(url){
-  const blob = await imgCacheGet(url);
-  if(!blob) return null;
-  return URL.createObjectURL(blob);
+if(!url) return null;
+if(__blobURLs.has(url)) return __blobURLs.get(url);
+const blob = await imgCacheGet(url);
+if(!blob) return null;
+const b = URL.createObjectURL(blob);
+__blobURLs.set(url, b);
+return b;
 }
 async function fetchAndCacheImage(url){
-  if(!url) return null;
-  const cached = await imgCacheGet(url);
-  if(cached) return URL.createObjectURL(cached);
-  try{
-    const r = await fetch(url, { mode: "cors" });
-    if(!r.ok) return null;
-    const blob = await r.blob();
-    await imgCacheSet(url, blob);
-    return URL.createObjectURL(blob);
-  }catch{ return null; }
+if(!url) return null;
+if(__blobURLs.has(url)) return __blobURLs.get(url);
+const cached = await imgCacheGet(url);
+if(cached){
+const b = URL.createObjectURL(cached);
+__blobURLs.set(url, b);
+return b;
+}
+try{
+const r = await fetch(url, { mode: "cors" });
+if(!r.ok) return null;
+const blob = await r.blob();
+await imgCacheSet(url, blob);
+const b = URL.createObjectURL(blob);
+__blobURLs.set(url, b);
+return b;
+}catch{ return null; }
 }
 imgCacheCleanup();
 setInterval(imgCacheCleanup, 60 * 60 * 1000);
-
-/* ========== AUTH ========== */
 function redirectToLogin(){
-  sessionStorage.setItem("rapido_redirect_guard", String(Date.now()));
-  window.location.replace("/login.html");
+sessionStorage.setItem("rapido_redirect_guard", String(Date.now()));
+window.location.replace("/login.html");
 }
 async function fetchMe(){
-  try{
-    const c = new AbortController, t = setTimeout(() => c.abort(), 8000);
-    const r = await fetch("/api/auth/me", {credentials:"same-origin", signal:c.signal});
-    clearTimeout(t);
-    if(!r.ok) return null;
-    const d = await r.json();
-    return d && d.authenticated ? d.user : null;
-  }catch(e){ return null; }
+try{
+const c = new AbortController, t = setTimeout(() => c.abort(), 8000);
+const r = await fetch("/api/auth/me", {credentials:"same-origin", signal:c.signal});
+clearTimeout(t);
+if(!r.ok) return null;
+const d = await r.json();
+return d && d.authenticated ? d.user : null;
+}catch(e){ return null; }
 }
 async function logoutUser(){
-  try{ await fetch("/api/auth/logout", {method:"POST", credentials:"same-origin"}); }catch{}
-  window.location.replace("/login.html");
+try{ await fetch("/api/auth/logout", {method:"POST", credentials:"same-origin"}); }catch{}
+window.location.replace("/login.html");
 }
-
 function getDiscountRate(){
-  if(!state.profile) return .02;
-  if(state.profile.tierLocked && state.profile.discountRate) return state.profile.discountRate;
-  if(!state.profile.firstDeliveredAt) return .02;
-  const d = state.profile.firstDeliveredAt.toDate ? state.profile.firstDeliveredAt.toDate() : new Date(state.profile.firstDeliveredAt);
-  return (Date.now() - d.getTime()) / 86400000 >= 30 ? .03 : .02;
+if(!state.profile) return .02;
+if(state.profile.tierLocked && state.profile.discountRate) return state.profile.discountRate;
+if(!state.profile.firstDeliveredAt) return .02;
+const d = state.profile.firstDeliveredAt.toDate ? state.profile.firstDeliveredAt.toDate() : new Date(state.profile.firstDeliveredAt);
+return (Date.now() - d.getTime()) / 86400000 >= 30 ? .03 : .02;
 }
-
 const applyDiscount = (p, r) => { p = Math.max(0, Number(p) || 0); return Math.ceil(p * (1 - r)); },
-  getTier = p => { let t = TIERS[0]; for(const x of TIERS) p >= x.min && (t = x); return t; },
-  getNextTier = p => { const i = TIERS.findIndex(t => t.id === getTier(p).id); return i < TIERS.length - 1 ? TIERS[i+1] : null; },
-  saveCart = () => localStorage.setItem("cart", JSON.stringify(state.cart)),
-  cartTotal = () => state.cart.reduce((s, it) => {
-    const p = state.products.find(x => x.id === it.id) || it;
-    const price = it.unitPrice != null ? it.unitPrice : getVariantPrice(p, it.unit);
-    return s + applyDiscount(price, getDiscountRate()) * it.qty;
-  }, 0);
-
+getTier = p => { let t = TIERS[0]; for(const x of TIERS) p >= x.min && (t = x); return t; },
+getNextTier = p => { const i = TIERS.findIndex(t => t.id === getTier(p).id); return i < TIERS.length - 1 ? TIERS[i+1] : null; },
+saveCart = () => localStorage.setItem("cart", JSON.stringify(state.cart)),
+cartTotal = () => state.cart.reduce((s, it) => {
+const p = state.products.find(x => x.id === it.id) || it;
+const price = it.unitPrice != null ? it.unitPrice : getVariantPrice(p, it.unit);
+return s + applyDiscount(price, getDiscountRate()) * it.qty;
+}, 0);
 function isPromoTime(){
-  const d = new Date();
-  return d.getHours() >= 6 && d.getHours() <= 18 && d.getMinutes() < 30;
+const d = new Date();
+return d.getHours() >= 6 && d.getHours() <= 18 && d.getMinutes() < 30;
 }
-
 function toast(t, m){
-  const w = $("toastWrap"), e = document.createElement("div");
-  e.className = "lat-toast";
-  e.innerHTML = `<span class="t-ico">${ico("i-check")}</span><div><div style="font-size:10px;font-weight:900;color:var(--p);text-transform:uppercase">${esc(t)}</div><div style="font-size:12px;font-weight:700">${esc(m)}</div></div>`;
-  w.appendChild(e);
-  setTimeout(() => e.remove(), 2400);
+const w = $("toastWrap"), e = document.createElement("div");
+e.className = "lat-toast";
+e.innerHTML = `<span class="t-ico">${ico("i-check")}</span><div><div style="font-size:10px;font-weight:900;color:var(--p);text-transform:uppercase">${esc(t)}</div><div style="font-size:12px;font-weight:700">${esc(m)}</div></div>`;
+w.appendChild(e);
+setTimeout(() => e.remove(), 2400);
 }
-
 const normalizeProduct = p => {
-  if(p._section) return null;
-  const variants = Array.isArray(p.v) ? p.v : [];
-  const first = variants[0] || {};
-  return {
-    id: p.id,
-    name: p.n || p.name || "Produit",
-    category: p.c || p.category || "autre",
-    image: p.img ? (WM_BASE + p.img) : (p.image || ""),
-    desc: p.d || p.desc || "Produit de qualité, livré rapidement à Lubumbashi.",
-    published: p.p !== false,
-    unit: first.u || p.unit || "pièce",
-    price: Number(first.pr) || Number(p.price) || 0,
-    stock: Number(first.s) || Number(p.stock) || 10,
-    variants: variants.map(v => ({
-      unit: v.u, price: Number(v.pr) || 0, stock: Number(v.s) || 10
-    }))
-  };
+if(p._section) return null;
+const variants = Array.isArray(p.v) ? p.v : [];
+const first = variants[0] || {};
+return {
+id: p.id,
+name: p.n || p.name || "Produit",
+category: p.c || p.category || "autre",
+image: p.img ? (WM_BASE + p.img) : (p.image || ""),
+desc: p.d || p.desc || "Produit de qualité, livré rapidement à Lubumbashi.",
+published: p.p !== false,
+unit: first.u || p.unit || "pièce",
+price: Number(first.pr) || Number(p.price) || 0,
+stock: Number(first.s) || Number(p.stock) || 10,
+variants: variants.map(v => ({
+unit: v.u, price: Number(v.pr) || 0, stock: Number(v.s) || 10
+}))
 };
-
+};
 const cartKey = (id, unit) => id + "|" + unit;
 const findVariant = (p, unit) => {
-  if(!p.variants || !p.variants.length) return null;
-  return p.variants.find(v => v.unit === unit) || p.variants[0];
+if(!p.variants || !p.variants.length) return null;
+return p.variants.find(v => v.unit === unit) || p.variants[0];
 };
 const getVariantPrice = (p, unit) => {
-  const v = findVariant(p, unit);
-  return v ? v.price : p.price;
+const v = findVariant(p, unit);
+return v ? v.price : p.price;
 };
 const getVariantStock = (p, unit) => {
-  const v = findVariant(p, unit);
-  return v ? v.stock : p.stock;
+const v = findVariant(p, unit);
+return v ? v.stock : p.stock;
 };
-
 async function loadProducts(){
-  try{
-    const c = new AbortController, t = setTimeout(() => c.abort(), 8000);
-    const r = await fetch(PRODUCTS_JSON + "?t=" + Date.now(), {signal:c.signal});
-    clearTimeout(t);
-    if(!r.ok) throw Error("HTTP " + r.status);
-    const d = await r.json();
-    const list = Array.isArray(d) ? d : (d.products || d.items || []);
-    state.products = list.map(normalizeProduct).filter(Boolean).filter(p => p.published);
-    if(!state.loading){ renderChips(); renderShop(); }
-  }catch(e){ state.products = []; }
+try{
+const c = new AbortController, t = setTimeout(() => c.abort(), 8000);
+const r = await fetch(PRODUCTS_JSON + "?t=" + Date.now(), {signal:c.signal});
+clearTimeout(t);
+if(!r.ok) throw Error("HTTP " + r.status);
+const d = await r.json();
+const list = Array.isArray(d) ? d : (d.products || d.items || []);
+state.products = list.map(normalizeProduct).filter(Boolean).filter(p => p.published);
+if(!state.loading){ renderChips(); renderShop(); }
+}catch(e){ state.products = []; }
 }
-
 async function loadOrders(){
-  try{
-    const c = new AbortController, t = setTimeout(() => c.abort(), 6000);
-    const r = await fetch("/api/orders", {credentials:"same-origin", signal:c.signal});
-    clearTimeout(t);
-    if(!r.ok) throw Error();
-    const d = await r.json();
-    state.orders = (Array.isArray(d) ? d : d.orders || []).sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-  }catch(e){ state.orders = []; }
+try{
+const c = new AbortController, t = setTimeout(() => c.abort(), 6000);
+const r = await fetch("/api/orders", {credentials:"same-origin", signal:c.signal});
+clearTimeout(t);
+if(!r.ok) throw Error();
+const d = await r.json();
+state.orders = (Array.isArray(d) ? d : d.orders || []).sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+}catch(e){ state.orders = []; }
 }
-
 async function loadWinnerProducts(){
-  try{
-    const c = new AbortController, t = setTimeout(() => c.abort(), 6000);
-    const r = await fetch(WINNERS_JSON + "?t=" + Date.now(), {signal:c.signal});
-    clearTimeout(t);
-    if(!r.ok) throw Error("HTTP " + r.status);
-    const d = await r.json();
-    state.winnerProducts = d.products || [];
-  }catch(e){ state.winnerProducts = []; }
+try{
+const c = new AbortController, t = setTimeout(() => c.abort(), 6000);
+const r = await fetch(WINNERS_JSON + "?t=" + Date.now(), {signal:c.signal});
+clearTimeout(t);
+if(!r.ok) throw Error("HTTP " + r.status);
+const d = await r.json();
+state.winnerProducts = d.products || [];
+}catch(e){ state.winnerProducts = []; }
 }
-
 async function loadWinnerOrders(){
-  try{
-    const c = new AbortController, t = setTimeout(() => c.abort(), 4000);
-    const r = await fetch("/api/winners/orders", {credentials:"same-origin", signal:c.signal});
-    clearTimeout(t);
-    if(!r.ok) throw Error();
-    const d = await r.json();
-    state.winnerOrders = d.orders || [];
-  }catch(e){ state.winnerOrders = []; }
+try{
+const c = new AbortController, t = setTimeout(() => c.abort(), 4000);
+const r = await fetch("/api/winners/orders", {credentials:"same-origin", signal:c.signal});
+clearTimeout(t);
+if(!r.ok) throw Error();
+const d = await r.json();
+state.winnerOrders = d.orders || [];
+}catch(e){ state.winnerOrders = []; }
 }
-
 function renderChips(){
-  const c = ["all", ...new Set(state.products.map(p => p.category).filter(Boolean))];
-  $("chips").innerHTML = c.map(x =>
-    `<button class="cat-pill ${state.cat === x ? "on" : ""}" data-cat="${esc(x)}">${esc(x === "all" ? "Tous" : (CAT_LABELS[x] || x))}</button>`
-  ).join("");
-  $("chips").querySelectorAll(".cat-pill").forEach(e => {
-    e.onclick = () => {
-      state.cat = e.dataset.cat;
-      state.visibleCount = 6;
-      renderChips();
-      filterShop();
-    };
-  });
+const c = ["all", ...new Set(state.products.map(p => p.category).filter(Boolean))];
+$("chips").innerHTML = c.map(x =>
+`<button class="cat-pill ${state.cat === x ? "on" : ""}" data-cat="${esc(x)}">${esc(x === "all" ? "Tous" : (CAT_LABELS[x] || x))}</button>`
+).join("");
+$("chips").querySelectorAll(".cat-pill").forEach(e => {
+e.onclick = () => {
+state.cat = e.dataset.cat;
+state.visibleCount = 6;
+renderChips();
+filterShop();
+};
+});
 }
-
 function renderShopSkeleton(){
-  $("cards").innerHTML = Array.from({length:6}).map(() => '<div class="skel" style="height:190px"></div>').join("");
+$("cards").innerHTML = Array.from({length:6}).map(() => '<div class="skel" style="height:190px"></div>').join("");
 }
-
 function filterShop(){
-  const q = state.search.toLowerCase().trim();
-  const cards = $("cards").querySelectorAll(".card");
-  let shown = 0;
-  cards.forEach(card => {
-    const p = state.products.find(x => x.id === card.dataset.id);
-    if(!p) return;
-    const matchCat = state.cat === "all" || p.category === state.cat;
-    const matchSearch = !q || (p.name || "").toLowerCase().includes(q);
-    const show = matchCat && matchSearch && shown < state.visibleCount;
-    card.style.display = show ? "" : "none";
-    if(show) shown++;
-  });
-  $("shopEmpty").classList.toggle("hidden", shown > 0);
-  loadAllCardImages();
+const q = state.search.toLowerCase().trim();
+const cards = $("cards").querySelectorAll(".card");
+let shown = 0;
+cards.forEach(card => {
+const p = state.products.find(x => x.id === card.dataset.id);
+if(!p) return;
+const matchCat = state.cat === "all" || p.category === state.cat;
+const matchSearch = !q || (p.name || "").toLowerCase().includes(q);
+const show = matchCat && matchSearch && shown < state.visibleCount;
+card.style.display = show ? "" : "none";
+if(show) shown++;
+});
+$("shopEmpty").classList.toggle("hidden", shown > 0);
+loadAllCardImages();
 }
-
 async function loadAllCardImages(){
-  const cards = $("cards").querySelectorAll(".card");
-  const visibleCards = Array.from(cards).filter(c => c.style.display !== "none");
-  for(const card of visibleCards){
-    const img = card.querySelector("img[data-src]");
-    if(!img || img.src) continue;
-    const url = img.dataset.src;
-    if(!url) continue;
-    const blobURL = await getCachedImageURL(url);
-    if(blobURL){ img.src = blobURL; }
-    else { img.src = url; fetchAndCacheImage(url); }
-    img.removeAttribute("data-src");
-  }
+const cards = $("cards").querySelectorAll(".card");
+const visibleCards = Array.from(cards).filter(c => c.style.display !== "none");
+for(const card of visibleCards){
+const img = card.querySelector("img[data-src]");
+if(!img || img.src) continue;
+const url = img.dataset.src;
+if(!url) continue;
+const sync = getCachedImageURLSync(url);
+if(sync){ img.src = sync; img.removeAttribute("data-src"); continue; }
+img.src = url;
+img.removeAttribute("data-src");
+fetchAndCacheImage(url).then(b => { if(b && img.isConnected) img.src = b; });
 }
-
+}
 function renderShop(){
-  if(state.loading) return renderShopSkeleton();
-  const rate = getDiscountRate();
-  let h = state.products.map(p => {
-    const out = (p.stock || 0) <= 0,
-      price = applyDiscount(p.price, rate);
-    return `<div class="card" data-id="${esc(p.id)}" style="display:none">
-      <div class="card-img"><img data-src="${esc(p.image)}" decoding="async" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('no-img')"></div>
-      <div class="card-body">
-        <div class="card-name">${esc(p.name)}</div>
-        <div class="card-foot">
-          <div class="card-price">${fmt(price)} FC${price < p.price ? `<span class="old">${fmt(p.price)} FC</span>` : ""}<small>/ ${esc(p.unit)}</small></div>
-          <button class="card-add" data-add="${esc(p.id)}" ${out ? "disabled" : ""}>${ico(out ? "i-x" : "i-cart")}</button>
-        </div>
-      </div>
-    </div>`;
-  }).join("");
-  $("cards").innerHTML = h;
-  $("cards").querySelectorAll(".card").forEach(e => {
-    e.onclick = t => { t.target.closest("[data-add]") || openProductModal(e.dataset.id); };
-  });
-  $("cards").querySelectorAll("[data-add]").forEach(b => {
-    b.onclick = e => { e.stopPropagation(); openProductModal(b.dataset.add); };
-  });
-  filterShop();
+if(state.loading) return renderShopSkeleton();
+const rate = getDiscountRate();
+let h = state.products.map(p => {
+const out = (p.stock || 0) <= 0,
+price = applyDiscount(p.price, rate);
+return `<div class="card" data-id="${esc(p.id)}" style="display:none">
+<div class="card-img"><img data-src="${esc(p.image)}" decoding="async" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('no-img')"></div>
+<div class="card-body">
+<div class="card-name">${esc(p.name)}</div>
+<div class="card-foot">
+<div class="card-price">${fmt(price)} FC${price < p.price ? `<span class="old">${fmt(p.price)} FC</span>` : ""}<small>/ ${esc(p.unit)}</small></div>
+<button class="card-add" data-add="${esc(p.id)}" ${out ? "disabled" : ""}>${ico(out ? "i-x" : "i-cart")}</button>
+</div>
+</div>
+</div>`;
+}).join("");
+$("cards").innerHTML = h;
+$("cards").querySelectorAll(".card").forEach(e => {
+e.onclick = t => { t.target.closest("[data-add]") || openProductModal(e.dataset.id); };
+});
+$("cards").querySelectorAll("[data-add]").forEach(b => {
+b.onclick = e => { e.stopPropagation(); openProductModal(b.dataset.add); };
+});
+filterShop();
 }
-
-/* ========== FICHE PRODUIT PRO (image jamais reconstruite) ========== */
 function openProductModal(id){
-  const p = state.products.find(x => x.id === id);
-  if(!p) return;
-  const sheet = $("sheetProduct"), box = $("productBox");
-  const close = () => sheet.classList.remove("on");
-  sheet.onclick = e => { if(e.target === sheet) close(); };
-
-  let selectedUnit = (p.variants?.[0]?.unit) || p.unit || "pièce";
-  let q = 1;
-  let imgBlobURL = null;
-
-  box.innerHTML = `
-    <div class="pd-sheet">
-      <div class="pd-head"><h3>Détails du produit</h3>
-        <button class="pd-close" id="pdClose" type="button">${ico("i-x")}</button></div>
-      <div class="pd-top">
-        <div class="pd-media" id="pdMedia"></div>
-        <div class="pd-info">
-          <div class="pd-name" id="pdName"></div>
-          <div class="pd-price" id="pdPrice"></div>
-          <div class="pd-old-row" id="pdOldRow">
-            <span class="pd-old" id="pdOld"></span>
-            <span class="pd-off" id="pdOff"></span>
-          </div>
-          <div class="pd-desc" id="pdDesc"></div>
-          <div class="pd-stock" id="pdStock"></div>
-        </div>
-      </div>
-      <div class="pd-sep"></div>
-      <div class="pd-h">Choisissez votre quantité</div>
-      <div class="pd-sub">Sélectionnez une unité de vente</div>
-      <div class="pd-units" id="pdUnits"></div>
-      <div class="pd-sep"></div>
-      <div class="pd-qty-row">
-        <div class="pd-h">Quantité</div>
-        <div class="pd-stepper">
-          <button id="pdMinus" type="button">${ico("i-minus")}</button>
-          <input id="pdQty" type="number" inputmode="numeric" min="1" value="${q}">
-          <button id="pdPlus" type="button">${ico("i-plus")}</button>
-        </div>
-      </div>
-      <button class="pd-add" id="pdAdd" type="button"></button>
-    </div>`;
-
-  $("pdClose").onclick = close;
-
-  // IMAGE montée UNE SEULE FOIS (jamais reconstruite)
-  (async () => {
-    const media = $("pdMedia");
-    const cached = await getCachedImageURL(p.image);
-    if(cached){ imgBlobURL = cached; }
-    else if(p.image){
-      const fresh = await fetchAndCacheImage(p.image);
-      if(fresh) imgBlobURL = fresh;
-    }
-    const img = document.createElement("img");
-    img.alt = p.name;
-    img.onerror = () => { img.remove(); media.classList.add("no-img"); };
-    img.src = imgBlobURL || p.image;
-    media.appendChild(img);
-  })();
-
-  $("pdName").textContent = p.name;
-  $("pdDesc").textContent = p.desc;
-
-  const renderUnits = () => {
-    const rate = getDiscountRate();
-    $("pdUnits").innerHTML = (p.variants || []).map(v => {
-      const active = v.unit === selectedUnit;
-      const off = v.stock <= 0;
-      const pr = applyDiscount(v.price, rate);
-      return `<button type="button" class="pd-unit ${active ? "on" : ""} ${off ? "off" : ""}" data-unit="${esc(v.unit)}" ${off ? "disabled" : ""}>
-        <b>${esc(v.unit)}</b>
-        <span>${fmt(pr)} FC</span>
-        <span class="pd-check"></span>
-      </button>`;
-    }).join("");
-    $("pdUnits").querySelectorAll("[data-unit]").forEach(b => {
-      b.onclick = () => { selectedUnit = b.dataset.unit; q = 1; $("pdQty").value = q; renderUnits(); updatePrice(); };
-    });
-  };
-
-  const updatePrice = () => {
-    const rate = getDiscountRate();
-    const basePrice = getVariantPrice(p, selectedUnit);
-    const price = applyDiscount(basePrice, rate);
-    const percent = Math.round((1 - price / basePrice) * 100);
-    const stock = getVariantStock(p, selectedUnit);
-    $("pdPrice").textContent = fmt(price) + " FC";
-    if(percent > 0){
-      $("pdOldRow").style.display = "";
-      $("pdOld").textContent = fmt(basePrice) + " FC";
-      $("pdOff").textContent = "-" + percent + "%";
-    } else {
-      $("pdOldRow").style.display = "none";
-    }
-    const st = $("pdStock");
-    st.textContent = stock > 0 ? "En stock" : "Rupture de stock";
-    st.className = "pd-stock" + (stock > 0 ? "" : " out");
-    const out = stock <= 0;
-    const add = $("pdAdd");
-    add.disabled = out;
-    add.innerHTML = `${ico("i-cart")} ${out ? "Rupture de stock" : "Ajouter au panier · " + fmt(price * q) + " FC"}`;
-  };
-
-  $("pdMinus").onclick = () => { if(q > 1){ q--; $("pdQty").value = q; updatePrice(); } };
-  $("pdPlus").onclick = () => { q++; $("pdQty").value = q; updatePrice(); };
-  $("pdQty").oninput = e => {
-    const v = parseInt(e.target.value, 10);
-    if(!isNaN(v) && v >= 1) q = v;
-    updatePrice();
-  };
-  $("pdQty").onblur = e => {
-    const v = parseInt(e.target.value, 10);
-    q = isNaN(v) || v < 1 ? 1 : v;
-    e.target.value = q;
-    updatePrice();
-  };
-  $("pdAdd").onclick = () => {
-    if(getVariantStock(p, selectedUnit) <= 0) return;
-    addToCart(p.id, selectedUnit, q);
-    close();
-  };
-
-  renderUnits();
-  updatePrice();
-  sheet.classList.add("on");
+const p = state.products.find(x => x.id === id);
+if(!p) return;
+const sheet = $("sheetProduct"), box = $("productBox");
+const close = () => sheet.classList.remove("on");
+sheet.onclick = e => { if(e.target === sheet) close(); };
+let selectedUnit = (p.variants?.[0]?.unit) || p.unit || "pièce";
+let q = 1;
+box.innerHTML = `
+<div class="pd-sheet">
+<div class="pd-head"><h3>Détails du produit</h3>
+<button class="pd-close" id="pdClose" type="button">${ico("i-x")}</button></div>
+<div class="pd-top">
+<div class="pd-media" id="pdMedia"></div>
+<div class="pd-info">
+<div class="pd-name" id="pdName"></div>
+<div class="pd-price" id="pdPrice"></div>
+<div class="pd-old-row" id="pdOldRow">
+<span class="pd-old" id="pdOld"></span>
+<span class="pd-off" id="pdOff"></span>
+</div>
+<div class="pd-desc" id="pdDesc"></div>
+<div class="pd-stock" id="pdStock"></div>
+</div>
+</div>
+<div class="pd-sep"></div>
+<div class="pd-h">Choisissez votre quantité</div>
+<div class="pd-sub">Sélectionnez une unité de vente</div>
+<div class="pd-units" id="pdUnits"></div>
+<div class="pd-sep"></div>
+<div class="pd-qty-row">
+<div class="pd-h">Quantité</div>
+<div class="pd-stepper">
+<button id="pdMinus" type="button">${ico("i-minus")}</button>
+<input id="pdQty" type="number" inputmode="numeric" min="1" value="${q}">
+<button id="pdPlus" type="button">${ico("i-plus")}</button>
+</div>
+</div>
+<button class="pd-add" id="pdAdd" type="button"></button>
+</div>`;
+$("pdClose").onclick = close;
+(async () => {
+const media = $("pdMedia");
+if(!media) return;
+const sync = getCachedImageURLSync(p.image);
+const src = sync || p.image;
+const img = document.createElement("img");
+img.alt = p.name;
+img.decoding = "async";
+img.onerror = () => { img.remove(); media.classList.add("no-img"); };
+img.src = src;
+media.appendChild(img);
+if(!sync && p.image){
+const fresh = await fetchAndCacheImage(p.image);
+if(fresh && img.isConnected) img.src = fresh;
 }
-
+})();
+$("pdName").textContent = p.name;
+$("pdDesc").textContent = p.desc;
+const renderUnits = () => {
+const rate = getDiscountRate();
+$("pdUnits").innerHTML = (p.variants || []).map(v => {
+const active = v.unit === selectedUnit;
+const off = v.stock <= 0;
+const pr = applyDiscount(v.price, rate);
+return `<button type="button" class="pd-unit ${active ? "on" : ""} ${off ? "off" : ""}" data-unit="${esc(v.unit)}" ${off ? "disabled" : ""}>
+<b>${esc(v.unit)}</b>
+<span>${fmt(pr)} FC</span>
+<span class="pd-check"></span>
+</button>`;
+}).join("");
+$("pdUnits").querySelectorAll("[data-unit]").forEach(b => {
+b.onclick = () => { selectedUnit = b.dataset.unit; q = 1; $("pdQty").value = q; renderUnits(); updatePrice(); };
+});
+};
+const updatePrice = () => {
+const rate = getDiscountRate();
+const basePrice = getVariantPrice(p, selectedUnit);
+const price = applyDiscount(basePrice, rate);
+const percent = Math.round((1 - price / basePrice) * 100);
+const stock = getVariantStock(p, selectedUnit);
+$("pdPrice").textContent = fmt(price) + " FC";
+if(percent > 0){
+$("pdOldRow").style.display = "";
+$("pdOld").textContent = fmt(basePrice) + " FC";
+$("pdOff").textContent = "-" + percent + "%";
+} else {
+$("pdOldRow").style.display = "none";
+}
+const st = $("pdStock");
+st.textContent = stock > 0 ? "En stock" : "Rupture de stock";
+st.className = "pd-stock" + (stock > 0 ? "" : " out");
+const out = stock <= 0;
+const add = $("pdAdd");
+add.disabled = out;
+add.innerHTML = `${ico("i-cart")} ${out ? "Rupture de stock" : "Ajouter au panier · " + fmt(price * q) + " FC"}`;
+};
+$("pdMinus").onclick = () => { if(q > 1){ q--; $("pdQty").value = q; updatePrice(); } };
+$("pdPlus").onclick = () => { q++; $("pdQty").value = q; updatePrice(); };
+$("pdQty").oninput = e => {
+const v = parseInt(e.target.value, 10);
+if(!isNaN(v) && v >= 1) q = v;
+updatePrice();
+};
+$("pdQty").onblur = e => {
+const v = parseInt(e.target.value, 10);
+q = isNaN(v) || v < 1 ? 1 : v;
+e.target.value = q;
+updatePrice();
+};
+$("pdAdd").onclick = () => {
+if(getVariantStock(p, selectedUnit) <= 0) return;
+addToCart(p.id, selectedUnit, q);
+close();
+};
+renderUnits();
+updatePrice();
+sheet.classList.add("on");
+}
 function addToCart(id, unit, qty = 1){
-  const p = state.products.find(x => x.id === id);
-  if(!p) return;
-  const unitPrice = getVariantPrice(p, unit);
-  const key = cartKey(id, unit);
-  const existing = state.cart.find(x => x.key === key);
-  if(existing) existing.qty += qty;
-  else state.cart.push({
-    key, id: p.id, name: p.name, unit,
-    unitPrice, basePrice: unitPrice, image: p.image, qty
-  });
-  saveCart();
-  updateCartPill();
-  toast("Panier", qty + "× " + p.name + " (" + unit + ")");
+const p = state.products.find(x => x.id === id);
+if(!p) return;
+const unitPrice = getVariantPrice(p, unit);
+const key = cartKey(id, unit);
+const existing = state.cart.find(x => x.key === key);
+if(existing) existing.qty += qty;
+else state.cart.push({
+key, id: p.id, name: p.name, unit,
+unitPrice, basePrice: unitPrice, image: p.image, qty
+});
+saveCart();
+updateCartPill();
+toast("Panier", qty + "× " + p.name + " (" + unit + ")");
 }
-
 function updateCartPill(){
-  $("cartCount").textContent = state.cart.reduce((s, x) => s + x.qty, 0);
-  $("cartTotal").textContent = fmt(cartTotal()) + " FC";
+$("cartCount").textContent = state.cart.reduce((s, x) => s + x.qty, 0);
+$("cartTotal").textContent = fmt(cartTotal()) + " FC";
 }
-
 const closeCart = () => $("cartFull").classList.remove("on");
 function openCart(){ $("cartFull").classList.add("on"); renderCart(); }
-
 function renderCart(){
-  const b = $("cartBody"), f = $("cartFoot"), c = state.cart, rate = getDiscountRate();
-  if(state.cartStep === 1){
-    $("cartHeadTitle").textContent = "Panier";
-    $("cartStepTag").textContent = "1 / 2";
-    if(!c.length){
-      b.innerHTML = '<div class="empty-state">Panier vide</div>';
-      f.innerHTML = '<button class="ghost-btn" id="cClose">Fermer</button>';
-      $("cClose").onclick = closeCart;
-      return;
-    }
-    b.innerHTML = c.map(it => {
-      const p = state.products.find(x => x.id === it.id) || it;
-      const basePrice = it.unitPrice != null ? it.unitPrice : getVariantPrice(p, it.unit);
-      const price = applyDiscount(basePrice, rate);
-      return `<div class="cart-item">
-        <img src="${esc(it.image)}" onerror="this.style.display='none'">
-        <div class="info">
-          <div class="nm">${esc(it.name)}</div>
-          <div class="pr">${fmt(price)} FC × ${it.qty} · ${esc(it.unit)}</div>
-        </div>
-        <div class="qty-ctrl">
-          <button data-q="-1" data-key="${esc(it.key)}">${ico("i-minus")}</button>
-          <input type="number" min="1" inputmode="numeric" value="${it.qty}" data-qty="${esc(it.key)}">
-          <button data-q="1" data-key="${esc(it.key)}">${ico("i-plus")}</button>
-        </div>
-      </div>`;
-    }).join("");
-    b.querySelectorAll("[data-q]").forEach(btn => {
-      btn.onclick = () => {
-        const it = state.cart.find(x => x.key === btn.dataset.key);
-        if(!it) return;
-        it.qty += parseInt(btn.dataset.q, 10);
-        if(it.qty <= 0) state.cart = state.cart.filter(x => x.key !== it.key);
-        saveCart(); updateCartPill(); renderCart();
-      };
-    });
-    b.querySelectorAll("[data-qty]").forEach(inp => {
-      inp.oninput = e => {
-        const it = state.cart.find(x => x.key === inp.dataset.qty);
-        if(!it) return;
-        const v = parseInt(e.target.value, 10);
-        if(!isNaN(v) && v >= 1) it.qty = v;
-      };
-      inp.onblur = e => {
-        const it = state.cart.find(x => x.key === inp.dataset.qty);
-        if(!it) return;
-        const v = parseInt(e.target.value, 10);
-        if(isNaN(v) || v < 1) it.qty = 1;
-        saveCart(); updateCartPill(); renderCart();
-      };
-    });
-    f.innerHTML = `<div class="totals"><div class="tot-row"><span>Sous-total</span><b>${fmt(cartTotal())} FC</b></div></div>
-      <button class="primary-btn" id="cartNext"><span class="btn-lbl">Continuer ${ico("i-chevron")}</span></button>`;
-    $("cartNext").onclick = () => { state.cartStep = 2; renderCart(); };
-    return;
-  }
-
-  $("cartHeadTitle").textContent = "Livraison";
-  $("cartStepTag").textContent = "2 / 2";
-  const sub = cartTotal(),
-    plaf = state.profile ? getTier(state.profile.points || 0).plafond : 20000,
-    sun = state.profile?.unlockedSunday && new Date().getDay() === 0,
-    promo = isPromoTime(),
-    del = sun ? 0 : promo ? DELIVERY_PROMO : DELIVERY_STD,
-    total = sub + del,
-    low = sub < MIN_ORDER,
-    high = sub > plaf,
-    ed = !!state.editing,
-    addr = ed && state.editing.address || state.lastAddr || "";
-  const pb = promo
-    ? `<div class="del-promo"><span class="ico" style="width:44px;height:44px;color:#34d399"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison promotionnelle</b><span>Tarif réduit actuellement disponible.</span></div><div class="r"><span class="badge">PROMO</span><div class="price">${fmt(DELIVERY_PROMO)} FC</div></div></div>`
-    : sun
-    ? `<div class="del-promo"><span class="ico" style="width:44px;height:44px;color:#34d399"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison offerte</b><span>Dimanche spécial RAPIDOFLY.</span></div><div class="r"><span class="badge">0 FC</span><div class="price">Offerte</div></div></div>`
-    : `<div class="del-promo std"><span class="ico" style="width:44px;height:44px;color:#fbbf24"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison standard</b><span>30 à 45 minutes à Lubumbashi.</span></div><div class="r"><span class="badge">STANDARD</span><div class="price">${fmt(DELIVERY_STD)} FC</div></div></div>`;
-  const mb = low ? `<div class="del-min"><div class="top"><b>Minimum requis</b><span>${fmt(MIN_ORDER)} FC</span></div><div class="bar"><i style="width:${Math.min(100, sub / MIN_ORDER * 100)}%"></i></div><p>Ajoutez <b>${fmt(MIN_ORDER - sub)} FC</b> de produits pour continuer.</p></div>` : "",
-    xb = high ? `<div class="del-min" style="background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35)"><div class="top"><b>Plafond dépassé</b><span style="color:#f87171">${fmt(plaf)} FC</span></div><p>Maximum autorisé pour votre palier : <b>${fmt(plaf)} FC</b>.</p></div>` : "";
-  b.innerHTML = `<div class="del-addr"><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>Adresse de livraison</b></div><textarea id="addrInput" rows="3" placeholder="Av. Kasavubu, quartier... référence">${esc(addr)}</textarea><small>Précisez votre avenue, quartier et référence.</small></div>${pb}<div class="del-sum"><h4>${ico("i-bag")}Résumé de commande</h4><div class="r"><span>${ico("i-cart")} Sous-total</span><b>${fmt(sub)} FC</b></div><div class="r"><span>${ico("i-truck")} Livraison</span><b>${sun ? "Offerte" : fmt(del) + " FC"}</b></div><div class="total"><span>Total à payer</span><b>${fmt(total)} FC</b></div></div>${mb}${xb}`;
-  const upd = () => {
-    const ok = (($("addrInput")?.value || "").trim().length >= 5),
-      can = !low && !high && ok,
-      btn = $("orderBtn");
-    if(!btn) return;
-    btn.disabled = !can;
-    btn.className = "primary-btn " + (can ? "" : "danger");
-    $("orderBtnLbl").innerHTML = low
-      ? `${ico("i-bag")}Ajouter des articles · ${fmt(MIN_ORDER - sub)} FC restants`
-      : high
-      ? `${ico("i-alert")}Dépassement · Max ${fmt(plaf)} FC`
-      : ok
-      ? `${ico("i-check")}${ed ? "Enregistrer" : "Commander"} · ${fmt(total)} FC`
-      : `${ico("i-alert")}Adresse de livraison requise`;
-  };
-  f.innerHTML = `<button class="primary-btn danger" id="orderBtn" disabled><span class="prog-fill" id="orderProgFill"></span><span class="btn-lbl" id="orderBtnLbl"></span></button><button class="ghost-btn" id="cartBack2">${ico("i-arrow-left")} Retour au panier</button>`;
-  upd();
-  $("addrInput").oninput = upd;
-  $("orderBtn").onclick = () => {
-    const a = ($("addrInput").value || "").trim();
-    if(a.length < 5) return toast("Adresse requise", "Renseignez votre adresse complète");
-    state.lastAddr = a;
-    submitOrder(ed);
-  };
-  $("cartBack2").onclick = () => { state.cartStep = 1; renderCart(); };
+const b = $("cartBody"), f = $("cartFoot"), c = state.cart, rate = getDiscountRate();
+if(state.cartStep === 1){
+$("cartHeadTitle").textContent = "Panier";
+$("cartStepTag").textContent = "1 / 2";
+if(!c.length){
+b.innerHTML = '<div class="empty-state">Panier vide</div>';
+f.innerHTML = '<button class="ghost-btn" id="cClose">Fermer</button>';
+$("cClose").onclick = closeCart;
+return;
 }
-
+const rows = new Map();
+b.querySelectorAll(".cart-item").forEach(r => rows.set(r.dataset.key, r));
+c.forEach(it => {
+const p = state.products.find(x => x.id === it.id) || it;
+const basePrice = it.unitPrice != null ? it.unitPrice : getVariantPrice(p, it.unit);
+const price = applyDiscount(basePrice, rate);
+let row = rows.get(it.key);
+if(!row){
+row = document.createElement("div");
+row.className = "cart-item";
+row.dataset.key = it.key;
+row.innerHTML = `<img decoding="async"><div class="info"><div class="nm"></div><div class="pr"></div></div>
+<div class="qty-ctrl">
+<button data-q="-1">${ico("i-minus")}</button>
+<input type="number" min="1" inputmode="numeric">
+<button data-q="1">${ico("i-plus")}</button>
+</div>`;
+b.appendChild(row);
+const img = row.querySelector("img");
+const src = getCachedImageURLSync(it.image) || it.image;
+img.onerror = () => { img.style.display = "none"; };
+img.src = src;
+if(!src) img.remove();
+row.querySelectorAll("[data-q]").forEach(btn => {
+btn.onclick = () => {
+const x = state.cart.find(z => z.key === it.key);
+if(!x) return;
+x.qty += parseInt(btn.dataset.q, 10);
+if(x.qty <= 0) state.cart = state.cart.filter(z => z.key !== it.key);
+saveCart(); updateCartPill(); renderCart();
+};
+});
+const inp = row.querySelector("input");
+inp.oninput = e => { const v = parseInt(e.target.value,10); if(!isNaN(v)&&v>=1) it.qty = v; };
+inp.onblur = e => { const v = parseInt(e.target.value,10); it.qty = isNaN(v)||v<1?1:v; saveCart(); updateCartPill(); renderCart(); };
+}
+row.querySelector(".nm").textContent = it.name;
+row.querySelector(".pr").textContent = `${fmt(price)} FC × ${it.qty} · ${it.unit}`;
+const inp = row.querySelector("input");
+if(document.activeElement !== inp) inp.value = it.qty;
+});
+rows.forEach((row, key) => { if(!c.some(x => x.key === key)) row.remove(); });
+f.innerHTML = `<div class="totals"><div class="tot-row"><span>Sous-total</span><b>${fmt(cartTotal())} FC</b></div></div>
+<button class="primary-btn" id="cartNext"><span class="btn-lbl">Continuer ${ico("i-chevron")}</span></button>`;
+$("cartNext").onclick = () => { state.cartStep = 2; renderCart(); };
+return;
+}
+$("cartHeadTitle").textContent = "Livraison";
+$("cartStepTag").textContent = "2 / 2";
+const sub = cartTotal(),
+plaf = state.profile ? getTier(state.profile.points || 0).plafond : 20000,
+sun = state.profile?.unlockedSunday && new Date().getDay() === 0,
+promo = isPromoTime(),
+del = sun ? 0 : promo ? DELIVERY_PROMO : DELIVERY_STD,
+total = sub + del,
+low = sub < MIN_ORDER,
+high = sub > plaf,
+ed = !!state.editing,
+addr = ed && state.editing.address || state.lastAddr || "";
+const pb = promo
+? `<div class="del-promo"><span class="ico" style="width:44px;height:44px;color:#34d399"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison promotionnelle</b><span>Tarif réduit actuellement disponible.</span></div><div class="r"><span class="badge">PROMO</span><div class="price">${fmt(DELIVERY_PROMO)} FC</div></div></div>`
+: sun
+? `<div class="del-promo"><span class="ico" style="width:44px;height:44px;color:#34d399"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison offerte</b><span>Dimanche spécial RAPIDOFLY.</span></div><div class="r"><span class="badge">0 FC</span><div class="price">Offerte</div></div></div>`
+: `<div class="del-promo std"><span class="ico" style="width:44px;height:44px;color:#fbbf24"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison standard</b><span>30 à 45 minutes à Lubumbashi.</span></div><div class="r"><span class="badge">STANDARD</span><div class="price">${fmt(DELIVERY_STD)} FC</div></div></div>`;
+const mb = low ? `<div class="del-min"><div class="top"><b>Minimum requis</b><span>${fmt(MIN_ORDER)} FC</span></div><div class="bar"><i style="width:${Math.min(100, sub / MIN_ORDER * 100)}%"></i></div><p>Ajoutez <b>${fmt(MIN_ORDER - sub)} FC</b> de produits pour continuer.</p></div>` : "",
+xb = high ? `<div class="del-min" style="background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35)"><div class="top"><b>Plafond dépassé</b><span style="color:#f87171">${fmt(plaf)} FC</span></div><p>Maximum autorisé pour votre palier : <b>${fmt(plaf)} FC</b>.</p></div>` : "";
+b.innerHTML = `<div class="del-addr"><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>Adresse de livraison</b></div><textarea id="addrInput" rows="3" placeholder="Av. Kasavubu, quartier... référence">${esc(addr)}</textarea><small>Précisez votre avenue, quartier et référence.</small></div>${pb}<div class="del-sum"><h4>${ico("i-bag")}Résumé de commande</h4><div class="r"><span>${ico("i-cart")} Sous-total</span><b>${fmt(sub)} FC</b></div><div class="r"><span>${ico("i-truck")} Livraison</span><b>${sun ? "Offerte" : fmt(del) + " FC"}</b></div><div class="total"><span>Total à payer</span><b>${fmt(total)} FC</b></div></div>${mb}${xb}`;
+const upd = () => {
+const ok = (($("addrInput")?.value || "").trim().length >= 5),
+can = !low && !high && ok,
+btn = $("orderBtn");
+if(!btn) return;
+btn.disabled = !can;
+btn.className = "primary-btn " + (can ? "" : "danger");
+$("orderBtnLbl").innerHTML = low
+? `${ico("i-bag")}Ajouter des articles · ${fmt(MIN_ORDER - sub)} FC restants`
+: high
+? `${ico("i-alert")}Dépassement · Max ${fmt(plaf)} FC`
+: ok
+? `${ico("i-check")}${ed ? "Enregistrer" : "Commander"} · ${fmt(total)} FC`
+: `${ico("i-alert")}Adresse de livraison requise`;
+};
+f.innerHTML = `<button class="primary-btn danger" id="orderBtn" disabled><span class="prog-fill" id="orderProgFill"></span><span class="btn-lbl" id="orderBtnLbl"></span></button><button class="ghost-btn" id="cartBack2">${ico("i-arrow-left")} Retour au panier</button>`;
+upd();
+$("addrInput").oninput = upd;
+$("orderBtn").onclick = () => {
+const a = ($("addrInput").value || "").trim();
+if(a.length < 5) return toast("Adresse requise", "Renseignez votre adresse complète");
+state.lastAddr = a;
+submitOrder(ed);
+};
+$("cartBack2").onclick = () => { state.cartStep = 1; renderCart(); };
+}
 async function submitOrder(isEdit = false){
-  if(!state.user || !state.profile) return;
-  const rate = getDiscountRate(), sub = cartTotal(), plaf = getTier(state.profile.points || 0).plafond;
-  if(sub < MIN_ORDER || sub > plaf) return;
-  const addr = ($("addrInput").value || "").trim();
-  if(addr.length < 5) return void toast("Adresse requise", "Adresse invalide");
-  const btn = $("orderBtn"), prog = $("orderProgFill"), lbl = $("orderBtnLbl");
-  btn.disabled = true;
-  let p = 0;
-  const timer = setInterval(() => { p = Math.min(90, p + 15); prog.style.width = p + "%"; }, 180);
-  const sun = state.profile.unlockedSunday && new Date().getDay() === 0,
-    promo = isPromoTime(),
-    del = sun ? 0 : promo ? DELIVERY_PROMO : DELIVERY_STD,
-    total = sub + del,
-    points = Math.floor(sub / 1000),
-    items = state.cart.map(it => {
-      const pr = state.products.find(x => x.id === it.id) || it;
-      const basePrice = it.unitPrice != null ? it.unitPrice : getVariantPrice(pr, it.unit);
-      const unitPrice = applyDiscount(basePrice, rate);
-      return {
-        id: it.id, key: it.key, name: it.name, unit: it.unit,
-        basePrice, unitPrice, qty: it.qty, lineTotal: unitPrice * it.qty,
-        image: it.image || ""
-      };
-    });
-  try{
-    const payload = {items, subtotal:sub, delivery:del, total, address:addr, points, deliveryPromo:promo, deliverySlot: promo ? "promo" : "standard"};
-    let res;
-    if(isEdit && state.editing){
-      res = await fetch(`/api/orders/${state.editing.id}`, {method:"PUT", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify(payload)});
-      state.editing = null;
-    } else {
-      res = await fetch("/api/orders", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify(payload)});
-    }
-    if(!res.ok){
-      const err = await res.json().catch(() => ({}));
-      throw Error(err.message || "Commande impossible");
-    }
-    clearInterval(timer);
-    prog.style.width = "100%";
-    await new Promise(r => setTimeout(r, 250));
-    state.cart = [];
-    state.cartStep = 1;
-    saveCart();
-    updateCartPill();
-    renderShop();
-    await loadOrders();
-    renderOrders();
-    closeCart();
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
-    document.querySelector('.nav-btn[data-tab="orders"]')?.classList.add("on");
-    ["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "orders"));
-    $("mainScroll").scrollTop = 0;
-  }catch(err){
-    clearInterval(timer);
-    btn.disabled = false;
-    lbl.innerHTML = `${ico("i-check")}${isEdit ? "Enregistrer" : "Commander"}`;
-    toast("Erreur", err.message || "Réessayez");
-    renderCart();
-  }
+if(!state.user || !state.profile) return;
+const rate = getDiscountRate(), sub = cartTotal(), plaf = getTier(state.profile.points || 0).plafond;
+if(sub < MIN_ORDER || sub > plaf) return;
+const addr = ($("addrInput").value || "").trim();
+if(addr.length < 5) return void toast("Adresse requise", "Adresse invalide");
+const btn = $("orderBtn"), prog = $("orderProgFill"), lbl = $("orderBtnLbl");
+btn.disabled = true;
+let p = 0;
+const timer = setInterval(() => { p = Math.min(90, p + 15); prog.style.width = p + "%"; }, 180);
+const sun = state.profile.unlockedSunday && new Date().getDay() === 0,
+promo = isPromoTime(),
+del = sun ? 0 : promo ? DELIVERY_PROMO : DELIVERY_STD,
+total = sub + del,
+points = Math.floor(sub / 1000),
+items = state.cart.map(it => {
+const pr = state.products.find(x => x.id === it.id) || it;
+const basePrice = it.unitPrice != null ? it.unitPrice : getVariantPrice(pr, it.unit);
+const unitPrice = applyDiscount(basePrice, rate);
+return {
+id: it.id, key: it.key, name: it.name, unit: it.unit,
+basePrice, unitPrice, qty: it.qty, lineTotal: unitPrice * it.qty,
+image: it.image || ""
+};
+});
+try{
+const payload = {items, subtotal:sub, delivery:del, total, address:addr, points, deliveryPromo:promo, deliverySlot: promo ? "promo" : "standard"};
+let res;
+if(isEdit && state.editing){
+res = await fetch(`/api/orders/${state.editing.id}`, {method:"PUT", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify(payload)});
+state.editing = null;
+} else {
+res = await fetch("/api/orders", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify(payload)});
 }
-
+if(!res.ok){
+const err = await res.json().catch(() => ({}));
+throw Error(err.message || "Commande impossible");
+}
+clearInterval(timer);
+prog.style.width = "100%";
+await new Promise(r => setTimeout(r, 250));
+state.cart = [];
+state.cartStep = 1;
+saveCart();
+updateCartPill();
+renderShop();
+await loadOrders();
+renderOrders();
+closeCart();
+document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
+document.querySelector('.nav-btn[data-tab="orders"]')?.classList.add("on");
+["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "orders"));
+$("mainScroll").scrollTop = 0;
+}catch(err){
+clearInterval(timer);
+btn.disabled = false;
+lbl.innerHTML = `${ico("i-check")}${isEdit ? "Enregistrer" : "Commander"}`;
+toast("Erreur", err.message || "Réessayez");
+renderCart();
+}
+}
 function renderOrders(){
-  const l = $("ordersList");
-  if(!l) return;
-  const winnerCount = (state.winnerOrders || []).length;
-  const badgeHtml = winnerCount > 0
-    ? `<div class="ch-top-sec" style="margin-bottom:12px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer" id="seeWinnerReservations"><span class="ico" style="color:#c4b5fd"><svg><use href="#i-gift"/></svg></span><div style="flex:1"><div style="font-size:12.5px;font-weight:900">Réservations WinnerMarket</div><div style="font-size:10.5px;color:var(--mut);font-weight:700">${winnerCount} prix réservé${winnerCount > 1 ? "s" : ""}</div></div><span style="color:var(--p)">${ico("i-arrow-right")}</span></div>`
-    : "";
-  if(!state.orders.length){
-    l.innerHTML = badgeHtml + '<div class="empty-state">Aucune commande</div>';
-    bindWinnerBadge();
-    return;
-  }
-  const labels = {
-    ordered:"Commande reçue", pending:"Commande reçue", verification:"Commande reçue",
-    confirmed:"Commande en préparation", supplying:"Commande en préparation", ready:"Commande en préparation",
-    delivering:"Commande en livraison", delivered_paid:"Commande livrée", cancelled:"Commande annulée"
-  };
-  l.innerHTML = badgeHtml + state.orders.map(o => {
-    const code = o.orderCode || "RPD-" + String(o.id).slice(-8).toUpperCase(),
-      dateStr = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"}) : "";
-    if(o.status === "delivered_paid"){
-      const t = o.deliveredAt?.seconds ? new Date(o.deliveredAt.seconds * 1000).toLocaleString("fr-FR", {day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"}) : "—";
-      return `<div class="order-card">
-        <div class="order-top">
-          <div class="order-bag" style="background:linear-gradient(135deg,#22c55e,#16a34a)">${ico("i-check")}</div>
-          <div class="order-ref">
-            <div class="order-ref-row"><b>${esc(code)}</b></div>
-            <div class="order-date" style="color:#4ade80;font-weight:900;font-size:11.5px">Livrée le ${esc(t)}</div>
-          </div>
-          <span class="order-status ok">Commande livrée</span>
-        </div>
-        ${o.deliveryUserName ? `<div style="font-size:12px;font-weight:800;color:#cbd5e1;display:flex;justify-content:space-between;padding:4px 0"><span>Livreur</span><b>${esc(o.deliveryUserName)}</b></div>` : ""}
-        <div class="order-total-row" style="margin-top:6px"><div>${ico("i-wallet")} Total</div><div class="order-total-val" style="color:#4ade80">${fmt(o.total)} FC</div></div>
-      </div>`;
-    }
-    const cls = ["cancelled","failed","returned"].includes(o.status) ? "ko" : ["verification","confirmed","supplying","ready","delivering"].includes(o.status) ? "prog" : "pending",
-      created = o.createdAt?.seconds ? o.createdAt.seconds * 1000 : 0,
-      canCancel = created && Date.now() - created < 300000 && !["cancelled","delivered_paid"].includes(o.status),
-      editableUntil = o.editableUntil?.toDate ? o.editableUntil.toDate().getTime() : o.editableUntil ? new Date(o.editableUntil).getTime() : 0,
-      canEdit = editableUntil > Date.now() && !["cancelled","delivered_paid"].includes(o.status),
-      items = o.items || [],
-      itemsHtml = items.map(i => `<div class="order-art-row"><img src="${esc(i.image || "")}"><div class="nm">${esc(i.name)}${i.unit ? " · " + esc(i.unit) : ""}</div><div>× ${i.qty}</div></div>`).join(""),
-      totalQty = items.reduce((s, x) => s + (x.qty || 0), 0),
-      waLink = `https://wa.me/${WHATSAPP_SERVICE}?text=${encodeURIComponent("Bonjour RAPIDOFLY, je confirme ma commande " + code + " (" + fmt(o.total) + " FC).")}`,
-      deliveryCode = o.deliveryCode ? `<div style="margin-top:10px;padding:12px;border-radius:13px;background:linear-gradient(135deg,rgba(34,197,94,.12),rgba(22,163,74,.05));border:1px solid rgba(74,222,128,.45)"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="ico" style="width:18px;height:18px;color:#4ade80"><svg><use href="#i-shield"/></svg></span><b style="font-size:11.5px;font-weight:900;color:#4ade80;text-transform:uppercase">Code de livraison</b></div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="font-size:26px;font-weight:900;color:#fde68a;letter-spacing:8px">${esc(o.deliveryCode)}</div><button data-copy="${esc(o.deliveryCode)}" class="share-copy-btn"><span class="ico"><svg><use href="#i-copy"/></svg></span>Copier</button></div><div style="font-size:10.5px;color:#cbd5e1;font-weight:700;margin-top:8px">⚠️ Ne communiquez ce code au livreur qu'à la réception de votre commande.</div></div>` : "";
-    return `<div class="order-card">
-      <div class="order-top">
-        <div class="order-bag">${ico("i-bag")}</div>
-        <div class="order-ref">
-          <div class="order-ref-row"><b>${esc(code)}</b><button data-copy="${esc(code)}">${ico("i-copy")}</button></div>
-          <div class="order-date">${esc(dateStr)}</div>
-        </div>
-        <span class="order-status ${cls}">${labels[o.status] || o.status}</span>
-      </div>
-      <div class="order-articles">${itemsHtml}</div>
-      <div class="order-total-row"><div>${ico("i-wallet")} Total</div><div class="order-total-val">${fmt(o.total)} FC</div></div>
-      <div class="order-eta-card"><div style="flex:1"><div style="font-size:10px;font-weight:900;color:#cbd5e1;text-transform:uppercase">Livraison estimée</div><div style="font-size:14.5px;font-weight:900;color:var(--p)">30 à 45 minutes</div></div></div>
-      ${o.deliveryPromo ? `<div style="font-size:10px;font-weight:800;color:#4ade80;margin-bottom:6px">✓ Frais de livraison promo ${fmt(DELIVERY_PROMO)} FC appliqués</div>` : ""}
-      ${deliveryCode}
-      <a class="order-wa-card" href="${waLink}" target="_blank"><div class="wa-ic">${ico("i-whatsapp")}</div><div style="flex:1;font-size:11.5px;font-weight:800">Appel humain à venir · Ou <b style="color:var(--p)">+243 845 048 412</b></div></a>
-      <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:var(--mut);padding-top:8px;border-top:1px solid var(--ln)"><span>${esc(o.userName || state.profile?.name || "—")}</span><span>${totalQty} article${totalQty > 1 ? "s" : ""}</span></div>
-      ${canEdit || canCancel ? `<div style="display:flex;gap:8px;margin-top:8px">${canEdit ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11px;font-weight:900;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff" data-edit="${esc(o.id)}">Modifier</button>` : ""}${canCancel ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11px;font-weight:900;background:var(--sf2);color:var(--ink2)" data-cancel="${esc(o.id)}">Annuler</button>` : ""}</div>` : ""}
-    </div>`;
-  }).join("");
-  l.querySelectorAll("[data-copy]").forEach(e => e.onclick = t => { t.stopPropagation(); navigator.clipboard?.writeText(e.dataset.copy); toast("Code copié", e.dataset.copy); });
-  l.querySelectorAll("[data-edit]").forEach(e => e.onclick = () => {
-    const t = state.orders.find(t => t.id === e.dataset.edit);
-    t && (state.editing = t,
-      state.cart = (t.items || []).map(e => ({key:e.key || cartKey(e.id, e.unit || "pièce"), id:e.id, name:e.name, unit:e.unit || "pièce", unitPrice:e.unitPrice || e.price, basePrice:e.basePrice || e.price, image:e.image || "", qty:e.qty})),
-      saveCart(), updateCartPill(), state.cartStep = 1, openCart());
-  });
-  l.querySelectorAll("[data-cancel]").forEach(e => e.onclick = () => confirmDialog("Annuler la commande ?", "Cette action est irréversible.", async () => {
-    await fetch(`/api/orders/${e.dataset.cancel}/cancel`, {method:"POST", credentials:"same-origin"});
-    await loadOrders(); renderOrders();
-  }));
-  bindWinnerBadge();
+const l = $("ordersList");
+if(!l) return;
+const winnerCount = (state.winnerOrders || []).length;
+const badgeHtml = winnerCount > 0
+? `<div class="ch-top-sec" style="margin-bottom:12px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer" id="seeWinnerReservations"><span class="ico" style="color:#c4b5fd"><svg><use href="#i-gift"/></svg></span><div style="flex:1"><div style="font-size:12.5px;font-weight:900">Réservations WinnerMarket</div><div style="font-size:10.5px;color:var(--mut);font-weight:700">${winnerCount} prix réservé${winnerCount > 1 ? "s" : ""}</div></div><span style="color:var(--p)">${ico("i-arrow-right")}</span></div>`
+: "";
+if(!state.orders.length){
+l.innerHTML = badgeHtml + '<div class="empty-state">Aucune commande</div>';
+bindWinnerBadge();
+return;
 }
-
+const labels = {
+ordered:"Commande reçue", pending:"Commande reçue", verification:"Commande reçue",
+confirmed:"Commande en préparation", supplying:"Commande en préparation", ready:"Commande en préparation",
+delivering:"Commande en livraison", delivered_paid:"Commande livrée", cancelled:"Commande annulée"
+};
+l.innerHTML = badgeHtml + state.orders.map(o => {
+const code = o.orderCode || "RPD-" + String(o.id).slice(-8).toUpperCase(),
+dateStr = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"}) : "";
+if(o.status === "delivered_paid"){
+const t = o.deliveredAt?.seconds ? new Date(o.deliveredAt.seconds * 1000).toLocaleString("fr-FR", {day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"}) : "—";
+return `<div class="order-card">
+<div class="order-top">
+<div class="order-bag" style="background:linear-gradient(135deg,#22c55e,#16a34a)">${ico("i-check")}</div>
+<div class="order-ref">
+<div class="order-ref-row"><b>${esc(code)}</b></div>
+<div class="order-date" style="color:#4ade80;font-weight:900;font-size:11.5px">Livrée le ${esc(t)}</div>
+</div>
+<span class="order-status ok">Commande livrée</span>
+</div>
+${o.deliveryUserName ? `<div style="font-size:12px;font-weight:800;color:#cbd5e1;display:flex;justify-content:space-between;padding:4px 0"><span>Livreur</span><b>${esc(o.deliveryUserName)}</b></div>` : ""}
+<div class="order-total-row" style="margin-top:6px"><div>${ico("i-wallet")} Total</div><div class="order-total-val" style="color:#4ade80">${fmt(o.total)} FC</div></div>
+</div>`;
+}
+const cls = ["cancelled","failed","returned"].includes(o.status) ? "ko" : ["verification","confirmed","supplying","ready","delivering"].includes(o.status) ? "prog" : "pending",
+created = o.createdAt?.seconds ? o.createdAt.seconds * 1000 : 0,
+canCancel = created && Date.now() - created < 300000 && !["cancelled","delivered_paid"].includes(o.status),
+editableUntil = o.editableUntil?.toDate ? o.editableUntil.toDate().getTime() : o.editableUntil ? new Date(o.editableUntil).getTime() : 0,
+canEdit = editableUntil > Date.now() && !["cancelled","delivered_paid"].includes(o.status),
+items = o.items || [],
+itemsHtml = items.map(i => `<div class="order-art-row"><img src="${esc(i.image || "")}"><div class="nm">${esc(i.name)}${i.unit ? " · " + esc(i.unit) : ""}</div><div>× ${i.qty}</div></div>`).join(""),
+totalQty = items.reduce((s, x) => s + (x.qty || 0), 0),
+waLink = `https://wa.me/${WHATSAPP_SERVICE}?text=${encodeURIComponent("Bonjour RAPIDOFLY, je confirme ma commande " + code + " (" + fmt(o.total) + " FC).")}`,
+deliveryCode = o.deliveryCode ? `<div style="margin-top:10px;padding:12px;border-radius:13px;background:linear-gradient(135deg,rgba(34,197,94,.12),rgba(22,163,74,.05));border:1px solid rgba(74,222,128,.45)"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="ico" style="width:18px;height:18px;color:#4ade80"><svg><use href="#i-shield"/></svg></span><b style="font-size:11.5px;font-weight:900;color:#4ade80;text-transform:uppercase">Code de livraison</b></div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="font-size:26px;font-weight:900;color:#fde68a;letter-spacing:8px">${esc(o.deliveryCode)}</div><button data-copy="${esc(o.deliveryCode)}" class="share-copy-btn"><span class="ico"><svg><use href="#i-copy"/></svg></span>Copier</button></div><div style="font-size:10.5px;color:#cbd5e1;font-weight:700;margin-top:8px">⚠️ Ne communiquez ce code au livreur qu'à la réception de votre commande.</div></div>` : "";
+return `<div class="order-card">
+<div class="order-top">
+<div class="order-bag">${ico("i-bag")}</div>
+<div class="order-ref">
+<div class="order-ref-row"><b>${esc(code)}</b><button data-copy="${esc(code)}">${ico("i-copy")}</button></div>
+<div class="order-date">${esc(dateStr)}</div>
+</div>
+<span class="order-status ${cls}">${labels[o.status] || o.status}</span>
+</div>
+<div class="order-articles">${itemsHtml}</div>
+<div class="order-total-row"><div>${ico("i-wallet")} Total</div><div class="order-total-val">${fmt(o.total)} FC</div></div>
+<div class="order-eta-card"><div style="flex:1"><div style="font-size:10px;font-weight:900;color:#cbd5e1;text-transform:uppercase">Livraison estimée</div><div style="font-size:14.5px;font-weight:900;color:var(--p)">30 à 45 minutes</div></div></div>
+${o.deliveryPromo ? `<div style="font-size:10px;font-weight:800;color:#4ade80;margin-bottom:6px">✓ Frais de livraison promo ${fmt(DELIVERY_PROMO)} FC appliqués</div>` : ""}
+${deliveryCode}
+<a class="order-wa-card" href="${waLink}" target="_blank"><div class="wa-ic">${ico("i-whatsapp")}</div><div style="flex:1;font-size:11.5px;font-weight:800">Appel humain à venir · Ou <b style="color:var(--p)">+243 845 048 412</b></div></a>
+<div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:var(--mut);padding-top:8px;border-top:1px solid var(--ln)"><span>${esc(o.userName || state.profile?.name || "—")}</span><span>${totalQty} article${totalQty > 1 ? "s" : ""}</span></div>
+${canEdit || canCancel ? `<div style="display:flex;gap:8px;margin-top:8px">${canEdit ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11px;font-weight:900;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff" data-edit="${esc(o.id)}">Modifier</button>` : ""}${canCancel ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11px;font-weight:900;background:var(--sf2);color:var(--ink2)" data-cancel="${esc(o.id)}">Annuler</button>` : ""}</div>` : ""}
+</div>`;
+}).join("");
+l.querySelectorAll("[data-copy]").forEach(e => e.onclick = t => { t.stopPropagation(); navigator.clipboard?.writeText(e.dataset.copy); toast("Code copié", e.dataset.copy); });
+l.querySelectorAll("[data-edit]").forEach(e => e.onclick = () => {
+const t = state.orders.find(t => t.id === e.dataset.edit);
+t && (state.editing = t,
+state.cart = (t.items || []).map(e => ({key:e.key || cartKey(e.id, e.unit || "pièce"), id:e.id, name:e.name, unit:e.unit || "pièce", unitPrice:e.unitPrice || e.price, basePrice:e.basePrice || e.price, image:e.image || "", qty:e.qty})),
+saveCart(), updateCartPill(), state.cartStep = 1, openCart());
+});
+l.querySelectorAll("[data-cancel]").forEach(e => e.onclick = () => confirmDialog("Annuler la commande ?", "Cette action est irréversible.", async () => {
+await fetch(`/api/orders/${e.dataset.cancel}/cancel`, {method:"POST", credentials:"same-origin"});
+await loadOrders(); renderOrders();
+}));
+bindWinnerBadge();
+}
 function bindWinnerBadge(){
-  const b = $("seeWinnerReservations");
-  b && (b.onclick = () => {
-    document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("on"));
-    document.querySelector('.nav-btn[data-tab="champions"]')?.classList.add("on");
-    ["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "champions"));
-    renderChampions(); renderWMAccess();
-    setTimeout(() => { $("wmFull").classList.add("on"); }, 150);
-  });
+const b = $("seeWinnerReservations");
+b && (b.onclick = () => {
+document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("on"));
+document.querySelector('.nav-btn[data-tab="champions"]')?.classList.add("on");
+["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "champions"));
+renderChampions(); renderWMAccess();
+setTimeout(() => { $("wmFull").classList.add("on"); }, 150);
+});
 }
-
 const CHAMPS = [
-  {k:"conso", icon:"i-trophy", title:"Meilleur Consommateur 2026", sub:"Éligible à 10 commandes · Proclamation 31/12", unit:"commandes", reward:"2 000 000 FC", rule:"10 commandes livrées / 30 jours"},
-  {k:"dimanche", icon:"i-gift", title:"Spécial Dimanche", sub:"Commandez plus ce jour-là", unit:"jours", reward:"10 000 FC + transport offert", rule:"6 jours lun → sam"}
+{k:"conso", icon:"i-trophy", title:"Meilleur Consommateur 2026", sub:"Éligible à 10 commandes · Proclamation 31/12", unit:"commandes", reward:"2 000 000 FC", rule:"10 commandes livrées / 30 jours"},
+{k:"dimanche", icon:"i-gift", title:"Spécial Dimanche", sub:"Commandez plus ce jour-là", unit:"jours", reward:"10 000 FC + transport offert", rule:"6 jours lun → sam"}
 ];
-
 function renderChampions(){
-  const w = $("champCards");
-  if(!w.dataset.built){
-    w.innerHTML = CHAMPS.map(x => `<div class="offer-card" id="card-${x.k}">
-      <div class="offer-banner"><span class="ico" style="width:44px;height:44px;color:#1c1405"><svg><use href="#${x.icon}"/></svg></span><div><h3>${x.title}</h3><span>${x.sub}</span></div></div>
-      <div class="offer-body">
-        ${x.k === "conso" ? `<div class="champ-countdown"><span class="ico"><svg><use href="#i-alert"/></svg></span><div><b>Proclamation officielle : 31/12/2026</b><span id="consoDaysLeft">— jours restants</span></div></div>` : ""}
-        <div class="offer-prog-box"><span>Éligibilité</span><b id="${x.k === "conso" ? "progConso" : "progDim"}">0 / ${x.k === "conso" ? 10 : 6} ${x.unit}</b></div>
-        <div class="offer-prog-bar"><div class="fill" id="${x.k === "conso" ? "barConso" : "barDim"}"></div></div>
-        ${x.k === "conso" ? `<div class="champ-stats"><div class="champ-stat"><b id="consoMyOrders">0</b><span>Mes commandes</span></div><div class="champ-stat highlight"><b id="consoMyPct">0,0 %</b><span>Mon score</span></div><div class="champ-stat"><b id="consoMyRank">#—</b><span>Mon rang</span></div></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div><div style="font-size:9.5px;font-weight:900;text-transform:uppercase;color:#fbbf24;margin-bottom:3px">Course au titre</div><div style="font-size:13px;font-weight:900" id="consoGap">—</div></div><div style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#fde68a,#f59e0b)"><span class="ico" style="color:#1c1405"><svg><use href="#i-trophy"/></svg></span></div></div>
-        <div style="height:9px;border-radius:99px;background:var(--sf2);overflow:hidden;margin-bottom:6px"><div id="barConsoRace" style="height:100%;width:0;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .6s"></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:var(--mut);margin-bottom:10px"><span id="consoLeaderTxt">Leader : —</span><b style="color:#fbbf24" id="consoLeaderPts">— %</b></div>` : ""}
-        <div style="display:flex;align-items:center;gap:8px;background:var(--sf2);border:1px solid rgba(251,191,36,.35);border-radius:12px;padding:10px 12px;margin-bottom:8px"><span class="ico" style="width:18px;height:18px;color:#fbbf24"><svg><use href="#i-gift"/></svg></span><div style="flex:1"><div style="font-size:9px;font-weight:900;text-transform:uppercase;color:#fbbf24">Récompense</div><div style="font-size:12.5px;font-weight:900;margin-top:1px">${x.reward}</div></div></div>
-        <div style="display:flex;align-items:flex-start;gap:8px;background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px"><span class="ico" style="width:18px;height:18px;color:#94a3b8"><svg><use href="#i-alert"/></svg></span><div style="flex:1"><div style="font-size:9px;font-weight:900;text-transform:uppercase;color:#94a3b8">Règle</div><div style="font-size:11.5px;font-weight:800;line-height:1.4;margin-top:1px">${x.rule}</div></div></div>
-      </div>
-    </div>`).join("");
-    w.dataset.built = "1";
-  }
-  const top = state.topConso || [];
-  $("topConso").innerHTML = top.length
-    ? top.slice(0, 5).map((t, i) => `<div class="rank-row"><div class="rank-pos p${i+1}">${i+1}</div><div class="rank-name"><b>${esc(t.name || "Client")}</b><span>${t.orders || t.referrals || 0} commandes</span></div><div class="rank-pts">${pct(t.score)}%</div></div>`).join("")
-    : '<div style="text-align:center;font-size:11.5px;font-weight:700;color:var(--mut);padding:10px 0">Aucun participant</div>';
-  const y = new Date().getFullYear(), tgt = new Date(y, 11, 31, 23, 59),
-    days = Math.max(0, Math.ceil((tgt - Date.now()) / 86400000)),
-    elD = $("consoDaysLeft");
-  elD && (elD.textContent = days + (days > 1 ? " jours restants" : " jour restant"));
-  const del = state.orders.filter(o => o.status === "delivered_paid"),
-    delC = del.length,
-    now = new Date(),
-    thisM = del.filter(o => {
-      if(!o.createdAt?.seconds) return false;
-      const d = new Date(o.createdAt.seconds * 1000);
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    }).length,
-    distD = new Set(del.map(o => new Date(o.createdAt.seconds * 1000).toDateString())).size,
-    pc = $("progConso");
-  if(pc){ pc.textContent = Math.min(10, thisM) + " / 10 commandes"; $("barConso").style.width = Math.min(100, thisM / 10 * 100) + "%"; }
-  const pd = $("progDim");
-  if(pd){ pd.textContent = Math.min(6, distD) + " / 6 jours"; $("barDim").style.width = Math.min(100, distD / 6 * 100) + "%"; }
-  if(delC >= 10){
-    const tT = (state.topConso || []).reduce((s, t) => s + (t.orders || 0), 0) + delC || 1,
-      myP = delC / tT * 100,
-      enr = (state.topConso || []).map(t => ({...t, pct: (t.orders || 0) / tT * 100})),
-      all = [...enr, {name: state.profile?.name, orders: delC, pct: myP}].sort((a, b) => b.pct - a.pct),
-      myR = all.findIndex(x => x.name === state.profile?.name && x.orders === delC) + 1,
-      lead = all[0],
-      barP = Math.min(100, myP / (lead?.pct || 1) * 100),
-      gap = (lead?.pct || 0) - myP;
-    $("consoMyOrders").textContent = delC;
-    $("consoMyPct").textContent = pct(myP) + " %";
-    $("consoMyRank").textContent = "#" + myR;
-    $("barConsoRace").style.width = barP + "%";
-    $("consoGap").textContent = myR === 1 ? "En tête du classement" : `— ${pct(gap)} pts du sommet`;
-    $("consoLeaderTxt").textContent = "Leader : " + (lead?.name || "—");
-    $("consoLeaderPts").textContent = pct(lead?.pct || 0) + " %";
-  }
+const w = $("champCards");
+if(!w.dataset.built){
+w.innerHTML = CHAMPS.map(x => `<div class="offer-card" id="card-${x.k}">
+<div class="offer-banner"><span class="ico" style="width:44px;height:44px;color:#1c1405"><svg><use href="#${x.icon}"/></svg></span><div><h3>${x.title}</h3><span>${x.sub}</span></div></div>
+<div class="offer-body">
+${x.k === "conso" ? `<div class="champ-countdown"><span class="ico"><svg><use href="#i-alert"/></svg></span><div><b>Proclamation officielle : 31/12/2026</b><span id="consoDaysLeft">— jours restants</span></div></div>` : ""}
+<div class="offer-prog-box"><span>Éligibilité</span><b id="${x.k === "conso" ? "progConso" : "progDim"}">0 / ${x.k === "conso" ? 10 : 6} ${x.unit}</b></div>
+<div class="offer-prog-bar"><div class="fill" id="${x.k === "conso" ? "barConso" : "barDim"}"></div></div>
+${x.k === "conso" ? `<div class="champ-stats"><div class="champ-stat"><b id="consoMyOrders">0</b><span>Mes commandes</span></div><div class="champ-stat highlight"><b id="consoMyPct">0,0 %</b><span>Mon score</span></div><div class="champ-stat"><b id="consoMyRank">#—</b><span>Mon rang</span></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div><div style="font-size:9.5px;font-weight:900;text-transform:uppercase;color:#fbbf24;margin-bottom:3px">Course au titre</div><div style="font-size:13px;font-weight:900" id="consoGap">—</div></div><div style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#fde68a,#f59e0b)"><span class="ico" style="color:#1c1405"><svg><use href="#i-trophy"/></svg></span></div></div>
+<div style="height:9px;border-radius:99px;background:var(--sf2);overflow:hidden;margin-bottom:6px"><div id="barConsoRace" style="height:100%;width:0;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .6s"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:var(--mut);margin-bottom:10px"><span id="consoLeaderTxt">Leader : —</span><b style="color:#fbbf24" id="consoLeaderPts">— %</b></div>` : ""}
+<div style="display:flex;align-items:center;gap:8px;background:var(--sf2);border:1px solid rgba(251,191,36,.35);border-radius:12px;padding:10px 12px;margin-bottom:8px"><span class="ico" style="width:18px;height:18px;color:#fbbf24"><svg><use href="#i-gift"/></svg></span><div style="flex:1"><div style="font-size:9px;font-weight:900;text-transform:uppercase;color:#fbbf24">Récompense</div><div style="font-size:12.5px;font-weight:900;margin-top:1px">${x.reward}</div></div></div>
+<div style="display:flex;align-items:flex-start;gap:8px;background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px"><span class="ico" style="width:18px;height:18px;color:#94a3b8"><svg><use href="#i-alert"/></svg></span><div style="flex:1"><div style="font-size:9px;font-weight:900;text-transform:uppercase;color:#94a3b8">Règle</div><div style="font-size:11.5px;font-weight:800;line-height:1.4;margin-top:1px">${x.rule}</div></div></div>
+</div>
+</div>`).join("");
+w.dataset.built = "1";
 }
-
+const top = state.topConso || [];
+$("topConso").innerHTML = top.length
+? top.slice(0, 5).map((t, i) => `<div class="rank-row"><div class="rank-pos p${i+1}">${i+1}</div><div class="rank-name"><b>${esc(t.name || "Client")}</b><span>${t.orders || t.referrals || 0} commandes</span></div><div class="rank-pts">${pct(t.score)}%</div></div>`).join("")
+: '<div style="text-align:center;font-size:11.5px;font-weight:700;color:var(--mut);padding:10px 0">Aucun participant</div>';
+const y = new Date().getFullYear(), tgt = new Date(y, 11, 31, 23, 59),
+days = Math.max(0, Math.ceil((tgt - Date.now()) / 86400000)),
+elD = $("consoDaysLeft");
+elD && (elD.textContent = days + (days > 1 ? " jours restants" : " jour restant"));
+const del = state.orders.filter(o => o.status === "delivered_paid"),
+delC = del.length,
+now = new Date(),
+thisM = del.filter(o => {
+if(!o.createdAt?.seconds) return false;
+const d = new Date(o.createdAt.seconds * 1000);
+return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+}).length,
+distD = new Set(del.map(o => new Date(o.createdAt.seconds * 1000).toDateString())).size,
+pc = $("progConso");
+if(pc){ pc.textContent = Math.min(10, thisM) + " / 10 commandes"; $("barConso").style.width = Math.min(100, thisM / 10 * 100) + "%"; }
+const pd = $("progDim");
+if(pd){ pd.textContent = Math.min(6, distD) + " / 6 jours"; $("barDim").style.width = Math.min(100, distD / 6 * 100) + "%"; }
+if(delC >= 10){
+const tT = (state.topConso || []).reduce((s, t) => s + (t.orders || 0), 0) + delC || 1,
+myP = delC / tT * 100,
+enr = (state.topConso || []).map(t => ({...t, pct: (t.orders || 0) / tT * 100})),
+all = [...enr, {name: state.profile?.name, orders: delC, pct: myP}].sort((a, b) => b.pct - a.pct),
+myR = all.findIndex(x => x.name === state.profile?.name && x.orders === delC) + 1,
+lead = all[0],
+barP = Math.min(100, myP / (lead?.pct || 1) * 100),
+gap = (lead?.pct || 0) - myP;
+$("consoMyOrders").textContent = delC;
+$("consoMyPct").textContent = pct(myP) + " %";
+$("consoMyRank").textContent = "#" + myR;
+$("barConsoRace").style.width = barP + "%";
+$("consoGap").textContent = myR === 1 ? "En tête du classement" : `— ${pct(gap)} pts du sommet`;
+$("consoLeaderTxt").textContent = "Leader : " + (lead?.name || "—");
+$("consoLeaderPts").textContent = pct(lead?.pct || 0) + " %";
+}
+}
 async function renderWMConcours(){
-  const rail = $("wmConcoursRail");
-  if(!rail) return;
-  const list = state.winnerProducts || [];
-  if(!list.length){
-    rail.innerHTML = '<div class="empty-state" style="padding:10px">Aucune offre disponible</div>';
-    return;
-  }
-  rail.innerHTML = list.map((x, i) => `
-    <div class="wm-concours-item">
-      <img src="${esc(x.image || (WM_BASE + (x.file || "")))}" loading="lazy">
-      <span class="wm-concours-tag">#${i+1}</span>
-      <div class="wm-concours-cap">
-        ${esc(x.name || "Offre")}
-        ${x.price ? `<br><b style="color:#fbbf24">${fmt(x.price)} FC</b>` : ""}
-      </div>
-    </div>
-  `).join("");
+const rail = $("wmConcoursRail");
+if(!rail) return;
+const list = state.winnerProducts || [];
+if(!list.length){
+rail.innerHTML = '<div class="empty-state" style="padding:10px">Aucune offre disponible</div>';
+return;
 }
-
+rail.innerHTML = list.map((x, i) => `
+<div class="wm-concours-item">
+<img src="${esc(x.image || (WM_BASE + (x.file || "")))}" loading="lazy">
+<span class="wm-concours-tag">#${i+1}</span>
+<div class="wm-concours-cap">
+${esc(x.name || "Offre")}
+${x.price ? `<br><b style="color:#fbbf24">${fmt(x.price)} FC</b>` : ""}
+</div>
+</div>
+`).join("");
+}
 function filterWM(){
-  const cards = $("wmCards").querySelectorAll(".wm-card");
-  cards.forEach(card => {
-    const p = (state.winnerProducts || []).find(x => x.id === card.dataset.id);
-    if(!p) return;
-    const show = state.wmCat === "all" || p.category === state.wmCat;
-    card.style.display = show ? "" : "none";
-  });
-  $("wmEmpty").classList.toggle("hidden", cards.length > 0);
-  loadAllWMImages();
+const cards = $("wmCards").querySelectorAll(".wm-card");
+cards.forEach(card => {
+const p = (state.winnerProducts || []).find(x => x.id === card.dataset.id);
+if(!p) return;
+card.style.display = (state.wmCat === "all" || p.category === state.wmCat) ? "" : "none";
+});
+$("wmEmpty").classList.toggle("hidden", cards.length > 0);
 }
-
 async function loadAllWMImages(){
-  const cards = $("wmCards").querySelectorAll(".wm-card");
-  const visibleCards = Array.from(cards).filter(c => c.style.display !== "none");
-  for(const card of visibleCards){
-    const img = card.querySelector("img[data-src]");
-    if(!img || img.src) continue;
-    const url = img.dataset.src;
-    if(!url) continue;
-    const blobURL = await getCachedImageURL(url);
-    if(blobURL){ img.src = blobURL; }
-    else { img.src = url; fetchAndCacheImage(url); }
-    img.removeAttribute("data-src");
-  }
+const cards = $("wmCards").querySelectorAll(".wm-card");
+for(const card of cards){
+const img = card.querySelector("img[data-src]");
+if(!img || img.src) continue;
+const url = img.dataset.src;
+if(!url) continue;
+const sync = getCachedImageURLSync(url);
+if(sync){ img.src = sync; img.removeAttribute("data-src"); continue; }
+img.src = url;
+img.removeAttribute("data-src");
+fetchAndCacheImage(url).then(b => { if(b && img.isConnected) img.src = b; });
 }
-
+}
 function renderWMAccess(){
-  renderWMConcours();
-  const del = state.orders.filter(o => o.status === "delivered_paid").length,
-    ref = (state.profile?.referrals || []).filter(r => r.hasOrdered === true).length,
-    elig = del >= 10 || ref >= 10,
-    bal = (del >= 10 ? state.profile?.consoPrize || 0 : 0) + (ref >= 10 ? state.profile?.parrainPrize || 0 : 0);
-  $("wmAccessBalance").textContent = elig ? fmt(bal) + " FC" : "Réservé";
-  $("wmAccessBalance").classList.toggle("locked", !elig);
-  $("wmHeadBalance").textContent = elig ? fmt(bal) + " FC" : "— FC";
-  const wOrders = state.winnerOrders || [];
-  const resHtml = wOrders.length
-    ? `<div class="ch-top-sec" style="margin-bottom:12px"><h4 style="display:flex;align-items:center;gap:7px">${ico("i-gift")} Mes réservations (${wOrders.length})</h4>${wOrders.map(o => {
-        const statusLabel = {pending:"En attente", preparing:"En préparation", delivering:"En livraison", delivered:"Livrée", cancelled:"Annulée"}[o.status] || o.status;
-        const statusClass = o.status === "delivered" ? "ok" : o.status === "cancelled" ? "ko" : "prog";
-        const dateStr = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleDateString("fr-FR", {day:"numeric", month:"short"}) : "";
-        return `<div class="order-card" style="margin-bottom:9px;padding:11px"><div style="display:flex;gap:10px;align-items:center">${o.productImage ? `<img src="${esc(o.productImage)}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--sf2);flex-shrink:0">` : `<div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);display:grid;place-items:center;color:#fff;flex-shrink:0">${ico("i-gift")}</div>`}<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.productName)}</div><div style="font-size:10.5px;color:var(--mut);font-weight:700;margin-top:2px">${o.code ? "Code : " + esc(o.code) + " · " : ""}${esc(dateStr)}</div></div><span class="order-status ${statusClass}">${esc(statusLabel)}</span></div><div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--ln);font-size:12px;font-weight:900"><span style="color:var(--mut)">Prix réservé</span><span style="color:#c4b5fd">${fmt(o.price)} FC</span></div></div>`;
-      }).join("")}</div>`
-    : "";
-  $("wmBalanceWrap").innerHTML = (elig
-    ? `<div class="wm-balance wm-balance-active"><div class="wm-balance-lbl">Solde concours disponible</div><div class="wm-balance-val">${fmt(bal)} FC</div><div class="wm-balance-note">Éligible · Proclamation 31/12/2026</div></div>`
-    : '<div class="wm-balance wm-balance-locked"><div class="wm-balance-lbl">Solde concours</div><div class="wm-balance-val">— FC</div><div class="wm-balance-note">Réservé aux participants éligibles</div></div>') + resHtml;
-  $("wmMotivation").classList.toggle("hidden", elig);
-  const tog = $("wmMotivToggle"), body = $("wmMotivBody"), chev = $("wmMotivChevron");
-  tog && !tog.dataset.bound && (tog.dataset.bound = "1", tog.onclick = () => {
-    const h = !body.classList.contains("hidden");
-    body.classList.toggle("hidden", h);
-    chev.style.transform = h ? "rotate(0deg)" : "rotate(180deg)";
-  });
-
-  const cats = ["all", ...new Set((state.winnerProducts || []).map(p => p.category).filter(Boolean))];
-  $("wmChips").innerHTML = cats.map(c => `<button class="cat-pill ${state.wmCat === c ? "on" : ""}" data-wm-cat="${esc(c)}">${esc(c === "all" ? "Tous" : c)}</button>`).join("");
-  $("wmChips").querySelectorAll(".cat-pill").forEach(e => {
-    e.onclick = () => { state.wmCat = e.dataset.wmCat; filterWM(); updateWMChipStates(); };
-  });
-
-  if(!$("wmCards").dataset.built){
-    $("wmCards").innerHTML = (state.winnerProducts || []).map(p => {
-      const can = elig && bal >= p.price,
-        btn = elig
-          ? can
-            ? `<button class="wm-card-btn" data-wm-buy="${esc(p.id)}"><span class="ico"><svg><use href="#i-gift"/></svg></span>Réserver</button>`
-            : `<button class="wm-card-btn" disabled><span class="ico"><svg><use href="#i-gift"/></svg></span>Solde insuffisant</button>`
-          : `<button class="wm-card-btn" disabled><span class="ico"><svg><use href="#i-shield"/></svg></span>Réservé</button>`;
-      const img = p.image || (WM_BASE + (p.file || ""));
-      return `<div class="wm-card" data-id="${esc(p.id)}" data-image="${esc(img)}">
-        <div class="wm-card-img"><img data-src="${esc(img)}" decoding="async" loading="lazy"></div>
-        <div class="wm-card-body">
-          <div class="wm-row"><div class="wm-card-name">${esc(p.name)}</div><div class="wm-card-price">${fmt(p.price)} FC</div></div>
-          <div style="font-size:10px;font-weight:700;color:var(--mut);margin-top:2px">Stock : ${p.stock ?? "—"}</div>
-          ${btn}
-        </div>
-      </div>`;
-    }).join("");
-    $("wmCards").dataset.built = "1";
-    $("wmCards").querySelectorAll("[data-wm-buy]").forEach(b => {
-      b.onclick = () => {
-        const p = (state.winnerProducts || []).find(x => x.id === b.dataset.wmBuy);
-        if(!p) return;
-        confirmDialog("Réserver ce prix ?", `${fmt(p.price)} FC seront débités de votre solde concours pour : ${p.name}.`, async () => {
-          try{
-            const r = await fetch("/api/winners/exchange", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({productId:p.id, price:p.price, name:p.name, image:p.image || (WM_BASE + (p.file || ""))})});
-            const d = await r.json();
-            if(!r.ok || !d.success) throw Error(d.message || "Erreur");
-            await loadProfile(); await loadWinnerOrders(); renderWMAccess();
-            toast("Réservé", p.name);
-          }catch(e){ toast("Erreur", e.message || "Réessayez"); }
-        });
-      };
-    });
-  }
-
-  $("wmCards").querySelectorAll(".wm-card").forEach(card => {
-    const p = (state.winnerProducts || []).find(x => x.id === card.dataset.id);
-    if(!p) return;
-    const btn = card.querySelector(".wm-card-btn");
-    if(!btn) return;
-    const can = elig && bal >= p.price;
-    if(elig){
-      btn.disabled = !can;
-      btn.innerHTML = can
-        ? `<span class="ico"><svg><use href="#i-gift"/></svg></span>Réserver`
-        : `<span class="ico"><svg><use href="#i-gift"/></svg></span>Solde insuffisant`;
-    } else {
-      btn.disabled = true;
-      btn.innerHTML = `<span class="ico"><svg><use href="#i-shield"/></svg></span>Réservé`;
-    }
-  });
-
-  $("wmEmpty").classList.toggle("hidden", (state.winnerProducts || []).length > 0);
-  filterWM();
-  updateWMChipStates();
+renderWMConcours();
+const del = state.orders.filter(o => o.status === "delivered_paid").length,
+ref = (state.profile?.referrals || []).filter(r => r.hasOrdered === true).length,
+elig = del >= 10 || ref >= 10,
+bal = (del >= 10 ? state.profile?.consoPrize || 0 : 0) + (ref >= 10 ? state.profile?.parrainPrize || 0 : 0);
+$("wmAccessBalance").textContent = elig ? fmt(bal) + " FC" : "Réservé";
+$("wmAccessBalance").classList.toggle("locked", !elig);
+$("wmHeadBalance").textContent = elig ? fmt(bal) + " FC" : "— FC";
+const wOrders = state.winnerOrders || [];
+const resHtml = wOrders.length
+? `<div class="ch-top-sec" style="margin-bottom:12px"><h4 style="display:flex;align-items:center;gap:7px">${ico("i-gift")} Mes réservations (${wOrders.length})</h4>${wOrders.map(o => {
+const statusLabel = {pending:"En attente", preparing:"En préparation", delivering:"En livraison", delivered:"Livrée", cancelled:"Annulée"}[o.status] || o.status;
+const statusClass = o.status === "delivered" ? "ok" : o.status === "cancelled" ? "ko" : "prog";
+const dateStr = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleDateString("fr-FR", {day:"numeric", month:"short"}) : "";
+return `<div class="order-card" style="margin-bottom:9px;padding:11px"><div style="display:flex;gap:10px;align-items:center">${o.productImage ? `<img src="${esc(o.productImage)}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--sf2);flex-shrink:0">` : `<div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);display:grid;place-items:center;color:#fff;flex-shrink:0">${ico("i-gift")}</div>`}<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.productName)}</div><div style="font-size:10.5px;color:var(--mut);font-weight:700;margin-top:2px">${o.code ? "Code : " + esc(o.code) + " · " : ""}${esc(dateStr)}</div></div><span class="order-status ${statusClass}">${esc(statusLabel)}</span></div><div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--ln);font-size:12px;font-weight:900"><span style="color:var(--mut)">Prix réservé</span><span style="color:#c4b5fd">${fmt(o.price)} FC</span></div></div>`;
+}).join("")}</div>`
+: "";
+$("wmBalanceWrap").innerHTML = (elig
+? `<div class="wm-balance wm-balance-active"><div class="wm-balance-lbl">Solde concours disponible</div><div class="wm-balance-val">${fmt(bal)} FC</div><div class="wm-balance-note">Éligible · Proclamation 31/12/2026</div></div>`
+: '<div class="wm-balance wm-balance-locked"><div class="wm-balance-lbl">Solde concours</div><div class="wm-balance-val">— FC</div><div class="wm-balance-note">Réservé aux participants éligibles</div></div>') + resHtml;
+$("wmMotivation").classList.toggle("hidden", elig);
+const tog = $("wmMotivToggle"), body = $("wmMotivBody"), chev = $("wmMotivChevron");
+tog && !tog.dataset.bound && (tog.dataset.bound = "1", tog.onclick = () => {
+const h = !body.classList.contains("hidden");
+body.classList.toggle("hidden", h);
+chev.style.transform = h ? "rotate(0deg)" : "rotate(180deg)";
+});
+const cats = ["all", ...new Set((state.winnerProducts || []).map(p => p.category).filter(Boolean))];
+$("wmChips").innerHTML = cats.map(c => `<button class="cat-pill ${state.wmCat === c ? "on" : ""}" data-wm-cat="${esc(c)}">${esc(c === "all" ? "Tous" : c)}</button>`).join("");
+$("wmChips").querySelectorAll(".cat-pill").forEach(e => {
+e.onclick = () => { state.wmCat = e.dataset.wmCat; filterWM(); updateWMChipStates(); };
+});
+if(!$("wmCards").dataset.built){
+$("wmCards").innerHTML = (state.winnerProducts || []).map(p => {
+const can = elig && bal >= p.price,
+btn = elig
+? can
+? `<button class="wm-card-btn" data-wm-buy="${esc(p.id)}"><span class="ico"><svg><use href="#i-gift"/></svg></span>Réserver</button>`
+: `<button class="wm-card-btn" disabled><span class="ico"><svg><use href="#i-gift"/></svg></span>Solde insuffisant</button>`
+: `<button class="wm-card-btn" disabled><span class="ico"><svg><use href="#i-shield"/></svg></span>Réservé</button>`;
+const img = p.image || (WM_BASE + (p.file || ""));
+return `<div class="wm-card" data-id="${esc(p.id)}" data-image="${esc(img)}">
+<div class="wm-card-img"><img data-src="${esc(img)}" decoding="async" loading="lazy"></div>
+<div class="wm-card-body">
+<div class="wm-row"><div class="wm-card-name">${esc(p.name)}</div><div class="wm-card-price">${fmt(p.price)} FC</div></div>
+<div style="font-size:10px;font-weight:700;color:var(--mut);margin-top:2px">Stock : ${p.stock ?? "—"}</div>
+${btn}
+</div>
+</div>`;
+}).join("");
+$("wmCards").dataset.built = "1";
+$("wmCards").querySelectorAll("[data-wm-buy]").forEach(b => {
+b.onclick = () => {
+const p = (state.winnerProducts || []).find(x => x.id === b.dataset.wmBuy);
+if(!p) return;
+confirmDialog("Réserver ce prix ?", `${fmt(p.price)} FC seront débités de votre solde concours pour : ${p.name}.`, async () => {
+try{
+const r = await fetch("/api/winners/exchange", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({productId:p.id, price:p.price, name:p.name, image:p.image || (WM_BASE + (p.file || ""))})});
+const d = await r.json();
+if(!r.ok || !d.success) throw Error(d.message || "Erreur");
+await loadProfile(); await loadWinnerOrders(); renderWMAccess();
+toast("Réservé", p.name);
+}catch(e){ toast("Erreur", e.message || "Réessayez"); }
+});
+};
+});
 }
-
+$("wmCards").querySelectorAll(".wm-card").forEach(card => {
+const p = (state.winnerProducts || []).find(x => x.id === card.dataset.id);
+if(!p) return;
+const btn = card.querySelector(".wm-card-btn");
+if(!btn) return;
+const can = elig && bal >= p.price;
+if(elig){
+btn.disabled = !can;
+btn.innerHTML = can
+? `<span class="ico"><svg><use href="#i-gift"/></svg></span>Réserver`
+: `<span class="ico"><svg><use href="#i-gift"/></svg></span>Solde insuffisant`;
+} else {
+btn.disabled = true;
+btn.innerHTML = `<span class="ico"><svg><use href="#i-shield"/></svg></span>Réservé`;
+}
+});
+$("wmEmpty").classList.toggle("hidden", (state.winnerProducts || []).length > 0);
+filterWM();
+updateWMChipStates();
+loadAllWMImages();
+}
 function updateWMChipStates(){
-  $("wmChips").querySelectorAll(".cat-pill").forEach(p => {
-    p.classList.toggle("on", p.dataset.wmCat === state.wmCat);
-  });
+$("wmChips").querySelectorAll(".cat-pill").forEach(p => {
+p.classList.toggle("on", p.dataset.wmCat === state.wmCat);
+});
 }
-
 async function loadProfile(){
-  try{
-    const c = new AbortController, t = setTimeout(() => c.abort(), 6000);
-    const r = await fetch("/api/profile", {credentials:"same-origin", signal:c.signal});
-    clearTimeout(t);
-    if(r.ok){ const d = await r.json(); state.profile = {...(state.profile || {}), ...d}; }
-  }catch(e){}
+try{
+const c = new AbortController, t = setTimeout(() => c.abort(), 6000);
+const r = await fetch("/api/profile", {credentials:"same-origin", signal:c.signal});
+clearTimeout(t);
+if(r.ok){ const d = await r.json(); state.profile = {...(state.profile || {}), ...d}; }
+}catch(e){}
 }
-
 function renderProfile(){
-  if(!state.profile) return;
-  const p = state.profile, pts = p.points || 0, tier = getTier(pts), next = getNextTier(pts), rate = getDiscountRate();
-  $("profAv").textContent = (p.firstName || p.name || "?").charAt(0).toUpperCase();
-  $("profName").textContent = p.firstName || p.name || "—";
-  $("profPhone").textContent = fmtPhone(p.phone);
-  $("profTier").textContent = tier.id.toUpperCase();
-  $("profDisc").textContent = "-" + Math.round(100 * rate) + " %";
-  if(next){
-    const pr = Math.min(100, (pts - tier.min) / (next.min - tier.min) * 100);
-    $("profBar").style.width = pr + "%";
-    $("profNextTier").textContent = "Prochain : " + next.id;
-    $("profNextPts").textContent = (next.min - pts) + " pts";
-    $("profPlafond").textContent = "Plafond " + fmt(tier.plafond) + " FC";
-  } else {
-    $("profBar").style.width = "100%";
-    $("profNextTier").textContent = "Palier max";
-    $("profNextPts").textContent = "VIP";
-    $("profPlafond").textContent = "Plafond " + fmt(tier.plafond) + " FC";
-  }
-  $("statPts").textContent = pts;
-  $("statOrd").textContent = (p.orderCount || 0) + state.orders.length;
-  $("miPhone").textContent = fmtPhone(p.phone);
-  $("shareCodeVal").textContent = p.promoCode || "RAPIDO-—";
-  $("shareCopyBtn").onclick = () => { const code = $("shareCodeVal").textContent; navigator.clipboard?.writeText(code); toast("Code copié", code); };
-  $("shareAppBtn").onclick = async () => {
-    const code = state.profile?.promoCode || "RAPIDO-—", url = location.href,
-      text = `Commandez vos courses à Lubumbashi sur RAPIDOFLY !\n\nUtilisez mon code promo : ${code}\n${url}`;
-    try{ navigator.share ? await navigator.share({title:"RAPIDOFLY", text, url}) : window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank"); }catch{}
-  };
+if(!state.profile) return;
+const p = state.profile, pts = p.points || 0, tier = getTier(pts), next = getNextTier(pts), rate = getDiscountRate();
+$("profAv").textContent = (p.firstName || p.name || "?").charAt(0).toUpperCase();
+$("profName").textContent = p.firstName || p.name || "—";
+$("profPhone").textContent = fmtPhone(p.phone);
+$("profTier").textContent = tier.id.toUpperCase();
+$("profDisc").textContent = "-" + Math.round(100 * rate) + " %";
+if(next){
+const pr = Math.min(100, (pts - tier.min) / (next.min - tier.min) * 100);
+$("profBar").style.width = pr + "%";
+$("profNextTier").textContent = "Prochain : " + next.id;
+$("profNextPts").textContent = (next.min - pts) + " pts";
+$("profPlafond").textContent = "Plafond " + fmt(tier.plafond) + " FC";
+} else {
+$("profBar").style.width = "100%";
+$("profNextTier").textContent = "Palier max";
+$("profNextPts").textContent = "VIP";
+$("profPlafond").textContent = "Plafond " + fmt(tier.plafond) + " FC";
 }
-
+$("statPts").textContent = pts;
+$("statOrd").textContent = (p.orderCount || 0) + state.orders.length;
+$("miPhone").textContent = fmtPhone(p.phone);
+$("shareCodeVal").textContent = p.promoCode || "RAPIDO-—";
+$("shareCopyBtn").onclick = () => { const code = $("shareCodeVal").textContent; navigator.clipboard?.writeText(code); toast("Code copié", code); };
+$("shareAppBtn").onclick = async () => {
+const code = state.profile?.promoCode || "RAPIDO-—", url = location.href,
+text = `Commandez vos courses à Lubumbashi sur RAPIDOFLY !\n\nUtilisez mon code promo : ${code}\n${url}`;
+try{ navigator.share ? await navigator.share({title:"RAPIDOFLY", text, url}) : window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank"); }catch{}
+};
+}
 let pendingConfirm = null;
 function confirmDialog(t, m, a){
-  $("confirmTitle").textContent = t;
-  $("confirmMsg").textContent = m;
-  pendingConfirm = a;
-  $("modalConfirm").classList.add("on");
+$("confirmTitle").textContent = t;
+$("confirmMsg").textContent = m;
+pendingConfirm = a;
+$("modalConfirm").classList.add("on");
 }
 $("modalConfirm").onclick = e => {
-  if(e.target.id === "modalConfirm"){ $("modalConfirm").classList.remove("on"); pendingConfirm = null; }
+if(e.target.id === "modalConfirm"){ $("modalConfirm").classList.remove("on"); pendingConfirm = null; }
 };
 $("confirmCancel").onclick = () => { $("modalConfirm").classList.remove("on"); pendingConfirm = null; };
 $("confirmOk").onclick = async () => { const f = pendingConfirm; $("modalConfirm").classList.remove("on"); f && await f(); };
-
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll(".nav-btn[data-tab]").forEach(x => x.classList.remove("on"));
-    b.classList.add("on");
-    ["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== b.dataset.tab));
-    b.dataset.tab === "champions" && (renderChampions(), renderWMAccess());
-    b.dataset.tab === "profile" && renderProfile();
-    $("mainScroll").scrollTop = 0;
-  };
+b.onclick = () => {
+document.querySelectorAll(".nav-btn[data-tab]").forEach(x => x.classList.remove("on"));
+b.classList.add("on");
+["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== b.dataset.tab));
+b.dataset.tab === "champions" && (renderChampions(), renderWMAccess());
+b.dataset.tab === "profile" && renderProfile();
+$("mainScroll").scrollTop = 0;
+};
 });
-
 $("cartPill").onclick = () => { state.cartStep = 1; state.editing = null; openCart(); };
 $("cartBackBtn").onclick = () => { if(state.cartStep === 2 && !state.editing){ state.cartStep = 1; renderCart(); } else closeCart(); };
 $("wmBackBtn").onclick = () => $("wmFull").classList.remove("on");
 $("wmAccessCard").onclick = () => { $("wmFull").classList.add("on"); renderWMAccess(); };
 $("wmExitBtn").onclick = () => {
-  $("wmFull").classList.remove("on");
-  state.wmCat = "all";
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
-  document.querySelector('.nav-btn[data-tab="shop"]')?.classList.add("on");
-  ["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "shop"));
-  $("mainScroll").scrollTop = 0;
+$("wmFull").classList.remove("on");
+state.wmCat = "all";
+document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
+document.querySelector('.nav-btn[data-tab="shop"]')?.classList.add("on");
+["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "shop"));
+$("mainScroll").scrollTop = 0;
 };
 $("openChampFromProfile").onclick = () => {
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
-  document.querySelector('.nav-btn[data-tab="champions"]')?.classList.add("on");
-  ["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "champions"));
-  renderChampions(); renderWMAccess();
-  $("mainScroll").scrollTop = 0;
+document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
+document.querySelector('.nav-btn[data-tab="champions"]')?.classList.add("on");
+["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "champions"));
+renderChampions(); renderWMAccess();
+$("mainScroll").scrollTop = 0;
 };
 $("editPhoneBtn").onclick = () => {
-  $("inNewPhone").value = (state.profile?.phone || "").replace(/^0/, "").replace(/^243/, "");
-  $("phErr").textContent = "";
-  $("sheetPhone").classList.add("on");
+$("inNewPhone").value = (state.profile?.phone || "").replace(/^0/, "").replace(/^243/, "");
+$("phErr").textContent = "";
+$("sheetPhone").classList.add("on");
 };
 $("phClose").onclick = $("phCancel").onclick = () => $("sheetPhone").classList.remove("on");
 $("sheetPhone").onclick = e => { if(e.target.id === "sheetPhone") $("sheetPhone").classList.remove("on"); };
 $("phSave").onclick = async () => {
-  const phone = ($("inNewPhone").value || "").replace(/\D/g, "");
-  if(!/^\d{9}$/.test(phone)) return void ($("phErr").textContent = "Numéro invalide (9 chiffres)");
-  try{
-    const r = await fetch("/api/auth/phone", {method:"PUT", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({phone:"243" + phone})}),
-      d = await r.json();
-    if(!r.ok || !d.success) throw Error(d.message || "Erreur");
-    state.profile.phone = "243" + phone;
-    renderProfile();
-    $("sheetPhone").classList.remove("on");
-    toast("Téléphone modifié", "Prochaine modification dans 7 jours");
-  }catch(e){ $("phErr").textContent = e.message || "Erreur"; }
+const phone = ($("inNewPhone").value || "").replace(/\D/g, "");
+if(!/^\d{9}$/.test(phone)) return void ($("phErr").textContent = "Numéro invalide (9 chiffres)");
+try{
+const r = await fetch("/api/auth/phone", {method:"PUT", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({phone:"243" + phone})}),
+d = await r.json();
+if(!r.ok || !d.success) throw Error(d.message || "Erreur");
+state.profile.phone = "243" + phone;
+renderProfile();
+$("sheetPhone").classList.remove("on");
+toast("Téléphone modifié", "Prochaine modification dans 7 jours");
+}catch(e){ $("phErr").textContent = e.message || "Erreur"; }
 };
 $("logoutBtn").onclick = () => confirmDialog("Se déconnecter ?", "Votre session sera fermée.", logoutUser);
 $("search").oninput = e => { state.search = e.target.value; state.visibleCount = 6; filterShop(); };
 $("searchAiBtn").onclick = () => { ia.navBtn.click(); };
-
 let __scrollLock = false;
 $("mainScroll").addEventListener("scroll", () => {
-  if(state.loading || __scrollLock) return;
-  const el = $("mainScroll");
-  if(el.scrollTop + el.clientHeight >= el.scrollHeight - 200){
-    __scrollLock = true;
-    state.visibleCount += 6;
-    filterShop();
-    setTimeout(() => { __scrollLock = false; }, 250);
-  }
+if(state.loading || __scrollLock) return;
+const el = $("mainScroll");
+if(el.scrollTop + el.clientHeight >= el.scrollHeight - 200){
+__scrollLock = true;
+state.visibleCount += 6;
+filterShop();
+setTimeout(() => { __scrollLock = false; }, 250);
+}
 }, {passive:true});
-
 const IA_STORAGE = "rapido_ia_history",
-  ia = {
-    full:$("iaFull"), scroll:$("iaScroll"), msgs:$("iaMsgs"), input:$("iaInput"),
-    send:$("iaSend"), clear:$("iaClear"), close:$("iaClose"), quit:$("iaQuit"),
-    status:$("iaStatus"), navBtn:$("iaNavBtn"), dot:$("iaNavDot2"), tip:$("iaTip"),
-    head:$("iaHead"), grab:$("iaGrab"), nav:$("bottomNav")
-  };
+ia = {
+full:$("iaFull"), scroll:$("iaScroll"), msgs:$("iaMsgs"), input:$("iaInput"),
+send:$("iaSend"), clear:$("iaClear"), close:$("iaClose"), quit:$("iaQuit"),
+status:$("iaStatus"), navBtn:$("iaNavBtn"), dot:$("iaNavDot2"),
+head:$("iaHead"), grab:$("iaGrab"), nav:$("bottomNav")
+};
 let iaHistory = [];
 try{ iaHistory = JSON.parse(localStorage.getItem(IA_STORAGE) || "[]"); }catch{ iaHistory = []; }
 const iaSave = () => { try{ localStorage.setItem(IA_STORAGE, JSON.stringify(iaHistory.slice(-80))); }catch{} };
 function iaSetStatus(t, l){
-  ia.status.textContent = "Assistant IA · " + l;
-  ia.dot.className = "ia-online-dot" + (t === "error" ? " err" : t === "load" ? " load" : "");
+ia.status.textContent = "Assistant IA · " + l;
+ia.dot.className = "ia-online-dot" + (t === "error" ? " err" : t === "load" ? " load" : "");
 }
 function iaPush(m, persist = true){
-  const row = document.createElement("div");
-  row.className = "ia-msg " + m.role;
-  const avatar = document.createElement("div");
-  avatar.className = "ia-avatar";
-  if(m.role === "ai"){
-    avatar.innerHTML = `<img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="RAPIDOFLY">`;
-  } else {
-    avatar.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`;
-  }
-  const time = m.time || new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
-  const tick = m.role === "user" ? `<span class="tick">✓✓</span>` : "";
-  const bubble = document.createElement("div");
-  bubble.className = "ia-bubble" + (m.type === "error" ? " err" : "");
-  bubble.innerHTML = `${esc(m.text)}<div class="ia-meta"><span>${time}</span>${tick}</div>`;
-  row.appendChild(avatar);
-  row.appendChild(bubble);
-  ia.msgs.appendChild(row);
-  ia.scroll.scrollTop = ia.scroll.scrollHeight;
-  if(persist){ iaHistory.push({...m, time}); iaSave(); }
+const row = document.createElement("div");
+row.className = "ia-msg " + m.role;
+const avatar = document.createElement("div");
+avatar.className = "ia-avatar";
+if(m.role === "ai"){
+avatar.innerHTML = `<img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="RAPIDOFLY">`;
+} else {
+avatar.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`;
+}
+const time = m.time || new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+const tick = m.role === "user" ? `<span class="tick">✓✓</span>` : "";
+const bubble = document.createElement("div");
+bubble.className = "ia-bubble" + (m.type === "error" ? " err" : "");
+bubble.innerHTML = `${esc(m.text)}<div class="ia-meta"><span>${time}</span>${tick}</div>`;
+row.appendChild(avatar);
+row.appendChild(bubble);
+ia.msgs.appendChild(row);
+ia.scroll.scrollTop = ia.scroll.scrollHeight;
+if(persist){ iaHistory.push({...m, time}); iaSave(); }
 }
 const iaRemoveTyping = () => $("iaTyping")?.remove(),
-  iaResize = () => { ia.input.style.height = "auto"; ia.input.style.height = Math.min(ia.input.scrollHeight, 110) + "px"; };
-
-const iaCounter = document.createElement("div");
-iaCounter.id = "iaCounter";
-ia.input.parentElement.parentElement.appendChild(iaCounter);
+iaResize = () => { ia.input.style.height = "auto"; ia.input.style.height = Math.min(ia.input.scrollHeight, 110) + "px"; };
+const iaCounter = $("iaCounter");
 const iaUpdateCounter = () => {
-  const len = ia.input.value.length;
-  iaCounter.textContent = len + " / " + IA_MAX_LEN;
-  iaCounter.style.color = len >= IA_MAX_LEN ? "#f87171" : "#94a3b8";
-  if(len > IA_MAX_LEN) ia.input.value = ia.input.value.slice(0, IA_MAX_LEN);
+const len = ia.input.value.length;
+iaCounter.textContent = len + " / " + IA_MAX_LEN;
+iaCounter.style.color = len >= IA_MAX_LEN ? "#f87171" : "#94a3b8";
+if(len > IA_MAX_LEN) ia.input.value = ia.input.value.slice(0, IA_MAX_LEN);
 };
 ia.input.addEventListener("input", iaUpdateCounter);
 iaUpdateCounter();
-
 function iaWelcome(){
-  const h = Number(new Intl.DateTimeFormat("fr-FR", {
-    timeZone: "Africa/Lubumbashi", hour: "2-digit", hour12: false
-  }).format(new Date()));
-  const greeting =
-    h >= 5 && h < 12 ? "Bonjour" :
-    h >= 12 && h < 18 ? "Bon après-midi" :
-    h >= 18 && h < 23 ? "Bonsoir" :
-    "Bonne nuit";
-  const firstName = state.profile?.firstName || state.profile?.name || "";
-  iaPush({
-    role: "ai",
-    text: `${greeting}${firstName ? " " + firstName : ""}, je suis l'assistant RAPIDOFLY. Posez votre question sur les produits, la livraison, votre commande, les concours ou le parrainage.`
-  }, false);
+const h = Number(new Intl.DateTimeFormat("fr-FR", {
+timeZone: "Africa/Lubumbashi", hour: "2-digit", hour12: false
+}).format(new Date()));
+const greeting =
+h >= 5 && h < 12 ? "Bonjour" :
+h >= 12 && h < 18 ? "Bon après-midi" :
+h >= 18 && h < 23 ? "Bonsoir" :
+"Bonne nuit";
+const firstName = state.profile?.firstName || state.profile?.name || "";
+iaPush({
+role: "ai",
+text: `${greeting}${firstName ? " " + firstName : ""}, je suis l'assistant RAPIDOFLY. Posez votre question sur les produits, la livraison, votre commande, les concours ou le parrainage.`
+}, false);
 }
-
 async function iaSend(){
-  const q = ia.input.value.trim();
-  if(!q) return;
-  if(q.length > IA_MAX_LEN){
-    toast("Message trop long", "Maximum " + IA_MAX_LEN + " caractères");
-    return;
-  }
-  if(ia.send.disabled) return;
-  iaPush({role:"user", text:q});
-  ia.input.value = "";
-  iaResize();
-  iaUpdateCounter();
-  ia.send.disabled = true;
-  const ty = document.createElement("div");
-  ty.className = "ia-msg ai";
-  ty.id = "iaTyping";
-  ty.innerHTML = `<div class="ia-avatar"><img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="RAPIDOFLY"></div><div class="ia-bubble" style="padding:12px 16px"><div class="ia-typing"><span></span><span></span><span></span></div></div>`;
-  ia.msgs.appendChild(ty);
-  ia.scroll.scrollTop = ia.scroll.scrollHeight;
-  iaSetStatus("load", "Écrit...");
-  const body = {question:q};
-  state.profile?.firstName && (body.userName = state.profile.firstName);
-  const phone = String(state.profile?.phone || "").replace(/\D/g, "").replace(/^0/, "");
-  phone && (body.userPhone = phone);
-
-  const FALLBACK_SERVER_MSG = "Allô, je suis momentanément indisponible. J’ai redirigé votre message à l’assistant humain. Si c’est urgent, veuillez le joindre à ce numéro : +243 845 048 412.";
-  const FALLBACK_NETWORK_MSG = "Vous avez un problème de connexion. Veuillez le vérifier puis réessayer.";
-
-  try{
-    const r = await fetch("https://parent.netube-a97.workers.dev/", {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(body)
-    });
-    iaRemoveTyping();
-    if(!r.ok){
-      iaSetStatus("error", "Indisponible");
-      return iaPush({role:"ai", type:"error", text:FALLBACK_SERVER_MSG});
-    }
-    const d = await r.json();
-    const answer = (d.answer || "").trim();
-    if(!answer){
-      iaSetStatus("error", "Indisponible");
-      return iaPush({role:"ai", type:"error", text:FALLBACK_SERVER_MSG});
-    }
-    iaSetStatus("ok", "En ligne");
-    iaPush({role:"ai", text:answer, type:d.type || "ia"});
-  }catch(e){
-    iaRemoveTyping();
-    const isNetworkError = !navigator.onLine || e.name === "TypeError" || /network|failed|fetch/i.test(e.message || "");
-    if(isNetworkError){
-      iaSetStatus("error", "Hors ligne");
-      iaPush({role:"ai", type:"error", text:FALLBACK_NETWORK_MSG});
-    } else {
-      iaSetStatus("error", "Indisponible");
-      iaPush({role:"ai", type:"error", text:FALLBACK_SERVER_MSG});
-    }
-  }finally{
-    ia.send.disabled = false;
-    ia.input.focus();
-  }
+const q = ia.input.value.trim();
+if(!q) return;
+if(q.length > IA_MAX_LEN){
+toast("Message trop long", "Maximum " + IA_MAX_LEN + " caractères");
+return;
+}
+if(ia.send.disabled) return;
+iaPush({role:"user", text:q});
+ia.input.value = "";
+iaResize();
+iaUpdateCounter();
+ia.send.disabled = true;
+const ty = document.createElement("div");
+ty.className = "ia-msg ai";
+ty.id = "iaTyping";
+ty.innerHTML = `<div class="ia-avatar"><img src="https://florygesco.github.io/flyora-im/favicon.ico" alt="RAPIDOFLY"></div><div class="ia-bubble" style="padding:12px 16px"><div class="ia-typing"><span></span><span></span><span></span></div></div>`;
+ia.msgs.appendChild(ty);
+ia.scroll.scrollTop = ia.scroll.scrollHeight;
+iaSetStatus("load", "Écrit...");
+const body = {question:q};
+state.profile?.firstName && (body.userName = state.profile.firstName);
+const phone = String(state.profile?.phone || "").replace(/\D/g, "").replace(/^0/, "");
+phone && (body.userPhone = phone);
+const FALLBACK_SERVER_MSG = "Allô, je suis momentanément indisponible. J’ai redirigé votre message à l’assistant humain. Si c’est urgent, veuillez le joindre à ce numéro : +243 845 048 412.";
+const FALLBACK_NETWORK_MSG = "Vous avez un problème de connexion. Veuillez le vérifier puis réessayer.";
+try{
+const r = await fetch("https://parent.netube-a97.workers.dev/", {
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(body)
+});
+iaRemoveTyping();
+if(!r.ok){
+iaSetStatus("error", "Indisponible");
+return iaPush({role:"ai", type:"error", text:FALLBACK_SERVER_MSG});
+}
+const d = await r.json();
+const answer = (d.answer || "").trim();
+if(!answer){
+iaSetStatus("error", "Indisponible");
+return iaPush({role:"ai", type:"error", text:FALLBACK_SERVER_MSG});
+}
+iaSetStatus("ok", "En ligne");
+iaPush({role:"ai", text:answer, type:d.type || "ia"});
+}catch(e){
+iaRemoveTyping();
+const isNetworkError = !navigator.onLine || e.name === "TypeError" || /network|failed|fetch/i.test(e.message || "");
+if(isNetworkError){
+iaSetStatus("error", "Hors ligne");
+iaPush({role:"ai", type:"error", text:FALLBACK_NETWORK_MSG});
+} else {
+iaSetStatus("error", "Indisponible");
+iaPush({role:"ai", type:"error", text:FALLBACK_SERVER_MSG});
+}
+}finally{
+ia.send.disabled = false;
+ia.input.focus();
+}
 }
 const iaClose = () => { ia.full.classList.remove("on"); ia.nav.classList.remove("hide"); };
 let iaDrag = {active:false, startY:0, curY:0};
@@ -1912,88 +1839,78 @@ function iaDragStart(y){ if(!ia.full.classList.contains("on")) return; iaDrag = 
 function iaDragMove(y){ if(!iaDrag.active) return; const d = y - iaDrag.startY; d > 0 && (iaDrag.curY = d, ia.full.style.transform = `translateY(${d}px)`); }
 function iaDragEnd(){ if(!iaDrag.active) return; iaDrag.active = false; ia.full.classList.remove("dragging"); ia.full.style.transform = ""; iaDrag.curY < -window.innerHeight * .18 && iaClose(); }
 [ia.head, ia.grab].forEach(e => {
-  e && (e.addEventListener("touchstart", e => iaDragStart(e.touches[0].clientY), {passive:true}),
-    e.addEventListener("touchmove", e => iaDragMove(e.touches[0].clientY), {passive:true}),
-    e.addEventListener("touchend", iaDragEnd, {passive:true}),
-    e.addEventListener("mousedown", e => { iaDragStart(e.clientY); e.preventDefault(); }));
+e && (e.addEventListener("touchstart", e => iaDragStart(e.touches[0].clientY), {passive:true}),
+e.addEventListener("touchmove", e => iaDragMove(e.touches[0].clientY), {passive:true}),
+e.addEventListener("touchend", iaDragEnd, {passive:true}),
+e.addEventListener("mousedown", e => { iaDragStart(e.clientY); e.preventDefault(); }));
 });
 window.addEventListener("mousemove", e => { iaDrag.active && iaDragMove(e.clientY); });
 window.addEventListener("mouseup", iaDragEnd);
-
 ia.navBtn.onclick = () => {
-  ia.tip?.classList.add("hidden");
-  ia.msgs.innerHTML = "";
-  iaHistory.length ? iaHistory.forEach(m => iaPush(m, false)) : iaWelcome();
-  ia.nav.classList.add("hide");
-  requestAnimationFrame(() => ia.full.classList.add("on"));
-  setTimeout(() => ia.input.focus(), 280);
+ia.msgs.innerHTML = "";
+iaHistory.length ? iaHistory.forEach(m => iaPush(m, false)) : iaWelcome();
+ia.nav.classList.add("hide");
+requestAnimationFrame(() => ia.full.classList.add("on"));
+setTimeout(() => ia.input.focus(), 280);
 };
-
 document.addEventListener("click", e => {
-  if(e.target.closest("#iaClose")) iaClose();
-  if(e.target.closest("#iaQuit")) iaClose();
-  if(e.target.closest("#iaClear")){
-    iaHistory = [];
-    iaSave();
-    ia.msgs.innerHTML = "";
-    iaWelcome();
-  }
-  if(e.target.closest("#iaSend")) iaSend();
+if(e.target.closest("#iaClose")) iaClose();
+if(e.target.closest("#iaQuit")) iaClose();
+if(e.target.closest("#iaClear")){
+iaHistory = [];
+iaSave();
+ia.msgs.innerHTML = "";
+iaWelcome();
+}
+if(e.target.closest("#iaSend")) iaSend();
 });
 ia.input.addEventListener("input", iaResize);
 ia.input.addEventListener("keydown", e => { e.key === "Enter" && !e.shiftKey && (e.preventDefault(), iaSend()); });
-
 window.addEventListener("offline", () => {
-  iaSetStatus("error", "Hors ligne");
-  toast("Hors ligne", "Vérifiez votre connexion Internet");
+iaSetStatus("error", "Hors ligne");
+toast("Hors ligne", "Vérifiez votre connexion Internet");
 });
 window.addEventListener("online", () => {
-  iaSetStatus("ok", "En ligne");
-  toast("En ligne", "Connexion rétablie");
+iaSetStatus("ok", "En ligne");
+toast("En ligne", "Connexion rétablie");
 });
-
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("dblclick", e => e.preventDefault(), {passive:false});
 document.addEventListener("selectstart", e => { /INPUT|TEXTAREA/.test(e.target.tagName) || e.preventDefault(); });
-
 window.__rapidoReady = true;
-
 (async function init(){
-  try{
-    const lastGuard = Number(sessionStorage.getItem("rapido_redirect_guard") || 0);
-    if(Date.now() - lastGuard < 3000){ sessionStorage.removeItem("rapido_redirect_guard"); }
-    const user = await fetchMe();
-    if(!user){ redirectToLogin(); return; }
-    state.user = user;
-    state.profile = null;
-    state.loading = true;
-    renderShopSkeleton();
-
-    await loadProfile();
-    state.profile = { ...user, ...(state.profile || {}) };
-
-    const loadAll = Promise.all([
-      loadProducts(),
-      loadOrders(),
-      loadWinnerProducts(),
-      loadWinnerOrders()
-    ]);
-    const timeout = new Promise(r => setTimeout(() => r("timeout"), 20000));
-    await Promise.race([loadAll, timeout]);
-
-    state.loading = false;
-    updateCartPill();
-    renderChips();
-    renderShop();
-    renderOrders();
-    renderChampions();
-    renderWMAccess();
-    renderProfile();
-  }catch(e){
-    state.loading = false;
-    renderChips();
-    renderShop();
-  }
+try{
+const lastGuard = Number(sessionStorage.getItem("rapido_redirect_guard") || 0);
+if(Date.now() - lastGuard < 3000){ sessionStorage.removeItem("rapido_redirect_guard"); }
+const user = await fetchMe();
+if(!user){ redirectToLogin(); return; }
+state.user = user;
+state.profile = null;
+state.loading = true;
+renderShop();
+await loadProfile();
+state.profile = { ...user, ...(state.profile || {}) };
+const loadAll = Promise.all([
+loadProducts(),
+loadOrders(),
+loadWinnerProducts(),
+loadWinnerOrders()
+]);
+const timeout = new Promise(r => setTimeout(() => r("timeout"), 20000));
+await Promise.race([loadAll, timeout]);
+state.loading = false;
+updateCartPill();
+renderChips();
+renderShop();
+renderOrders();
+renderChampions();
+renderWMAccess();
+renderProfile();
+}catch(e){
+state.loading = false;
+renderChips();
+renderShop();
+}
 })();
 </script>
 </body>

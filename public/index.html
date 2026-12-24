@@ -66,7 +66,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .card-price small{font-size:10px;color:var(--mut);display:block}
 .card-price .old{font-size:10px;color:var(--mut);text-decoration:line-through;display:block}
 .card-add{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;display:grid;place-items:center}
-.card-add.added,.card-add:disabled{background:var(--sf2);color:var(--mut)}
 .empty-state{text-align:center;padding:40px 20px;color:var(--mut);font-size:13px;font-weight:600}
 .skel{background:linear-gradient(90deg,var(--sf) 25%,var(--sf2) 50%,var(--sf) 75%);background-size:200% 100%;animation:sk 1.3s infinite;border-radius:12px}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
@@ -79,22 +78,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .sheet.on{display:flex}
 .sheet-box{background:#0b1326;width:100%;max-width:460px;max-height:94vh;border-radius:26px;padding:14px 16px 18px;overflow-y:auto;border:1px solid rgba(148,163,184,.18)}
 .sheet-title{font-size:17px;font-weight:900;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.prod-modal-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;align-items:start}
-.prod-modal-media{width:100%;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#111c33;position:relative}
-.prod-modal-media img{width:100%;height:100%;object-fit:cover;display:block}
-.prod-modal-media.no-img{background:linear-gradient(135deg,#162033,#0b1326 60%,#1a2540);display:flex;align-items:center;justify-content:center}
-.prod-modal-media.no-img::after{content:'';width:84px;height:84px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'/%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M16 10a4 4 0 0 1-8 0'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.75}
-.prod-modal-name{font-size:20px;font-weight:900;margin-bottom:8px}
-.prod-modal-price{font-size:26px;font-weight:900;color:#f59e0b;padding-top:6px;border-top:1px solid rgba(148,163,184,.18)}
-.prod-modal-unit{font-size:12px;color:var(--mut);font-weight:700;margin-top:2px}
-.prod-modal-discount{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;background:rgba(22,163,74,.18);border:1px solid rgba(34,197,94,.45);color:#4ade80;font-size:11px;font-weight:900}
-.prod-modal-old{font-size:12px;color:var(--mut);text-decoration:line-through;font-weight:700}
-.prod-modal-desc{font-size:12px;color:#cbd5e1;line-height:1.4;margin-top:8px}
-.prod-modal-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:14px}
-.pm-qty{display:flex;align-items:center;justify-content:space-between;background:#111c33;border:1px solid rgba(148,163,184,.22);border-radius:14px;padding:4px;height:48px}
-.pm-qty button{width:34px;height:38px;border-radius:10px;background:#1a2742;display:grid;place-items:center}
-.pm-add-btn{height:48px;border-radius:14px;background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center}
-.pm-add-btn:disabled{background:#1e293b;color:#94a3b8}
 .cart-full,.wm-full{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.22,1,.36,1);visibility:hidden}
 .cart-full.on,.wm-full.on{transform:translateX(0);visibility:visible}
 .wm-full{z-index:95}
@@ -128,7 +111,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .del-addr textarea{padding:12px 13px;border-radius:12px;font-size:13px;font-weight:700;resize:none}
 .del-addr small{display:block;font-size:10px;color:var(--mut);font-weight:700;margin-top:6px}
 .del-promo{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(16,185,129,.05));border:1.5px solid rgba(52,211,153,.55);border-radius:16px;padding:13px 14px;margin-bottom:12px}
-.del-promo img{width:44px;height:44px}
 .del-promo .t{flex:1;min-width:0}
 .del-promo .t b{display:block;font-size:14px;font-weight:900;color:#34d399}
 .del-promo .t span{display:block;font-size:10.5px;color:var(--ink2);font-weight:700;margin-top:2px}
@@ -214,7 +196,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .order-wa-card{display:flex;align-items:center;gap:9px;padding:11px;border-radius:15px;background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(37,211,102,.08));border:1px solid rgba(245,158,11,.45);margin-bottom:10px;text-decoration:none;color:inherit}
 .order-wa-card .wa-ic{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#f59e0b);display:grid;place-items:center;color:#1c1405}
 .ch-page-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.ch-page-head img{width:38px;height:38px}
 .ch-page-head h2{font-size:22px;font-weight:900;line-height:1}
 .ch-page-head p{font-size:11px;color:var(--mut);font-weight:700;margin-top:3px}
 .wm-access-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 15px;margin-bottom:14px;border-radius:18px;background:linear-gradient(135deg,#4ade80,#16a34a 40%,#15803d)}
@@ -228,7 +209,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .wm-access-balance.locked{color:#dcfce7;opacity:.85}
 .offer-card{border-radius:20px;overflow:hidden;background:var(--sf);border:1px solid rgba(245,158,11,.28);margin-bottom:14px}
 .offer-banner{padding:14px;background:linear-gradient(90deg,#fbbf24 0%,#f59e0b 40%,#d97706 60%,#1e293b 100%);display:flex;align-items:center;gap:12px}
-.offer-banner img{width:44px;height:44px}
 .offer-banner h3{font-size:15px;font-weight:900;color:#111827}
 .offer-banner span{font-size:10.5px;font-weight:800;color:#451a03;display:block;margin-top:2px}
 .offer-body{padding:14px}
@@ -292,9 +272,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .wm-row .wm-card-price{flex-shrink:0;white-space:nowrap}
 .wm-concours{margin:0 0 14px}
 .wm-concours-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;color:#fbbf24;margin:0 2px 10px}
-.wm-concours-title .ico{width:18px;height:18px}
-.wm-concours-rail{display:flex;gap:10px;overflow-x:auto;padding:0 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.wm-concours-rail::-webkit-scrollbar{display:none}
+.wm-concours-rail{display:flex;gap:10px;overflow-x:auto;padding:0 2px 6px;scrollbar-width:none}
 .wm-concours-item{flex:0 0 auto;width:170px;border-radius:16px;overflow:hidden;background:var(--sf);border:1px solid rgba(245,158,11,.35);position:relative}
 .wm-concours-item img{width:100%;height:110px;object-fit:cover;display:block;background:var(--sf2)}
 .wm-concours-item .wm-concours-cap{padding:8px 10px;font-size:11px;font-weight:800;color:var(--ink2);line-height:1.35}
@@ -348,7 +326,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .ia-online-dot.err{background:#ef4444;box-shadow:0 0 8px #ef4444}
 .ia-online-dot.load{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
 .ia-back,.ia-head-btn{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.18);display:grid;place-items:center;color:#e5e7eb;flex-shrink:0}
-.ia-head-btn:active,.ia-back:active{transform:scale(.94)}
 .ia-scroll{position:relative;z-index:2;flex:1;overflow-y:auto;padding:18px 12px 14px;display:flex;flex-direction:column}
 #iaMsgs{display:flex;flex-direction:column;gap:18px;padding-bottom:8px}
 .ia-msg{display:flex;align-items:flex-end;gap:8px;width:100%}
@@ -382,6 +359,46 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .ia-send:disabled{opacity:.45}
 .ia-quit{width:100%;margin-top:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:#f87171;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:7px}
 #iaCounter{font-size:10.5px;font-weight:800;color:#94a3b8;text-align:right;padding:4px 18px 0}
+
+/* ===== FICHE PRODUIT PRO (capture exacte) ===== */
+.pd-sheet{background:#0b1326;width:100%;max-width:420px;border-radius:26px;padding:18px 18px 20px;border:1px solid rgba(148,163,184,.16);max-height:94vh;overflow-y:auto}
+.pd-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.pd-head h3{font-size:21px;font-weight:900;letter-spacing:.2px}
+.pd-close{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#94a3b8}
+.pd-top{display:flex;gap:16px;align-items:flex-start}
+.pd-media{width:124px;height:124px;border-radius:18px;background:#111c33;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.pd-media img{width:100%;height:100%;object-fit:cover;display:block}
+.pd-media.no-img::after{content:'';width:44px;height:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'/%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M16 10a4 4 0 0 1-8 0'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.75}
+.pd-info{flex:1;min-width:0}
+.pd-name{font-size:22px;font-weight:900;line-height:1.15}
+.pd-price{font-size:30px;font-weight:900;color:#f59e0b;line-height:1.1;margin-top:4px}
+.pd-old-row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.pd-old{font-size:13px;color:#94a3b8;text-decoration:line-through;font-weight:700}
+.pd-off{font-size:12px;font-weight:900;color:#4ade80;background:rgba(22,163,74,.18);border:1px solid rgba(34,197,94,.45);padding:2px 9px;border-radius:99px}
+.pd-desc{font-size:13px;color:#cbd5e1;font-weight:600;margin-top:8px;line-height:1.35}
+.pd-stock{display:inline-block;margin-top:8px;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:900;color:#4ade80;background:rgba(22,163,74,.18);border:1px solid rgba(34,197,94,.45)}
+.pd-stock.out{color:#f87171;background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45)}
+.pd-sep{height:1px;background:var(--ln);margin:16px 0}
+.pd-h{font-size:19px;font-weight:900}
+.pd-sub{font-size:13px;color:#94a3b8;font-weight:700;margin-top:6px}
+.pd-units{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pd-unit{padding:14px 6px;border-radius:16px;background:#111c33;border:1.5px solid rgba(148,163,184,.12);text-align:center;color:#e2e8f0;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .1s}
+.pd-unit:active{transform:scale(.97)}
+.pd-unit b{font-size:15px;font-weight:900}
+.pd-unit span{font-size:13px;font-weight:800;color:#94a3b8}
+.pd-unit .pd-check{width:18px;height:18px;border-radius:50%;border:2px solid #64748b;display:grid;place-items:center;margin-top:2px}
+.pd-unit.on{background:linear-gradient(135deg,#fbbf24,#f59e0b);border-color:#fbbf24;color:#1c1405}
+.pd-unit.on span{color:#1c1405}
+.pd-unit.on .pd-check{border-color:#1c1405;background:rgba(28,20,5,.12)}
+.pd-unit.on .pd-check::after{content:'✓';font-size:11px;font-weight:900;color:#1c1405}
+.pd-unit.off{opacity:.45}
+.pd-qty-row{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.pd-qty-row .pd-h{font-size:19px}
+.pd-stepper{display:flex;align-items:center;gap:10px;background:#111c33;border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:6px 10px}
+.pd-stepper button{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#e2e8f0}
+.pd-stepper input{width:44px;text-align:center;background:transparent;border:0;color:#fff;font-weight:900;font-size:17px;padding:0}
+.pd-add{width:100%;margin-top:16px;padding:16px;border-radius:16px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#fb923c,#ea580c);display:flex;align-items:center;justify-content:center;gap:10px}
+.pd-add:disabled{background:#1e293b;color:#94a3b8}
 </style>
 </head>
 <body>
@@ -848,9 +865,7 @@ const applyDiscount = (p, r) => { p = Math.max(0, Number(p) || 0); return Math.c
     const p = state.products.find(x => x.id === it.id) || it;
     const price = it.unitPrice != null ? it.unitPrice : getVariantPrice(p, it.unit);
     return s + applyDiscount(price, getDiscountRate()) * it.qty;
-  }, 0),
-  inCart = id => state.cart.some(it => it.id === id),
-  inProgress = id => state.orders.some(o => !["delivered_paid","cancelled"].includes(o.status) && (o.items || []).some(i => i.id === id));
+  }, 0);
 
 function isPromoTime(){
   const d = new Date();
@@ -873,7 +888,7 @@ const normalizeProduct = p => {
     id: p.id,
     name: p.n || p.name || "Produit",
     category: p.c || p.category || "autre",
-    image: p.img ? (WM_BASE + "images/" + p.img) : (p.image || ""),
+    image: p.img ? (WM_BASE + p.img) : (p.image || ""),
     desc: p.d || p.desc || "Produit de qualité, livré rapidement à Lubumbashi.",
     published: p.p !== false,
     unit: first.u || p.unit || "pièce",
@@ -908,9 +923,8 @@ async function loadProducts(){
     const d = await r.json();
     const list = Array.isArray(d) ? d : (d.products || d.items || []);
     state.products = list.map(normalizeProduct).filter(Boolean).filter(p => p.published);
-    console.log("[loadProducts]", state.products.length, "/", list.length, "publiés");
     if(!state.loading){ renderChips(); renderShop(); }
-  }catch(e){ console.error("[loadProducts]", e); state.products = []; }
+  }catch(e){ state.products = []; }
 }
 
 async function loadOrders(){
@@ -1024,6 +1038,7 @@ function renderShop(){
   filterShop();
 }
 
+/* ========== FICHE PRODUIT PRO (image jamais reconstruite) ========== */
 function openProductModal(id){
   const p = state.products.find(x => x.id === id);
   if(!p) return;
@@ -1033,74 +1048,123 @@ function openProductModal(id){
 
   let selectedUnit = (p.variants?.[0]?.unit) || p.unit || "pièce";
   let q = 1;
+  let imgBlobURL = null;
 
-  const draw = () => {
-    const stock = getVariantStock(p, selectedUnit);
-    const basePrice = getVariantPrice(p, selectedUnit);
+  box.innerHTML = `
+    <div class="pd-sheet">
+      <div class="pd-head"><h3>Détails du produit</h3>
+        <button class="pd-close" id="pdClose" type="button">${ico("i-x")}</button></div>
+      <div class="pd-top">
+        <div class="pd-media" id="pdMedia"></div>
+        <div class="pd-info">
+          <div class="pd-name" id="pdName"></div>
+          <div class="pd-price" id="pdPrice"></div>
+          <div class="pd-old-row" id="pdOldRow">
+            <span class="pd-old" id="pdOld"></span>
+            <span class="pd-off" id="pdOff"></span>
+          </div>
+          <div class="pd-desc" id="pdDesc"></div>
+          <div class="pd-stock" id="pdStock"></div>
+        </div>
+      </div>
+      <div class="pd-sep"></div>
+      <div class="pd-h">Choisissez votre quantité</div>
+      <div class="pd-sub">Sélectionnez une unité de vente</div>
+      <div class="pd-units" id="pdUnits"></div>
+      <div class="pd-sep"></div>
+      <div class="pd-qty-row">
+        <div class="pd-h">Quantité</div>
+        <div class="pd-stepper">
+          <button id="pdMinus" type="button">${ico("i-minus")}</button>
+          <input id="pdQty" type="number" inputmode="numeric" min="1" value="${q}">
+          <button id="pdPlus" type="button">${ico("i-plus")}</button>
+        </div>
+      </div>
+      <button class="pd-add" id="pdAdd" type="button"></button>
+    </div>`;
+
+  $("pdClose").onclick = close;
+
+  // IMAGE montée UNE SEULE FOIS (jamais reconstruite)
+  (async () => {
+    const media = $("pdMedia");
+    const cached = await getCachedImageURL(p.image);
+    if(cached){ imgBlobURL = cached; }
+    else if(p.image){
+      const fresh = await fetchAndCacheImage(p.image);
+      if(fresh) imgBlobURL = fresh;
+    }
+    const img = document.createElement("img");
+    img.alt = p.name;
+    img.onerror = () => { img.remove(); media.classList.add("no-img"); };
+    img.src = imgBlobURL || p.image;
+    media.appendChild(img);
+  })();
+
+  $("pdName").textContent = p.name;
+  $("pdDesc").textContent = p.desc;
+
+  const renderUnits = () => {
     const rate = getDiscountRate();
-    const price = applyDiscount(basePrice, rate);
-    const percent = Math.round((1 - price / basePrice) * 100);
-    const out = stock <= 0;
-
-    const unitBtns = (p.variants || []).map(v => {
+    $("pdUnits").innerHTML = (p.variants || []).map(v => {
       const active = v.unit === selectedUnit;
-      const vs = v.stock <= 0;
-      return `<button type="button" data-unit="${esc(v.unit)}"
-        style="padding:8px 12px;border-radius:11px;font-size:11.5px;font-weight:900;
-        border:1.5px solid ${active ? "#f59e0b" : "var(--ln)"};
-        background:${active ? "linear-gradient(135deg,#f59e0b,#ea580c)" : "var(--sf2)"};
-        color:${active ? "#fff" : "var(--ink2)"};
-        ${vs ? "opacity:.45" : ""}" ${vs ? "disabled" : ""}>
-        ${esc(v.unit)} · ${fmt(applyDiscount(v.price, rate))} FC
+      const off = v.stock <= 0;
+      const pr = applyDiscount(v.price, rate);
+      return `<button type="button" class="pd-unit ${active ? "on" : ""} ${off ? "off" : ""}" data-unit="${esc(v.unit)}" ${off ? "disabled" : ""}>
+        <b>${esc(v.unit)}</b>
+        <span>${fmt(pr)} FC</span>
+        <span class="pd-check"></span>
       </button>`;
     }).join("");
-
-    box.innerHTML = `
-      <div class="sheet-title"><span>Produit</span>
-        <button class="ico" id="pClose" type="button">${ico("i-x")}</button></div>
-      <div class="prod-modal-grid">
-        <div class="prod-modal-media"><img src="${esc(p.image)}" onerror="this.style.display='none';this.parentElement.classList.add('no-img')"></div>
-        <div>
-          <div class="prod-modal-name">${esc(p.name)}</div>
-          <div class="prod-modal-price">${fmt(price)} FC</div>
-          ${percent > 0 ? `<div class="prod-modal-old">${fmt(basePrice)} FC</div>
-            <div class="prod-modal-discount">− ${percent}% remise appliquée</div>` : ""}
-          <div class="prod-modal-unit">Unité : ${esc(selectedUnit)}</div>
-          <div class="prod-modal-desc">${esc(p.desc)}</div>
-        </div>
-      </div>
-      <div style="margin-top:14px">
-        <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:var(--mut);margin-bottom:8px">Choisissez l'unité (vente au détail)</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">${unitBtns}</div>
-      </div>
-      <div class="prod-modal-actions">
-        <div class="pm-qty">
-          <button id="pmMinus" type="button">${ico("i-minus")}</button>
-          <input id="pmQty" type="number" inputmode="numeric" min="1" value="${q}"
-            style="width:58px;text-align:center;background:transparent;border:0;color:#fff;font-weight:900;font-size:15px;padding:0">
-          <button id="pmPlus" type="button">${ico("i-plus")}</button>
-        </div>
-        <button class="pm-add-btn" id="pmAdd" type="button" ${out ? "disabled" : ""}>
-          ${out ? "Rupture" : "Ajouter · " + fmt(price * q) + " FC"}
-        </button>
-      </div>`;
-
-    $("pClose").onclick = close;
-    $("pmMinus").onclick = () => { if(q > 1){ q--; draw(); } };
-    $("pmPlus").onclick = () => { q++; draw(); };
-    $("pmQty").oninput = e => {
-      const v = parseInt(e.target.value, 10);
-      if(!isNaN(v) && v >= 1) q = v;
-    };
-    $("pmQty").onblur = () => { if(!q || q < 1) q = 1; draw(); };
-    box.querySelectorAll("[data-unit]").forEach(b => {
-      b.onclick = () => { selectedUnit = b.dataset.unit; q = 1; draw(); };
+    $("pdUnits").querySelectorAll("[data-unit]").forEach(b => {
+      b.onclick = () => { selectedUnit = b.dataset.unit; q = 1; $("pdQty").value = q; renderUnits(); updatePrice(); };
     });
-    if(!out){
-      $("pmAdd").onclick = () => { addToCart(p.id, selectedUnit, q); close(); };
-    }
   };
-  draw();
+
+  const updatePrice = () => {
+    const rate = getDiscountRate();
+    const basePrice = getVariantPrice(p, selectedUnit);
+    const price = applyDiscount(basePrice, rate);
+    const percent = Math.round((1 - price / basePrice) * 100);
+    const stock = getVariantStock(p, selectedUnit);
+    $("pdPrice").textContent = fmt(price) + " FC";
+    if(percent > 0){
+      $("pdOldRow").style.display = "";
+      $("pdOld").textContent = fmt(basePrice) + " FC";
+      $("pdOff").textContent = "-" + percent + "%";
+    } else {
+      $("pdOldRow").style.display = "none";
+    }
+    const st = $("pdStock");
+    st.textContent = stock > 0 ? "En stock" : "Rupture de stock";
+    st.className = "pd-stock" + (stock > 0 ? "" : " out");
+    const out = stock <= 0;
+    const add = $("pdAdd");
+    add.disabled = out;
+    add.innerHTML = `${ico("i-cart")} ${out ? "Rupture de stock" : "Ajouter au panier · " + fmt(price * q) + " FC"}`;
+  };
+
+  $("pdMinus").onclick = () => { if(q > 1){ q--; $("pdQty").value = q; updatePrice(); } };
+  $("pdPlus").onclick = () => { q++; $("pdQty").value = q; updatePrice(); };
+  $("pdQty").oninput = e => {
+    const v = parseInt(e.target.value, 10);
+    if(!isNaN(v) && v >= 1) q = v;
+    updatePrice();
+  };
+  $("pdQty").onblur = e => {
+    const v = parseInt(e.target.value, 10);
+    q = isNaN(v) || v < 1 ? 1 : v;
+    e.target.value = q;
+    updatePrice();
+  };
+  $("pdAdd").onclick = () => {
+    if(getVariantStock(p, selectedUnit) <= 0) return;
+    addToCart(p.id, selectedUnit, q);
+    close();
+  };
+
+  renderUnits();
+  updatePrice();
   sheet.classList.add("on");
 }
 
@@ -1112,14 +1176,8 @@ function addToCart(id, unit, qty = 1){
   const existing = state.cart.find(x => x.key === key);
   if(existing) existing.qty += qty;
   else state.cart.push({
-    key,
-    id: p.id,
-    name: p.name,
-    unit,
-    unitPrice,
-    basePrice: unitPrice,
-    image: p.image,
-    qty
+    key, id: p.id, name: p.name, unit,
+    unitPrice, basePrice: unitPrice, image: p.image, qty
   });
   saveCart();
   updateCartPill();
@@ -1259,14 +1317,8 @@ async function submitOrder(isEdit = false){
       const basePrice = it.unitPrice != null ? it.unitPrice : getVariantPrice(pr, it.unit);
       const unitPrice = applyDiscount(basePrice, rate);
       return {
-        id: it.id,
-        key: it.key,
-        name: it.name,
-        unit: it.unit,
-        basePrice: basePrice,
-        unitPrice: unitPrice,
-        qty: it.qty,
-        lineTotal: unitPrice * it.qty,
+        id: it.id, key: it.key, name: it.name, unit: it.unit,
+        basePrice, unitPrice, qty: it.qty, lineTotal: unitPrice * it.qty,
         image: it.image || ""
       };
     });

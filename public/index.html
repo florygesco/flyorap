@@ -110,6 +110,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .qty-ctrl{display:flex;align-items:center;gap:5px;background:var(--sf2);border-radius:99px;padding:3px}
 .qty-ctrl button{width:24px;height:24px;border-radius:50%;background:var(--sf);display:grid;place-items:center}
 .qty-ctrl span{min-width:16px;text-align:center;font-weight:800;font-size:12px}
+.qty-ctrl input{width:42px;text-align:center;background:transparent;border:0;color:#fff;font-weight:900;font-size:13px;padding:0}
 .cart-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom,0));border-top:1px solid var(--ln);background:var(--bg)}
 .totals{padding:10px 12px;background:var(--sf2);border-radius:13px;margin-bottom:8px}
 .tot-row{display:flex;justify-content:space-between;padding:3px 0;font-size:14px;font-weight:700;color:var(--ink2)}
@@ -329,8 +330,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .phone-wrap input{border:0;background:none;padding:12px 0;box-shadow:none}
 .err{font-size:11.5px;font-weight:800;color:#f87171;min-height:16px;margin-top:6px}
 .auth-btn{width:100%;padding:14px;border-radius:13px;font-weight:900;font-size:14px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;margin-top:8px}
-
-/* ===== IA UI PREMIUM ===== */
 .ia-full{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;overflow:hidden;background:#04070f;transform:translateY(-100%);visibility:hidden;transition:transform .55s cubic-bezier(.22,1,.36,1),visibility .55s;will-change:transform}
 .ia-full.on{transform:translateY(0);visibility:visible}
 .ia-full.dragging{transition:none}
@@ -382,6 +381,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .ia-send .ico{width:22px;height:22px}
 .ia-send:disabled{opacity:.45}
 .ia-quit{width:100%;margin-top:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:#f87171;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:7px}
+#iaCounter{font-size:10.5px;font-weight:800;color:#94a3b8;text-align:right;padding:4px 18px 0}
 </style>
 </head>
 <body>
@@ -624,7 +624,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 <div class="ia-full" id="iaFull">
   <div class="ia-bg"></div>
   <div class="ia-grab" id="iaGrab"><span></span></div>
-
   <div class="ia-head" id="iaHead">
     <button class="ia-back" id="iaClose" type="button" aria-label="Fermer">
       <span class="ico"><svg><use href="#i-x"/></svg></span>
@@ -640,15 +639,13 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
       <span class="ico"><svg><use href="#i-trash"/></svg></span>
     </button>
   </div>
-
   <div class="ia-scroll" id="iaScroll">
     <div id="iaMsgs"></div>
   </div>
-
   <div class="ia-foot">
     <div class="ia-row">
       <div class="ia-wrap">
-        <textarea id="iaInput" rows="1" placeholder="Message..."></textarea>
+        <textarea id="iaInput" rows="1" maxlength="500" placeholder="Message (500 caractères max)..."></textarea>
       </div>
       <button class="ia-send" id="iaSend" type="button">
         <span class="ico"><svg><use href="#i-send"/></svg></span>
@@ -674,9 +671,10 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 
 <script type="module">
 const WHATSAPP_SERVICE = "243845048412",
-  MIN_ORDER = 10000,
-  DELIVERY_STD = 3500,
-  DELIVERY_PROMO = 3000,
+  MIN_ORDER = 5000,
+  DELIVERY_STD = 2500,
+  DELIVERY_PROMO = 2000,
+  IA_MAX_LEN = 500,
   TIERS = [
     {id:"nouveau", plafond:20000, min:0},
     {id:"ancien", plafond:35000, min:20},
@@ -708,6 +706,13 @@ const WM_BASE = "https://florygesco.github.io/flyora-im/";
 const PRODUCTS_JSON = WM_BASE + "products.json";
 const WINNERS_JSON = WM_BASE + "winners.json";
 
+const CAT_LABELS = {
+  alim:"Alimentation", epic:"Épicerie", fruit:"Fruits & Légumes",
+  bouch:"Boucherie", bois_s:"Boissons sans alcool", bois_l:"Produits laitiers",
+  bois_a:"Boissons alcoolisées", gourm:"Gourmandises", boul:"Boulangerie",
+  bijou:"Bijouterie", pharm:"Pharmacie", habill:"Habillement"
+};
+
 /* ========== CACHE IMAGES INDEXEDDB 24H ========== */
 const IMG_DB_NAME = "rapido_img_db";
 const IMG_STORE = "images";
@@ -729,7 +734,6 @@ function openImgDB(){
     req.onerror = () => reject(req.error);
   });
 }
-
 async function imgCacheGet(url){
   if(!url) return null;
   try{
@@ -746,7 +750,6 @@ async function imgCacheGet(url){
     });
   }catch{ return null; }
 }
-
 async function imgCacheSet(url, blob){
   if(!url || !blob) return;
   try{
@@ -759,7 +762,6 @@ async function imgCacheSet(url, blob){
     });
   }catch{}
 }
-
 async function imgCacheDelete(url){
   try{
     const db = await openImgDB();
@@ -771,7 +773,6 @@ async function imgCacheDelete(url){
     });
   }catch{}
 }
-
 async function imgCacheCleanup(){
   try{
     const db = await openImgDB();
@@ -791,13 +792,11 @@ async function imgCacheCleanup(){
     });
   }catch{}
 }
-
 async function getCachedImageURL(url){
   const blob = await imgCacheGet(url);
   if(!blob) return null;
   return URL.createObjectURL(blob);
 }
-
 async function fetchAndCacheImage(url){
   if(!url) return null;
   const cached = await imgCacheGet(url);
@@ -810,7 +809,6 @@ async function fetchAndCacheImage(url){
     return URL.createObjectURL(blob);
   }catch{ return null; }
 }
-
 imgCacheCleanup();
 setInterval(imgCacheCleanup, 60 * 60 * 1000);
 
@@ -819,7 +817,6 @@ function redirectToLogin(){
   sessionStorage.setItem("rapido_redirect_guard", String(Date.now()));
   window.location.replace("/login.html");
 }
-
 async function fetchMe(){
   try{
     const c = new AbortController, t = setTimeout(() => c.abort(), 8000);
@@ -830,7 +827,6 @@ async function fetchMe(){
     return d && d.authenticated ? d.user : null;
   }catch(e){ return null; }
 }
-
 async function logoutUser(){
   try{ await fetch("/api/auth/logout", {method:"POST", credentials:"same-origin"}); }catch{}
   window.location.replace("/login.html");
@@ -850,7 +846,8 @@ const applyDiscount = (p, r) => { p = Math.max(0, Number(p) || 0); return Math.c
   saveCart = () => localStorage.setItem("cart", JSON.stringify(state.cart)),
   cartTotal = () => state.cart.reduce((s, it) => {
     const p = state.products.find(x => x.id === it.id) || it;
-    return s + applyDiscount(p.price, getDiscountRate()) * it.qty;
+    const price = it.unitPrice != null ? it.unitPrice : getVariantPrice(p, it.unit);
+    return s + applyDiscount(price, getDiscountRate()) * it.qty;
   }, 0),
   inCart = id => state.cart.some(it => it.id === id),
   inProgress = id => state.orders.some(o => !["delivered_paid","cancelled"].includes(o.status) && (o.items || []).some(i => i.id === id));
@@ -869,17 +866,37 @@ function toast(t, m){
 }
 
 const normalizeProduct = p => {
-  const pr = Number(p.price ?? p.prix ?? 0) || 4500;
-  const st = Number(p.stock);
+  if(p._section) return null;
+  const variants = Array.isArray(p.v) ? p.v : [];
+  const first = variants[0] || {};
   return {
-    ...p,
-    price: pr,
-    stock: isNaN(st) || st <= 0 ? 1 : st,
-    unit: p.unit || "pièce",
-    image: p.image || p.img || "",
-    category: p.category || "Alimentation",
-    desc: p.desc || "Produit de qualité, livré rapidement à Lubumbashi."
+    id: p.id,
+    name: p.n || p.name || "Produit",
+    category: p.c || p.category || "autre",
+    image: p.img ? (WM_BASE + "images/" + p.img) : (p.image || ""),
+    desc: p.d || p.desc || "Produit de qualité, livré rapidement à Lubumbashi.",
+    published: p.p !== false,
+    unit: first.u || p.unit || "pièce",
+    price: Number(first.pr) || Number(p.price) || 0,
+    stock: Number(first.s) || Number(p.stock) || 10,
+    variants: variants.map(v => ({
+      unit: v.u, price: Number(v.pr) || 0, stock: Number(v.s) || 10
+    }))
   };
+};
+
+const cartKey = (id, unit) => id + "|" + unit;
+const findVariant = (p, unit) => {
+  if(!p.variants || !p.variants.length) return null;
+  return p.variants.find(v => v.unit === unit) || p.variants[0];
+};
+const getVariantPrice = (p, unit) => {
+  const v = findVariant(p, unit);
+  return v ? v.price : p.price;
+};
+const getVariantStock = (p, unit) => {
+  const v = findVariant(p, unit);
+  return v ? v.stock : p.stock;
 };
 
 async function loadProducts(){
@@ -890,7 +907,7 @@ async function loadProducts(){
     if(!r.ok) throw Error("HTTP " + r.status);
     const d = await r.json();
     const list = Array.isArray(d) ? d : (d.products || d.items || []);
-    state.products = list.filter(p => p.published !== false).map(normalizeProduct);
+    state.products = list.map(normalizeProduct).filter(Boolean).filter(p => p.published);
     console.log("[loadProducts]", state.products.length, "/", list.length, "publiés");
     if(!state.loading){ renderChips(); renderShop(); }
   }catch(e){ console.error("[loadProducts]", e); state.products = []; }
@@ -931,7 +948,9 @@ async function loadWinnerOrders(){
 
 function renderChips(){
   const c = ["all", ...new Set(state.products.map(p => p.category).filter(Boolean))];
-  $("chips").innerHTML = c.map(x => `<button class="cat-pill ${state.cat === x ? "on" : ""}" data-cat="${esc(x)}">${esc(x === "all" ? "Tous" : x)}</button>`).join("");
+  $("chips").innerHTML = c.map(x =>
+    `<button class="cat-pill ${state.cat === x ? "on" : ""}" data-cat="${esc(x)}">${esc(x === "all" ? "Tous" : (CAT_LABELS[x] || x))}</button>`
+  ).join("");
   $("chips").querySelectorAll(".cat-pill").forEach(e => {
     e.onclick = () => {
       state.cat = e.dataset.cat;
@@ -982,15 +1001,15 @@ function renderShop(){
   if(state.loading) return renderShopSkeleton();
   const rate = getDiscountRate();
   let h = state.products.map(p => {
-    const out = (p.stock || 0) <= 0, added = inCart(p.id), prog = inProgress(p.id),
+    const out = (p.stock || 0) <= 0,
       price = applyDiscount(p.price, rate);
-    return `<div class="card" data-id="${esc(p.id)}" data-image="${esc(p.image)}" style="display:none">
+    return `<div class="card" data-id="${esc(p.id)}" style="display:none">
       <div class="card-img"><img data-src="${esc(p.image)}" decoding="async" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('no-img')"></div>
       <div class="card-body">
         <div class="card-name">${esc(p.name)}</div>
         <div class="card-foot">
           <div class="card-price">${fmt(price)} FC${price < p.price ? `<span class="old">${fmt(p.price)} FC</span>` : ""}<small>/ ${esc(p.unit)}</small></div>
-          <button class="card-add ${added ? "added" : ""}" data-add="${esc(p.id)}" ${out || added || prog ? "disabled" : ""}>${ico(out ? "i-x" : prog ? "i-truck" : added ? "i-check" : "i-cart")}</button>
+          <button class="card-add" data-add="${esc(p.id)}" ${out ? "disabled" : ""}>${ico(out ? "i-x" : "i-cart")}</button>
         </div>
       </div>
     </div>`;
@@ -1000,76 +1019,111 @@ function renderShop(){
     e.onclick = t => { t.target.closest("[data-add]") || openProductModal(e.dataset.id); };
   });
   $("cards").querySelectorAll("[data-add]").forEach(b => {
-    b.onclick = e => { e.stopPropagation(); b.disabled || addToCart(b.dataset.add, 1); };
+    b.onclick = e => { e.stopPropagation(); openProductModal(b.dataset.add); };
   });
   filterShop();
-}
-
-function updateProductButton(id){
-  const btn = document.querySelector(`[data-add="${CSS.escape(id)}"]`);
-  if(!btn) return;
-  if(inCart(id)){
-    btn.classList.add("added");
-    btn.disabled = true;
-    btn.innerHTML = ico("i-check");
-  }
 }
 
 function openProductModal(id){
   const p = state.products.find(x => x.id === id);
   if(!p) return;
-  const out = (p.stock || 0) <= 0, added = inCart(p.id), prog = inProgress(p.id),
-    price = applyDiscount(p.price, getDiscountRate());
-  let q = 1;
   const sheet = $("sheetProduct"), box = $("productBox");
   const close = () => sheet.classList.remove("on");
   sheet.onclick = e => { if(e.target === sheet) close(); };
-  const escHandler = e => { if(e.key === "Escape"){ close(); document.removeEventListener("keydown", escHandler); } };
-  document.addEventListener("keydown", escHandler);
-  const draw = () => {
-    const base = p.price;
-    const rate = getDiscountRate();
-    const percent = Math.round((1 - (price / base)) * 100);
-    const hasDiscount = percent > 0;
-    const stock = p.stock || 0;
 
-    box.innerHTML = `<div class="sheet-title"><span>Produit</span><button class="ico" id="pClose" type="button" aria-label="Fermer">${ico("i-x")}</button></div>
+  let selectedUnit = (p.variants?.[0]?.unit) || p.unit || "pièce";
+  let q = 1;
+
+  const draw = () => {
+    const stock = getVariantStock(p, selectedUnit);
+    const basePrice = getVariantPrice(p, selectedUnit);
+    const rate = getDiscountRate();
+    const price = applyDiscount(basePrice, rate);
+    const percent = Math.round((1 - price / basePrice) * 100);
+    const out = stock <= 0;
+
+    const unitBtns = (p.variants || []).map(v => {
+      const active = v.unit === selectedUnit;
+      const vs = v.stock <= 0;
+      return `<button type="button" data-unit="${esc(v.unit)}"
+        style="padding:8px 12px;border-radius:11px;font-size:11.5px;font-weight:900;
+        border:1.5px solid ${active ? "#f59e0b" : "var(--ln)"};
+        background:${active ? "linear-gradient(135deg,#f59e0b,#ea580c)" : "var(--sf2)"};
+        color:${active ? "#fff" : "var(--ink2)"};
+        ${vs ? "opacity:.45" : ""}" ${vs ? "disabled" : ""}>
+        ${esc(v.unit)} · ${fmt(applyDiscount(v.price, rate))} FC
+      </button>`;
+    }).join("");
+
+    box.innerHTML = `
+      <div class="sheet-title"><span>Produit</span>
+        <button class="ico" id="pClose" type="button">${ico("i-x")}</button></div>
       <div class="prod-modal-grid">
-        <div class="prod-modal-media"><img src="${esc(p.image)}" decoding="async" onerror="this.style.display='none';this.parentElement.classList.add('no-img')"></div>
+        <div class="prod-modal-media"><img src="${esc(p.image)}" onerror="this.style.display='none';this.parentElement.classList.add('no-img')"></div>
         <div>
           <div class="prod-modal-name">${esc(p.name)}</div>
           <div class="prod-modal-price">${fmt(price)} FC</div>
-          ${hasDiscount ? `<div class="prod-modal-old">${fmt(base)} FC</div><div class="prod-modal-discount">− ${percent}% remise appliquée</div>` : ""}
-          <div class="prod-modal-unit">Unité : ${esc(p.unit)}</div>
+          ${percent > 0 ? `<div class="prod-modal-old">${fmt(basePrice)} FC</div>
+            <div class="prod-modal-discount">− ${percent}% remise appliquée</div>` : ""}
+          <div class="prod-modal-unit">Unité : ${esc(selectedUnit)}</div>
           <div class="prod-modal-desc">${esc(p.desc)}</div>
-          ${stock <= 0 ? `<div class="prod-modal-discount" style="background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45);color:#f87171">Rupture de stock</div>` : ""}
         </div>
       </div>
+      <div style="margin-top:14px">
+        <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:var(--mut);margin-bottom:8px">Choisissez l'unité (vente au détail)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">${unitBtns}</div>
+      </div>
       <div class="prod-modal-actions">
-        <div class="pm-qty"><button id="pmMinus" type="button">${ico("i-minus")}</button><span>${q}</span><button id="pmPlus" type="button">${ico("i-plus")}</button></div>
-        <button class="pm-add-btn" id="pmAdd" type="button" ${out || added || prog ? "disabled" : ""}>${out ? "Rupture" : prog ? "En cours de livraison" : added ? "Ajouté" : "Ajouter"}</button>
+        <div class="pm-qty">
+          <button id="pmMinus" type="button">${ico("i-minus")}</button>
+          <input id="pmQty" type="number" inputmode="numeric" min="1" value="${q}"
+            style="width:58px;text-align:center;background:transparent;border:0;color:#fff;font-weight:900;font-size:15px;padding:0">
+          <button id="pmPlus" type="button">${ico("i-plus")}</button>
+        </div>
+        <button class="pm-add-btn" id="pmAdd" type="button" ${out ? "disabled" : ""}>
+          ${out ? "Rupture" : "Ajouter · " + fmt(price * q) + " FC"}
+        </button>
       </div>`;
-    $("pClose").onclick = e => { e.stopPropagation(); close(); };
-    $("pmMinus").onclick = e => { e.stopPropagation(); if(q > 1){ q--; draw(); } };
-    $("pmPlus").onclick = e => { e.stopPropagation(); if(q < (p.stock || 99)){ q++; draw(); } };
-    if(!out && !prog && !added){
-      $("pmAdd").onclick = e => { e.stopPropagation(); addToCart(p.id, q); close(); };
+
+    $("pClose").onclick = close;
+    $("pmMinus").onclick = () => { if(q > 1){ q--; draw(); } };
+    $("pmPlus").onclick = () => { q++; draw(); };
+    $("pmQty").oninput = e => {
+      const v = parseInt(e.target.value, 10);
+      if(!isNaN(v) && v >= 1) q = v;
+    };
+    $("pmQty").onblur = () => { if(!q || q < 1) q = 1; draw(); };
+    box.querySelectorAll("[data-unit]").forEach(b => {
+      b.onclick = () => { selectedUnit = b.dataset.unit; q = 1; draw(); };
+    });
+    if(!out){
+      $("pmAdd").onclick = () => { addToCart(p.id, selectedUnit, q); close(); };
     }
   };
   draw();
   sheet.classList.add("on");
 }
 
-function addToCart(id, q = 1){
+function addToCart(id, unit, qty = 1){
   const p = state.products.find(x => x.id === id);
-  if(!p || (p.stock || 0) <= 0) return;
-  if(inProgress(id)) return void toast("Déjà en cours", "Ce produit est en cours de livraison");
-  const e = state.cart.find(x => x.id === id);
-  e ? e.qty += q : state.cart.push({id:p.id, name:p.name, price:p.price, image:p.image, unit:p.unit, qty:q});
+  if(!p) return;
+  const unitPrice = getVariantPrice(p, unit);
+  const key = cartKey(id, unit);
+  const existing = state.cart.find(x => x.key === key);
+  if(existing) existing.qty += qty;
+  else state.cart.push({
+    key,
+    id: p.id,
+    name: p.name,
+    unit,
+    unitPrice,
+    basePrice: unitPrice,
+    image: p.image,
+    qty
+  });
   saveCart();
   updateCartPill();
-  updateProductButton(id);
-  toast("Panier", `${q}× ${p.name}`);
+  toast("Panier", qty + "× " + p.name + " (" + unit + ")");
 }
 
 function updateCartPill(){
@@ -1092,26 +1146,44 @@ function renderCart(){
       return;
     }
     b.innerHTML = c.map(it => {
-      const p = state.products.find(x => x.id === it.id) || it,
-        price = applyDiscount(p.price, rate);
+      const p = state.products.find(x => x.id === it.id) || it;
+      const basePrice = it.unitPrice != null ? it.unitPrice : getVariantPrice(p, it.unit);
+      const price = applyDiscount(basePrice, rate);
       return `<div class="cart-item">
         <img src="${esc(it.image)}" onerror="this.style.display='none'">
-        <div class="info"><div class="nm">${esc(it.name)}</div><div class="pr">${fmt(price)} FC × ${it.qty} · ${esc(it.unit || "pièce")}</div></div>
+        <div class="info">
+          <div class="nm">${esc(it.name)}</div>
+          <div class="pr">${fmt(price)} FC × ${it.qty} · ${esc(it.unit)}</div>
+        </div>
         <div class="qty-ctrl">
-          <button data-q="-1" data-id="${esc(it.id)}">${ico("i-minus")}</button>
-          <span>${it.qty}</span>
-          <button data-q="1" data-id="${esc(it.id)}">${ico("i-plus")}</button>
+          <button data-q="-1" data-key="${esc(it.key)}">${ico("i-minus")}</button>
+          <input type="number" min="1" inputmode="numeric" value="${it.qty}" data-qty="${esc(it.key)}">
+          <button data-q="1" data-key="${esc(it.key)}">${ico("i-plus")}</button>
         </div>
       </div>`;
     }).join("");
     b.querySelectorAll("[data-q]").forEach(btn => {
       btn.onclick = () => {
-        const it = state.cart.find(x => x.id === btn.dataset.id);
+        const it = state.cart.find(x => x.key === btn.dataset.key);
         if(!it) return;
-        it.qty += parseInt(btn.dataset.q);
-        it.qty <= 0 && (state.cart = state.cart.filter(x => x.id !== it.id));
+        it.qty += parseInt(btn.dataset.q, 10);
+        if(it.qty <= 0) state.cart = state.cart.filter(x => x.key !== it.key);
         saveCart(); updateCartPill(); renderCart();
-        if(it.qty <= 0) updateProductButton(btn.dataset.id);
+      };
+    });
+    b.querySelectorAll("[data-qty]").forEach(inp => {
+      inp.oninput = e => {
+        const it = state.cart.find(x => x.key === inp.dataset.qty);
+        if(!it) return;
+        const v = parseInt(e.target.value, 10);
+        if(!isNaN(v) && v >= 1) it.qty = v;
+      };
+      inp.onblur = e => {
+        const it = state.cart.find(x => x.key === inp.dataset.qty);
+        if(!it) return;
+        const v = parseInt(e.target.value, 10);
+        if(isNaN(v) || v < 1) it.qty = 1;
+        saveCart(); updateCartPill(); renderCart();
       };
     });
     f.innerHTML = `<div class="totals"><div class="tot-row"><span>Sous-total</span><b>${fmt(cartTotal())} FC</b></div></div>
@@ -1119,6 +1191,7 @@ function renderCart(){
     $("cartNext").onclick = () => { state.cartStep = 2; renderCart(); };
     return;
   }
+
   $("cartHeadTitle").textContent = "Livraison";
   $("cartStepTag").textContent = "2 / 2";
   const sub = cartTotal(),
@@ -1183,7 +1256,19 @@ async function submitOrder(isEdit = false){
     points = Math.floor(sub / 1000),
     items = state.cart.map(it => {
       const pr = state.products.find(x => x.id === it.id) || it;
-      return {id:it.id, name:it.name, price:applyDiscount(pr.price, rate), basePrice:pr.price, qty:it.qty, image:pr.image || it.image || ""};
+      const basePrice = it.unitPrice != null ? it.unitPrice : getVariantPrice(pr, it.unit);
+      const unitPrice = applyDiscount(basePrice, rate);
+      return {
+        id: it.id,
+        key: it.key,
+        name: it.name,
+        unit: it.unit,
+        basePrice: basePrice,
+        unitPrice: unitPrice,
+        qty: it.qty,
+        lineTotal: unitPrice * it.qty,
+        image: it.image || ""
+      };
     });
   try{
     const payload = {items, subtotal:sub, delivery:del, total, address:addr, points, deliveryPromo:promo, deliverySlot: promo ? "promo" : "standard"};
@@ -1263,7 +1348,7 @@ function renderOrders(){
       editableUntil = o.editableUntil?.toDate ? o.editableUntil.toDate().getTime() : o.editableUntil ? new Date(o.editableUntil).getTime() : 0,
       canEdit = editableUntil > Date.now() && !["cancelled","delivered_paid"].includes(o.status),
       items = o.items || [],
-      itemsHtml = items.map(i => `<div class="order-art-row"><img src="${esc(i.image || "")}"><div class="nm">${esc(i.name)}</div><div>× ${i.qty}</div></div>`).join(""),
+      itemsHtml = items.map(i => `<div class="order-art-row"><img src="${esc(i.image || "")}"><div class="nm">${esc(i.name)}${i.unit ? " · " + esc(i.unit) : ""}</div><div>× ${i.qty}</div></div>`).join(""),
       totalQty = items.reduce((s, x) => s + (x.qty || 0), 0),
       waLink = `https://wa.me/${WHATSAPP_SERVICE}?text=${encodeURIComponent("Bonjour RAPIDOFLY, je confirme ma commande " + code + " (" + fmt(o.total) + " FC).")}`,
       deliveryCode = o.deliveryCode ? `<div style="margin-top:10px;padding:12px;border-radius:13px;background:linear-gradient(135deg,rgba(34,197,94,.12),rgba(22,163,74,.05));border:1px solid rgba(74,222,128,.45)"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="ico" style="width:18px;height:18px;color:#4ade80"><svg><use href="#i-shield"/></svg></span><b style="font-size:11.5px;font-weight:900;color:#4ade80;text-transform:uppercase">Code de livraison</b></div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="font-size:26px;font-weight:900;color:#fde68a;letter-spacing:8px">${esc(o.deliveryCode)}</div><button data-copy="${esc(o.deliveryCode)}" class="share-copy-btn"><span class="ico"><svg><use href="#i-copy"/></svg></span>Copier</button></div><div style="font-size:10.5px;color:#cbd5e1;font-weight:700;margin-top:8px">⚠️ Ne communiquez ce code au livreur qu'à la réception de votre commande.</div></div>` : "";
@@ -1290,7 +1375,7 @@ function renderOrders(){
   l.querySelectorAll("[data-edit]").forEach(e => e.onclick = () => {
     const t = state.orders.find(t => t.id === e.dataset.edit);
     t && (state.editing = t,
-      state.cart = (t.items || []).map(e => ({id:e.id, name:e.name, price:e.basePrice || e.price, image:e.image || "", unit:"pièce", qty:e.qty})),
+      state.cart = (t.items || []).map(e => ({key:e.key || cartKey(e.id, e.unit || "pièce"), id:e.id, name:e.name, unit:e.unit || "pièce", unitPrice:e.unitPrice || e.price, basePrice:e.basePrice || e.price, image:e.image || "", qty:e.qty})),
       saveCart(), updateCartPill(), state.cartStep = 1, openCart());
   });
   l.querySelectorAll("[data-cancel]").forEach(e => e.onclick = () => confirmDialog("Annuler la commande ?", "Cette action est irréversible.", async () => {
@@ -1526,7 +1611,7 @@ async function loadProfile(){
     const c = new AbortController, t = setTimeout(() => c.abort(), 6000);
     const r = await fetch("/api/profile", {credentials:"same-origin", signal:c.signal});
     clearTimeout(t);
-    if(r.ok){ const d = await r.json(); state.profile = {...state.profile, ...d}; }
+    if(r.ok){ const d = await r.json(); state.profile = {...(state.profile || {}), ...d}; }
   }catch(e){}
 }
 
@@ -1627,7 +1712,6 @@ $("phSave").onclick = async () => {
 };
 $("logoutBtn").onclick = () => confirmDialog("Se déconnecter ?", "Votre session sera fermée.", logoutUser);
 $("search").oninput = e => { state.search = e.target.value; state.visibleCount = 6; filterShop(); };
-
 $("searchAiBtn").onclick = () => { ia.navBtn.click(); };
 
 let __scrollLock = false;
@@ -1659,7 +1743,6 @@ function iaSetStatus(t, l){
 function iaPush(m, persist = true){
   const row = document.createElement("div");
   row.className = "ia-msg " + m.role;
-
   const avatar = document.createElement("div");
   avatar.className = "ia-avatar";
   if(m.role === "ai"){
@@ -1667,42 +1750,42 @@ function iaPush(m, persist = true){
   } else {
     avatar.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`;
   }
-
   const time = m.time || new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
   const tick = m.role === "user" ? `<span class="tick">✓✓</span>` : "";
-
   const bubble = document.createElement("div");
   bubble.className = "ia-bubble" + (m.type === "error" ? " err" : "");
   bubble.innerHTML = `${esc(m.text)}<div class="ia-meta"><span>${time}</span>${tick}</div>`;
-
   row.appendChild(avatar);
   row.appendChild(bubble);
   ia.msgs.appendChild(row);
   ia.scroll.scrollTop = ia.scroll.scrollHeight;
-
-  if(persist){
-    iaHistory.push({...m, time});
-    iaSave();
-  }
+  if(persist){ iaHistory.push({...m, time}); iaSave(); }
 }
 const iaRemoveTyping = () => $("iaTyping")?.remove(),
   iaResize = () => { ia.input.style.height = "auto"; ia.input.style.height = Math.min(ia.input.scrollHeight, 110) + "px"; };
 
+const iaCounter = document.createElement("div");
+iaCounter.id = "iaCounter";
+ia.input.parentElement.parentElement.appendChild(iaCounter);
+const iaUpdateCounter = () => {
+  const len = ia.input.value.length;
+  iaCounter.textContent = len + " / " + IA_MAX_LEN;
+  iaCounter.style.color = len >= IA_MAX_LEN ? "#f87171" : "#94a3b8";
+  if(len > IA_MAX_LEN) ia.input.value = ia.input.value.slice(0, IA_MAX_LEN);
+};
+ia.input.addEventListener("input", iaUpdateCounter);
+iaUpdateCounter();
+
 function iaWelcome(){
   const h = Number(new Intl.DateTimeFormat("fr-FR", {
-    timeZone: "Africa/Lubumbashi",
-    hour: "2-digit",
-    hour12: false
+    timeZone: "Africa/Lubumbashi", hour: "2-digit", hour12: false
   }).format(new Date()));
-
   const greeting =
     h >= 5 && h < 12 ? "Bonjour" :
     h >= 12 && h < 18 ? "Bon après-midi" :
     h >= 18 && h < 23 ? "Bonsoir" :
     "Bonne nuit";
-
   const firstName = state.profile?.firstName || state.profile?.name || "";
-
   iaPush({
     role: "ai",
     text: `${greeting}${firstName ? " " + firstName : ""}, je suis l'assistant RAPIDOFLY. Posez votre question sur les produits, la livraison, votre commande, les concours ou le parrainage.`
@@ -1712,10 +1795,15 @@ function iaWelcome(){
 async function iaSend(){
   const q = ia.input.value.trim();
   if(!q) return;
+  if(q.length > IA_MAX_LEN){
+    toast("Message trop long", "Maximum " + IA_MAX_LEN + " caractères");
+    return;
+  }
   if(ia.send.disabled) return;
   iaPush({role:"user", text:q});
   ia.input.value = "";
   iaResize();
+  iaUpdateCounter();
   ia.send.disabled = true;
   const ty = document.createElement("div");
   ty.className = "ia-msg ai";
@@ -1738,62 +1826,28 @@ async function iaSend(){
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify(body)
     });
-
     iaRemoveTyping();
-
     if(!r.ok){
-      console.error("[IA] HTTP", r.status, r.statusText);
       iaSetStatus("error", "Indisponible");
-      return iaPush({
-        role:"ai",
-        type:"error",
-        text:FALLBACK_SERVER_MSG
-      });
+      return iaPush({role:"ai", type:"error", text:FALLBACK_SERVER_MSG});
     }
-
     const d = await r.json();
     const answer = (d.answer || "").trim();
-
     if(!answer){
-      console.error("[IA] Réponse vide", d);
       iaSetStatus("error", "Indisponible");
-      return iaPush({
-        role:"ai",
-        type:"error",
-        text:FALLBACK_SERVER_MSG
-      });
+      return iaPush({role:"ai", type:"error", text:FALLBACK_SERVER_MSG});
     }
-
     iaSetStatus("ok", "En ligne");
-    iaPush({
-      role:"ai",
-      text:answer,
-      type:d.type || "ia"
-    });
-
+    iaPush({role:"ai", text:answer, type:d.type || "ia"});
   }catch(e){
     iaRemoveTyping();
-    console.error("[IA]", e);
-
-    const isNetworkError =
-      !navigator.onLine ||
-      e.name === "TypeError" ||
-      /network|failed|fetch/i.test(e.message || "");
-
+    const isNetworkError = !navigator.onLine || e.name === "TypeError" || /network|failed|fetch/i.test(e.message || "");
     if(isNetworkError){
       iaSetStatus("error", "Hors ligne");
-      iaPush({
-        role:"ai",
-        type:"error",
-        text:FALLBACK_NETWORK_MSG
-      });
+      iaPush({role:"ai", type:"error", text:FALLBACK_NETWORK_MSG});
     } else {
       iaSetStatus("error", "Indisponible");
-      iaPush({
-        role:"ai",
-        type:"error",
-        text:FALLBACK_SERVER_MSG
-      });
+      iaPush({role:"ai", type:"error", text:FALLBACK_SERVER_MSG});
     }
   }finally{
     ia.send.disabled = false;
@@ -1841,7 +1895,6 @@ window.addEventListener("offline", () => {
   iaSetStatus("error", "Hors ligne");
   toast("Hors ligne", "Vérifiez votre connexion Internet");
 });
-
 window.addEventListener("online", () => {
   iaSetStatus("ok", "En ligne");
   toast("En ligne", "Connexion rétablie");
@@ -1860,14 +1913,16 @@ window.__rapidoReady = true;
     const user = await fetchMe();
     if(!user){ redirectToLogin(); return; }
     state.user = user;
-    state.profile = user;
+    state.profile = null;
     state.loading = true;
     renderShopSkeleton();
+
+    await loadProfile();
+    state.profile = { ...user, ...(state.profile || {}) };
 
     const loadAll = Promise.all([
       loadProducts(),
       loadOrders(),
-      loadProfile(),
       loadWinnerProducts(),
       loadWinnerOrders()
     ]);

@@ -31,7 +31,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .cart-pill .badge-count{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:900}
 .cart-pill .total-txt{font-size:12.5px;font-weight:900}
 .scroll-area{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-#viewShop,#viewOrders,#viewChampions,#viewProfile{padding:12px 12px 130px}
+#viewShop,#viewOrders,#viewProfile{padding:12px 12px 130px}
 .search-bar{display:flex;align-items:center;gap:10px;background:var(--sf);border:1.5px solid var(--ln);border-radius:22px;padding:6px 6px 6px 16px;margin-bottom:10px}
 .search-bar .search-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .search-bar .search-left .ico{width:22px;height:22px;color:var(--ink2);flex-shrink:0}
@@ -41,6 +41,21 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .search-ai-btn{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;position:relative;flex-shrink:0;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 45%,#ea580c);color:#fff;box-shadow:0 0 0 3px rgba(245,158,11,.22),0 0 18px rgba(245,158,11,.75)}
 .search-ai-btn .ico{width:24px;height:24px}
 .search-ai-btn .ia-badge{position:absolute;bottom:-4px;right:-4px;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#1c1405;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;border:1.5px solid var(--bg)}
+.sunday-banner{width:100%;overflow:hidden;margin-bottom:10px;transform-origin:center;transform:scaleX(0);opacity:0;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .4s}
+.sunday-banner.on{transform:scaleX(1);opacity:1}
+.sunday-inner{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#fde68a,#fbbf24 45%,#d97706);color:#1c1405}
+.sunday-inner.ready{background:linear-gradient(135deg,#4ade80,#16a34a)}
+.sunday-inner.open{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;animation:sundayPulse 1.6s ease-in-out infinite}
+.sunday-inner.off{background:linear-gradient(135deg,#1e293b,#0f172a);color:#cbd5e1;border:1px solid rgba(148,163,184,.28)}
+@keyframes sundayPulse{0%,100%{box-shadow:0 0 0 0 rgba(251,146,60,.6)}50%{box-shadow:0 0 0 10px rgba(251,146,60,0)}}
+.sunday-ic{width:40px;height:40px;border-radius:12px;background:rgba(28,20,5,.18);display:grid;place-items:center;flex-shrink:0}
+.sunday-inner.open .sunday-ic,.sunday-inner.off .sunday-ic{background:rgba(255,255,255,.14)}
+.sunday-txt{flex:1;min-width:0}
+.sunday-txt b{display:block;font-size:13px;font-weight:900;line-height:1.2}
+.sunday-txt span{display:block;font-size:11px;font-weight:800;margin-top:2px;opacity:.9}
+.sunday-bar{height:6px;border-radius:99px;background:rgba(28,20,5,.18);overflow:hidden;margin-top:6px}
+.sunday-inner.open .sunday-bar,.sunday-inner.off .sunday-bar{background:rgba(255,255,255,.18)}
+.sunday-bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .4s}
 .trust-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:9px 6px;margin-bottom:12px}
 .trust-item{display:flex;align-items:center;gap:5px;padding:2px 4px;border-right:1px solid var(--ln)}
 .trust-item:last-child{border-right:0}
@@ -79,13 +94,12 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .sheet.on{display:flex}
 .sheet-box{background:#0b1326;width:100%;max-width:460px;max-height:94vh;border-radius:26px;padding:14px 16px 18px;overflow-y:auto;border:1px solid rgba(148,163,184,.18)}
 .sheet-title{font-size:17px;font-weight:900;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.cart-full,.wm-full{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.22,1,.36,1);visibility:hidden}
-.cart-full.on,.wm-full.on{transform:translateX(0);visibility:visible}
-.wm-full{z-index:95}
-.cart-head,.wm-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--ln);background:var(--bg);flex-shrink:0}
-.cart-head h3,.wm-head h3{font-size:17px;font-weight:900;flex:1}
+.cart-full{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.22,1,.36,1);visibility:hidden}
+.cart-full.on{transform:translateX(0);visibility:visible}
+.cart-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--ln);background:var(--bg);flex-shrink:0}
+.cart-head h3{font-size:17px;font-weight:900;flex:1}
 .cart-back{width:36px;height:36px;border-radius:11px;background:var(--sf);border:1px solid var(--ln);display:grid;place-items:center}
-.cart-body,.wm-scroll{flex:1;overflow-y:auto;padding:8px 16px 16px}
+.cart-body{flex:1;overflow-y:auto;padding:8px 16px 16px}
 .cart-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);align-items:center}
 .cart-item img{width:48px;height:48px;border-radius:11px;object-fit:cover;background:var(--sf2)}
 .cart-item .info{flex:1;min-width:0}
@@ -101,6 +115,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .primary-btn{width:100%;padding:14px;border-radius:13px;font-weight:900;font-size:14px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;position:relative;overflow:hidden}
 .primary-btn:disabled{background:var(--sf2);color:var(--mut)}
 .primary-btn.danger{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.primary-btn.free{background:linear-gradient(135deg,#4ade80,#16a34a)}
 .primary-btn .prog-fill{position:absolute;inset:0;width:0;background:linear-gradient(135deg,#fde68a,#f59e0b);transition:width .3s}
 .primary-btn .btn-lbl{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px}
 .ghost-btn{width:100%;padding:12px;border-radius:13px;font-weight:700;font-size:13px;background:var(--sf2);color:var(--ink2);margin-top:8px}
@@ -120,13 +135,18 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .del-promo.std{background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(245,158,11,.04));border-color:rgba(245,158,11,.5)}
 .del-promo.std .t b,.del-promo.std .price{color:#fbbf24}
 .del-promo.std .badge{background:#fbbf24;color:#1c1405}
+.del-promo.sunday{background:linear-gradient(135deg,rgba(251,146,60,.22),rgba(234,88,12,.08));border-color:rgba(251,146,60,.65)}
+.del-promo.sunday .t b,.del-promo.sunday .price{color:#fb923c}
+.del-promo.sunday .badge{background:#fb923c;color:#1c1405}
 .del-sum{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
 .del-sum h4{font-size:14.5px;font-weight:900;display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--ln);margin-bottom:8px}
 .del-sum .r{display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;font-weight:800;color:var(--ink2)}
 .del-sum .r b{color:var(--ink);font-weight:900;font-size:17px}
+.del-sum .r.gift b{color:#4ade80}
 .del-sum .total{margin-top:8px;padding-top:12px;border-top:1px solid var(--ln);display:flex;justify-content:space-between;align-items:center}
 .del-sum .total span{font-size:15.5px;font-weight:900}
 .del-sum .total b{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1c1405;padding:8px 16px;border-radius:12px;font-size:24px;font-weight:900}
+.del-sum .total.free b{background:linear-gradient(135deg,#4ade80,#16a34a);color:#04121a}
 .del-min{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);border-radius:16px;padding:14px;margin-bottom:10px}
 .del-min .top{display:flex;justify-content:space-between;margin-bottom:8px}
 .del-min .top b{font-size:13.5px;font-weight:900}
@@ -150,10 +170,18 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .prof-bar{height:7px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}
 .prof-bar .fill{height:100%;background:linear-gradient(90deg,#16a34a,#4ade80)}
 .prof-note{font-size:10px;color:#94a3b8;font-weight:700;margin-top:7px}
-.prof-kpi{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
+.prof-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .kpi{background:var(--sf);border:1px solid var(--ln);border-radius:15px;padding:12px 6px;text-align:center}
 .kpi .v{font-size:22px;font-weight:900;color:var(--p)}
 .kpi .l{font-size:8.5px;color:var(--mut);font-weight:800;text-transform:uppercase;margin-top:4px}
+.sunday-card{background:linear-gradient(135deg,#2a1a05,#0e1628);border:1px solid rgba(251,146,60,.45);border-radius:20px;padding:16px;margin-bottom:12px}
+.sunday-card-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.sunday-card-ic{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#fbbf24,#ea580c);display:grid;place-items:center;color:#1c1405}
+.sunday-card-txt b{display:block;font-size:14px;font-weight:900}
+.sunday-card-txt span{display:block;font-size:11px;font-weight:700;color:#cbd5e1;margin-top:2px}
+.sunday-card-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:8px}
+.sunday-card-bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .4s}
+.sunday-card-state{font-size:11.5px;font-weight:800;color:#fbbf24}
 .prof-share{background:linear-gradient(135deg,#182338,#0e1628);border:1px solid rgba(245,158,11,.38);border-radius:20px;padding:16px;margin-bottom:12px}
 .share-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .share-ic{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#f59e0b,#ea580c);display:grid;place-items:center;color:#fff}
@@ -174,6 +202,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .prof-line .val{font-size:12px;font-weight:800;color:var(--mut)}
 .logout-btn{width:100%;padding:14px;border-radius:15px;font-weight:900;font-size:13.5px;background:rgba(239,68,68,.16);border:1.5px solid rgba(239,68,68,.45);color:#f87171;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:16px}
 .order-card{background:var(--sf);border-radius:19px;padding:14px;margin-bottom:11px;border:1px solid rgba(245,158,11,.24)}
+.order-card.sunday{border-color:rgba(251,146,60,.65)}
 .order-top{display:flex;align-items:flex-start;gap:11px;margin-bottom:10px}
 .order-bag{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#f59e0b,#ea580c);display:grid;place-items:center;color:#fff}
 .order-ref{flex:1;padding-left:9px;border-left:2px solid var(--p)}
@@ -185,6 +214,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .order-status.ok{background:rgba(22,163,74,.2);color:#4ade80}
 .order-status.ko{background:rgba(239,68,68,.2);color:#f87171}
 .order-status.prog{background:rgba(37,99,235,.2);color:#60a5fa}
+.order-status.sunday{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff}
 .order-articles{background:rgba(6,11,23,.55);border:1px solid var(--ln);border-radius:15px;padding:10px;margin-bottom:10px}
 .order-art-row{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid rgba(148,163,184,.12)}
 .order-art-row:first-of-type{border-top:0}
@@ -195,89 +225,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 .order-eta-card{display:flex;align-items:center;gap:9px;padding:11px;border-radius:15px;background:linear-gradient(135deg,rgba(245,158,11,.16),rgba(234,88,12,.08));border:1px solid rgba(245,158,11,.45);margin-bottom:9px}
 .order-wa-card{display:flex;align-items:center;gap:9px;padding:11px;border-radius:15px;background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(37,211,102,.08));border:1px solid rgba(245,158,11,.45);margin-bottom:10px;text-decoration:none;color:inherit}
 .order-wa-card .wa-ic{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#f59e0b);display:grid;place-items:center;color:#1c1405}
-.ch-page-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.ch-page-head h2{font-size:22px;font-weight:900;line-height:1}
-.ch-page-head p{font-size:11px;color:var(--mut);font-weight:700;margin-top:3px}
-.wm-access-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 15px;margin-bottom:14px;border-radius:18px;background:linear-gradient(135deg,#4ade80,#16a34a 40%,#15803d)}
-.wm-access-left{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
-.wm-access-ic{width:44px;height:44px;border-radius:13px;background:rgba(6,11,23,.35);display:grid;place-items:center;color:#fff}
-.wm-access-txt{flex:1;min-width:0;text-align:left}
-.wm-access-txt b{display:block;font-size:14px;font-weight:900;color:#fff}
-.wm-access-txt span{display:block;font-size:10.5px;font-weight:800;color:#dcfce7;margin-top:2px}
-.wm-access-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.wm-access-balance{font-size:13px;font-weight:900;color:#fff}
-.wm-access-balance.locked{color:#dcfce7;opacity:.85}
-.offer-card{border-radius:20px;overflow:hidden;background:var(--sf);border:1px solid rgba(245,158,11,.28);margin-bottom:14px}
-.offer-banner{padding:14px;background:linear-gradient(90deg,#fbbf24 0%,#f59e0b 40%,#d97706 60%,#1e293b 100%);display:flex;align-items:center;gap:12px}
-.offer-banner h3{font-size:15px;font-weight:900;color:#111827}
-.offer-banner span{font-size:10.5px;font-weight:800;color:#451a03;display:block;margin-top:2px}
-.offer-body{padding:14px}
-.offer-prog-box{background:var(--sf2);border:1px solid var(--ln);border-radius:13px;padding:10px 12px;display:flex;justify-content:space-between;font-size:10.5px;font-weight:900;text-transform:uppercase;color:var(--ink2);margin-bottom:8px}
-.offer-prog-box b{color:#fbbf24;font-size:13px}
-.offer-prog-bar{height:6px;background:var(--sf2);border-radius:99px;overflow:hidden;margin-bottom:10px}
-.offer-prog-bar .fill{height:100%;width:0;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .4s}
-.champ-countdown{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px;border-radius:13px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3)}
-.champ-countdown b{display:block;font-size:12px;font-weight:900;color:#fde68a}
-.champ-countdown span{font-size:10.5px;font-weight:700;color:var(--mut)}
-.champ-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.champ-stat{padding:10px 6px;text-align:center;border-radius:13px;background:var(--sf2);border:1px solid var(--ln)}
-.champ-stat b{display:block;font-size:19px;font-weight:900}
-.champ-stat span{display:block;font-size:9px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-top:3px}
-.champ-stat.highlight{background:rgba(251,191,36,.15);border-color:rgba(251,191,36,.5)}
-.champ-stat.highlight b{color:#fde68a}
-.ch-top-sec{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px;margin-bottom:12px}
-.ch-top-sec h4{font-size:13.5px;font-weight:900;margin-bottom:8px}
-.rank-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--ln)}
-.rank-row:last-child{border-bottom:0}
-.rank-pos{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:11.5px;font-weight:900;background:var(--sf2);color:var(--ink2)}
-.rank-pos.p1{background:linear-gradient(135deg,#fbbf24,#d97706);color:#0b1326}
-.rank-pos.p2{background:linear-gradient(135deg,#cbd5e1,#94a3b8);color:#0b1326}
-.rank-pos.p3{background:linear-gradient(135deg,#d97706,#92400e);color:#fff}
-.rank-name{flex:1}
-.rank-name b{display:block;font-size:12.5px;font-weight:800}
-.rank-name span{font-size:10px;color:var(--mut)}
-.rank-pts{font-size:14px;font-weight:900;color:var(--p)}
-.wm-head-balance{font-size:12.5px;font-weight:900;color:#fde68a;padding:5px 10px;border-radius:99px;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.4)}
-.wm-scroll{padding:12px 12px 40px}
-.wm-balance{border-radius:18px;padding:16px 18px;margin-bottom:14px}
-.wm-balance-active{background:linear-gradient(135deg,#fde68a,#fbbf24 40%,#b45309)}
-.wm-balance-locked{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid rgba(148,163,184,.35)}
-.wm-balance-lbl{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.9px}
-.wm-balance-active .wm-balance-lbl{color:#451a03}
-.wm-balance-locked .wm-balance-lbl{color:#94a3b8}
-.wm-balance-val{font-size:30px;font-weight:900;margin:4px 0}
-.wm-balance-active .wm-balance-val{color:#1c1405}
-.wm-balance-locked .wm-balance-val{color:#475569;font-size:24px;letter-spacing:2px}
-.wm-balance-note{font-size:10.5px;font-weight:800}
-.wm-motivation{display:flex;align-items:flex-start;gap:11px;padding:12px 13px;margin-bottom:12px;border-radius:15px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4)}
-.wm-motivation-ic{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#f59e0b,#ea580c);display:grid;place-items:center;color:#fff}
-.wm-motivation-txt{flex:1;min-width:0}
-.wm-motivation-txt b{display:block;font-size:12.5px;font-weight:900;margin-bottom:2px}
-.wm-motivation-txt span{display:block;font-size:11px;font-weight:700;color:var(--ink2);line-height:1.4}
-.wm-motivation-txt span b{display:inline;color:#fbbf24}
-.wm-card{background:var(--sf);border:1px solid rgba(251,191,36,.35);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.wm-card-img{aspect-ratio:1/1;background:var(--sf2);position:relative;overflow:hidden}
-.wm-card-img img{width:100%;height:100%;object-fit:cover}
-.wm-card-body{padding:10px 11px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
-.wm-card-name{font-size:13px;font-weight:800}
-.wm-card-price{font-size:17px;font-weight:900;color:#fde68a}
-.wm-card-btn{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:11px;font-size:11.5px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#ea580c);color:#fff}
-.wm-card-btn:disabled{background:var(--sf2);color:var(--mut)}
-#wmCards{display:flex;flex-direction:column}
-#wmCards .wm-card{border:0;border-radius:0;background:transparent;border-bottom:1px solid var(--ln);padding:0 0 14px;margin-bottom:14px}
-#wmCards .wm-card-img{width:100%;aspect-ratio:16/10;border-radius:0}
-#wmCards .wm-card-body{padding:10px 2px 0}
-.wm-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.wm-row .wm-card-name{flex:1;min-width:0}
-.wm-row .wm-card-price{flex-shrink:0;white-space:nowrap}
-.wm-concours{margin:0 0 14px}
-.wm-concours-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;color:#fbbf24;margin:0 2px 10px}
-.wm-concours-rail{display:flex;gap:10px;overflow-x:auto;padding:0 2px 6px;scrollbar-width:none}
-.wm-concours-item{flex:0 0 auto;width:170px;border-radius:16px;overflow:hidden;background:var(--sf);border:1px solid rgba(245,158,11,.35);position:relative}
-.wm-concours-item img{width:100%;height:110px;object-fit:cover;display:block;background:var(--sf2)}
-.wm-concours-item .wm-concours-cap{padding:8px 10px;font-size:11px;font-weight:800;color:var(--ink2);line-height:1.35}
-.wm-concours-item .wm-concours-cap b{color:#fbbf24}
-.wm-concours-item .wm-concours-tag{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:99px;font-size:9px;font-weight:900;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#1c1405}
 #modalConfirm{position:fixed;inset:0;z-index:250;background:rgba(2,6,15,.85);display:none;align-items:center;justify-content:center;padding:22px}
 #modalConfirm.on{display:flex}
 .confirm-box{background:#0b1326;border:1px solid rgba(148,163,184,.2);border-radius:20px;padding:22px;width:100%;max-width:340px;text-align:center}
@@ -456,6 +403,16 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 <span class="ia-badge">IA</span>
 </button>
 </div>
+<div class="sunday-banner" id="sundayBanner">
+<div class="sunday-inner" id="sundayInner">
+<div class="sunday-ic" id="sundayIc"><span class="ico"><svg><use href="#i-trophy"/></svg></span></div>
+<div class="sunday-txt">
+<b id="sundayTitle">Dimanche RAPIDOFLY</b>
+<span id="sundaySub">—</span>
+<div class="sunday-bar"><i id="sundayBar" style="width:0%"></i></div>
+</div>
+</div>
+</div>
 <div class="trust-bar">
 <div class="trust-item"><span class="ico"><svg><use href="#i-shield"/></svg></span><div class="t-txt">Paiement<br>à la livraison</div></div>
 <div class="trust-item"><span class="ico"><svg><use href="#i-truck"/></svg></span><div class="t-txt">Livraison<br>rapide</div></div>
@@ -476,24 +433,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 <div id="viewOrders" class="hidden">
 <div class="head-row"><h3>Mes commandes</h3></div>
 <div id="ordersList"></div>
-</div>
-<div id="viewChampions" class="hidden">
-<div class="ch-page-head">
-<span class="ico" style="width:38px;height:38px;color:#fbbf24"><svg><use href="#i-trophy"/></svg></span>
-<div><h2>Concours</h2><p>Gagnez des récompenses en étant le meilleur</p></div>
-</div>
-<button class="wm-access-card" id="wmAccessCard">
-<div class="wm-access-left">
-<div class="wm-access-ic"><span class="ico"><svg><use href="#i-gift"/></svg></span></div>
-<div class="wm-access-txt"><b>WinnerMarket</b><span>PC, téléphones, TV et plus</span></div>
-</div>
-<div class="wm-access-right">
-<div class="wm-access-balance locked" id="wmAccessBalance">Réservé</div>
-<span class="ico"><svg><use href="#i-arrow-right"/></svg></span>
-</div>
-</button>
-<div id="champCards"></div>
-<div class="ch-top-sec"><h4>Top 5 Consommateurs</h4><div id="topConso"></div></div>
 </div>
 <div id="viewProfile" class="hidden">
 <div class="prof-hero">
@@ -518,10 +457,21 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 <div class="kpi"><div class="v" id="statPts">0</div><div class="l">Points</div></div>
 <div class="kpi"><div class="v" id="statOrd">0</div><div class="l">Commandes</div></div>
 </div>
+<div class="sunday-card">
+<div class="sunday-card-head">
+<div class="sunday-card-ic"><span class="ico"><svg><use href="#i-trophy"/></svg></span></div>
+<div class="sunday-card-txt">
+<b>Dimanche RAPIDOFLY</b>
+<span>6 commandes livrées lun 7h30 → sam 18h00</span>
+</div>
+</div>
+<div class="sunday-card-bar"><i id="profSundayBar" style="width:0%"></i></div>
+<div class="sunday-card-state" id="profSundayState">—</div>
+</div>
 <div class="prof-share">
 <div class="share-head">
 <span class="share-ic"><span class="ico"><svg><use href="#i-share"/></svg></span></span>
-<div class="share-txt"><b>Partager RAPIDOFLY</b><span>Invitez vos proches avec votre code promo</span></div>
+<div class="share-txt"><b>Partager RAPIDOFLY</b><span>+3 % pendant 24h à chaque commande de votre invité</span></div>
 </div>
 <div class="share-code-box">
 <div class="share-code-lbl">Votre code promo</div>
@@ -534,11 +484,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 </div>
 <div class="prof-card">
 <div class="prof-card-title">Compte & préférences</div>
-<button class="prof-line" id="openChampFromProfile">
-<span class="ic"><span class="ico"><svg><use href="#i-trophy"/></svg></span></span>
-<span class="lbl">Champions RAPIDOFLY</span>
-<span class="val">Concours</span>
-</button>
 <button class="prof-line" id="editPhoneBtn">
 <span class="ic"><span class="ico"><svg><use href="#i-phone"/></svg></span></span>
 <span class="lbl">Téléphone</span>
@@ -564,7 +509,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 <span class="ia-nav-label">IA</span>
 </div>
 </button>
-<button class="nav-btn" data-tab="champions"><span class="ico"><svg><use href="#i-trophy"/></svg></span>Concours</button>
 <button class="nav-btn" data-tab="profile"><span class="ico"><svg><use href="#i-user"/></svg></span>Profil</button>
 </div>
 </div>
@@ -588,34 +532,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px 
 </div>
 <div class="cart-body" id="cartBody"></div>
 <div class="cart-foot" id="cartFoot"></div>
-</div>
-<div class="wm-full" id="wmFull">
-<div class="wm-head">
-<button class="cart-back" id="wmBackBtn"><span class="ico"><svg><use href="#i-arrow-left"/></svg></span></button>
-<h3>WinnerMarket</h3>
-<span class="wm-head-balance" id="wmHeadBalance">— FC</span>
-</div>
-<div class="wm-scroll">
-<div id="wmBalanceWrap"></div>
-<div class="wm-motivation" id="wmMotivation">
-<span class="wm-motivation-ic"><span class="ico"><svg><use href="#i-trophy"/></svg></span></span>
-<div class="wm-motivation-txt">
-<b id="wmMotivToggle">Comment gagner votre solde ?<span class="ico" id="wmMotivChevron"><svg><use href="#i-chevron"/></svg></span></b>
-<span id="wmMotivBody" class="hidden">Effectuez <b>10 commandes livrées en 30 jours</b> pour être éligible jusqu'à <b>2 000 000 FC</b>, ou commandez un panier chaque jour du <b>lundi au samedi</b> pour bénéficier jusqu'à <b>10 000 FC gratuits</b>.</span>
-</div>
-</div>
-<div class="wm-concours">
-<div class="wm-concours-title">
-<span class="ico"><svg><use href="#i-gift"/></svg></span>
-<span>🎁 Offres RAPIDOFLY</span>
-</div>
-<div class="wm-concours-rail" id="wmConcoursRail"></div>
-</div>
-<div class="cat-rail" id="wmChips"></div>
-<div class="grid" id="wmCards"></div>
-<div class="empty-state hidden" id="wmEmpty">Aucun prix disponible</div>
-<div style="padding:18px 4px 8px;text-align:center"><button class="ghost-btn" id="wmExitBtn">Quitter le marché</button></div>
-</div>
 </div>
 <div class="ia-full" id="iaFull">
 <div class="ia-bg"></div>
@@ -668,6 +584,13 @@ const WHATSAPP_SERVICE = "243845048412",
 MIN_ORDER = 5000,
 DELIVERY_STD = 3000,
 DELIVERY_PROMO = 2500,
+SUNDAY_REWARD = 10000,
+SUNDAY_GOAL = 6,
+SUNDAY_WINDOW_START_HOUR = 16,
+SUNDAY_WINDOW_END_HOUR = 18,
+SUNDAY_COUNT_START_HOUR = 7,
+SUNDAY_COUNT_START_MIN = 30,
+SUNDAY_COUNT_END_HOUR = 18,
 IA_MAX_LEN = 500,
 TIERS = [
 {id:"nouveau", plafond:20000, min:0},
@@ -677,17 +600,15 @@ TIERS = [
 {id:"vip", plafond:1000000, min:200}
 ],
 state = {
-user:null, profile:null, products:[], orders:[], topConso:[],
-winnerProducts:[], winnerOrders:[],
+user:null, profile:null, products:[], orders:[],
 cart: JSON.parse(localStorage.getItem("cart") || "[]"),
 cat:"all", search:"", cartStep:1, visibleCount:6,
-loading:true, editing:null, wmCat:"all", lastAddr:""
+loading:true, editing:null, lastAddr:""
 },
 $ = id => document.getElementById(id),
 esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),
 fmt = n => new Intl.NumberFormat("fr-FR").format(Math.round(n || 0)),
 ico = (n, c = "") => `<span class="ico ${c}"><svg><use href="#${n}"/></svg></span>`,
-pct = n => Number(n || 0).toFixed(1).replace(".", ","),
 fmtPhone = p => {
 if(!p) return "—";
 let s = String(p).replace(/\D/g, "");
@@ -697,7 +618,6 @@ return "+243 " + s;
 };
 const WM_BASE = "https://florygesco.github.io/flyora-im/";
 const PRODUCTS_JSON = WM_BASE + "products.json";
-const WINNERS_JSON = WM_BASE + "winners.json";
 const CAT_LABELS = {
 alim:"Alimentation", epic:"Épicerie", fruit:"Fruits & Légumes",
 bouch:"Boucherie", bois_s:"Boissons sans alcool", bois_l:"Produits laitiers",
@@ -835,10 +755,16 @@ window.location.replace("/login.html");
 }
 function getDiscountRate(){
 if(!state.profile) return .02;
-if(state.profile.tierLocked && state.profile.discountRate) return state.profile.discountRate;
-if(!state.profile.firstDeliveredAt) return .02;
-const d = state.profile.firstDeliveredAt.toDate ? state.profile.firstDeliveredAt.toDate() : new Date(state.profile.firstDeliveredAt);
-return (Date.now() - d.getTime()) / 86400000 >= 30 ? .03 : .02;
+const base = state.profile.discountRate ?? (
+state.profile.firstDeliveredAt
+? ((Date.now() - new Date(state.profile.firstDeliveredAt).getTime()) / 86400000 >= 30 ? .03 : .02)
+: .02
+);
+const bonusUntil = state.profile.referralBonusExpiresAt
+? new Date(state.profile.referralBonusExpiresAt).getTime()
+: 0;
+const bonus = bonusUntil > Date.now() ? .03 : 0;
+return Math.min(.05, base + bonus);
 }
 const applyDiscount = (p, r) => { p = Math.max(0, Number(p) || 0); return Math.ceil(p * (1 - r)); },
 getTier = p => { let t = TIERS[0]; for(const x of TIERS) p >= x.min && (t = x); return t; },
@@ -852,6 +778,28 @@ return s + applyDiscount(price, getDiscountRate()) * it.qty;
 function isPromoTime(){
 const d = new Date();
 return d.getHours() >= 6 && d.getHours() <= 18 && d.getMinutes() < 30;
+}
+function lubNow(){
+const s = new Date().toLocaleString("en-US", {timeZone: "Africa/Lubumbashi"});
+return new Date(s);
+}
+function isSundayWindowOpen(){
+const d = lubNow();
+return d.getDay() === 0 && d.getHours() >= SUNDAY_WINDOW_START_HOUR && d.getHours() < SUNDAY_WINDOW_END_HOUR;
+}
+function isSundayCountWindow(){
+const d = lubNow();
+const day = d.getDay();
+const h = d.getHours(), m = d.getMinutes();
+if(day >= 1 && day <= 5) return true;
+if(day === 6) return h < SUNDAY_COUNT_END_HOUR || (h === SUNDAY_COUNT_END_HOUR && m === 0);
+if(day === 1) return h > SUNDAY_COUNT_START_HOUR || (h === SUNDAY_COUNT_START_HOUR && m >= SUNDAY_COUNT_START_MIN);
+return false;
+}
+function sundayEligible(){
+const s = state.profile?.sunday;
+if(!s) return false;
+return s.count >= SUNDAY_GOAL && !s.rewardUsed;
 }
 function toast(t, m){
 const w = $("toastWrap"), e = document.createElement("div");
@@ -914,25 +862,13 @@ const d = await r.json();
 state.orders = (Array.isArray(d) ? d : d.orders || []).sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }catch(e){ state.orders = []; }
 }
-async function loadWinnerProducts(){
+async function loadProfile(){
 try{
 const c = new AbortController, t = setTimeout(() => c.abort(), 6000);
-const r = await fetch(WINNERS_JSON + "?t=" + Date.now(), {signal:c.signal});
+const r = await fetch("/api/profile", {credentials:"same-origin", signal:c.signal});
 clearTimeout(t);
-if(!r.ok) throw Error("HTTP " + r.status);
-const d = await r.json();
-state.winnerProducts = d.products || [];
-}catch(e){ state.winnerProducts = []; }
-}
-async function loadWinnerOrders(){
-try{
-const c = new AbortController, t = setTimeout(() => c.abort(), 4000);
-const r = await fetch("/api/winners/orders", {credentials:"same-origin", signal:c.signal});
-clearTimeout(t);
-if(!r.ok) throw Error();
-const d = await r.json();
-state.winnerOrders = d.orders || [];
-}catch(e){ state.winnerOrders = []; }
+if(r.ok){ const d = await r.json(); state.profile = {...(state.profile || {}), ...d}; }
+}catch(e){}
 }
 function renderChips(){
 const c = ["all", ...new Set(state.products.map(p => p.category).filter(Boolean))];
@@ -1210,36 +1146,47 @@ $("cartHeadTitle").textContent = "Livraison";
 $("cartStepTag").textContent = "2 / 2";
 const sub = cartTotal(),
 plaf = state.profile ? getTier(state.profile.points || 0).plafond : 20000,
-sun = state.profile?.unlockedSunday && new Date().getDay() === 0,
 promo = isPromoTime(),
-del = sun ? 0 : promo ? DELIVERY_PROMO : DELIVERY_STD,
-total = sub + del,
+sunOpen = isSundayWindowOpen(),
+sunElig = sundayEligible(),
+sunActive = sunOpen && sunElig,
+del = sunActive ? 0 : (promo ? DELIVERY_PROMO : DELIVERY_STD),
+sunGift = sunActive ? Math.min(SUNDAY_REWARD, sub) : 0,
+total = Math.max(0, sub - sunGift) + del,
 low = sub < MIN_ORDER,
 high = sub > plaf,
 ed = !!state.editing,
 addr = ed && state.editing.address || state.lastAddr || "";
-const pb = promo
-? `<div class="del-promo"><span class="ico" style="width:44px;height:44px;color:#34d399"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison promotionnelle</b><span>Tarif réduit actuellement disponible.</span></div><div class="r"><span class="badge">PROMO</span><div class="price">${fmt(DELIVERY_PROMO)} FC</div></div></div>`
-: sun
-? `<div class="del-promo"><span class="ico" style="width:44px;height:44px;color:#34d399"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison offerte</b><span>Dimanche spécial RAPIDOFLY.</span></div><div class="r"><span class="badge">0 FC</span><div class="price">Offerte</div></div></div>`
-: `<div class="del-promo std"><span class="ico" style="width:44px;height:44px;color:#fbbf24"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison standard</b><span>30 à 45 minutes à Lubumbashi.</span></div><div class="r"><span class="badge">STANDARD</span><div class="price">${fmt(DELIVERY_STD)} FC</div></div></div>`;
+let pb;
+if(sunActive){
+pb = `<div class="del-promo sunday"><span class="ico" style="width:44px;height:44px;color:#fb923c"><svg><use href="#i-gift"/></svg></span><div class="t"><b>Dimanche RAPIDOFLY 🎁</b><span>${fmt(SUNDAY_REWARD)} FC produits offerts + livraison 0 FC</span></div><div class="r"><span class="badge">OFFERT</span><div class="price">${fmt(sunGift)} FC</div></div></div>`;
+} else if(sunOpen){
+pb = `<div class="del-promo std"><span class="ico" style="width:44px;height:44px;color:#fbbf24"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Dimanche RAPIDOFLY ouvert</b><span>Non éligible cette semaine</span></div><div class="r"><span class="badge">STANDARD</span><div class="price">${fmt(del)} FC</div></div></div>`;
+} else if(promo){
+pb = `<div class="del-promo"><span class="ico" style="width:44px;height:44px;color:#34d399"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison promotionnelle</b><span>Tarif réduit actuellement disponible.</span></div><div class="r"><span class="badge">PROMO</span><div class="price">${fmt(DELIVERY_PROMO)} FC</div></div></div>`;
+} else {
+pb = `<div class="del-promo std"><span class="ico" style="width:44px;height:44px;color:#fbbf24"><svg><use href="#i-truck"/></svg></span><div class="t"><b>Livraison standard</b><span>30 à 45 minutes à Lubumbashi.</span></div><div class="r"><span class="badge">STANDARD</span><div class="price">${fmt(DELIVERY_STD)} FC</div></div></div>`;
+}
 const mb = low ? `<div class="del-min"><div class="top"><b>Minimum requis</b><span>${fmt(MIN_ORDER)} FC</span></div><div class="bar"><i style="width:${Math.min(100, sub / MIN_ORDER * 100)}%"></i></div><p>Ajoutez <b>${fmt(MIN_ORDER - sub)} FC</b> de produits pour continuer.</p></div>` : "",
 xb = high ? `<div class="del-min" style="background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35)"><div class="top"><b>Plafond dépassé</b><span style="color:#f87171">${fmt(plaf)} FC</span></div><p>Maximum autorisé pour votre palier : <b>${fmt(plaf)} FC</b>.</p></div>` : "";
-b.innerHTML = `<div class="del-addr"><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>Adresse de livraison</b></div><textarea id="addrInput" rows="3" placeholder="Av. Kasavubu, quartier... référence">${esc(addr)}</textarea><small>Précisez votre avenue, quartier et référence.</small></div>${pb}<div class="del-sum"><h4>${ico("i-bag")}Résumé de commande</h4><div class="r"><span>${ico("i-cart")} Sous-total</span><b>${fmt(sub)} FC</b></div><div class="r"><span>${ico("i-truck")} Livraison</span><b>${sun ? "Offerte" : fmt(del) + " FC"}</b></div><div class="total"><span>Total à payer</span><b>${fmt(total)} FC</b></div></div>${mb}${xb}`;
+const giftRow = sunGift > 0 ? `<div class="r gift"><span>${ico("i-gift")} Dimanche offert</span><b>−${fmt(sunGift)} FC</b></div>` : "";
+b.innerHTML = `<div class="del-addr"><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>Adresse de livraison</b></div><textarea id="addrInput" rows="3" placeholder="Av. Kasavubu, quartier... référence">${esc(addr)}</textarea><small>Précisez votre avenue, quartier et référence.</small></div>${pb}<div class="del-sum"><h4>${ico("i-bag")}Résumé de commande</h4><div class="r"><span>${ico("i-cart")} Sous-total</span><b>${fmt(sub)} FC</b></div>${giftRow}<div class="r"><span>${ico("i-truck")} Livraison</span><b>${sunActive ? "Offerte" : fmt(del) + " FC"}</b></div><div class="total ${total === 0 ? "free" : ""}"><span>Total à payer</span><b>${total === 0 ? "0 FC 🎉" : fmt(total) + " FC"}</b></div></div>${mb}${xb}`;
 const upd = () => {
 const ok = (($("addrInput")?.value || "").trim().length >= 5),
 can = !low && !high && ok,
 btn = $("orderBtn");
 if(!btn) return;
 btn.disabled = !can;
-btn.className = "primary-btn " + (can ? "" : "danger");
+btn.className = "primary-btn " + (!can ? "danger" : (total === 0 ? "free" : ""));
 $("orderBtnLbl").innerHTML = low
 ? `${ico("i-bag")}Ajouter des articles · ${fmt(MIN_ORDER - sub)} FC restants`
 : high
 ? `${ico("i-alert")}Dépassement · Max ${fmt(plaf)} FC`
-: ok
-? `${ico("i-check")}${ed ? "Enregistrer" : "Commander"} · ${fmt(total)} FC`
-: `${ico("i-alert")}Adresse de livraison requise`;
+: !ok
+? `${ico("i-alert")}Adresse de livraison requise`
+: sunActive && total === 0
+? `${ico("i-gift")}Commander gratuitement · 0 FC`
+: `${ico("i-check")}${ed ? "Enregistrer" : "Commander"} · ${fmt(total)} FC`;
 };
 f.innerHTML = `<button class="primary-btn danger" id="orderBtn" disabled><span class="prog-fill" id="orderProgFill"></span><span class="btn-lbl" id="orderBtnLbl"></span></button><button class="ghost-btn" id="cartBack2">${ico("i-arrow-left")} Retour au panier</button>`;
 upd();
@@ -1262,12 +1209,14 @@ const btn = $("orderBtn"), prog = $("orderProgFill"), lbl = $("orderBtnLbl");
 btn.disabled = true;
 let p = 0;
 const timer = setInterval(() => { p = Math.min(90, p + 15); prog.style.width = p + "%"; }, 180);
-const sun = state.profile.unlockedSunday && new Date().getDay() === 0,
-promo = isPromoTime(),
-del = sun ? 0 : promo ? DELIVERY_PROMO : DELIVERY_STD,
-total = sub + del,
-points = Math.floor(sub / 1000),
-items = state.cart.map(it => {
+const sunOpen = isSundayWindowOpen();
+const sunElig = sundayEligible();
+const sunActive = sunOpen && sunElig;
+const del = sunActive ? 0 : (isPromoTime() ? DELIVERY_PROMO : DELIVERY_STD);
+const sunGift = sunActive ? Math.min(SUNDAY_REWARD, sub) : 0;
+const total = Math.max(0, sub - sunGift) + del;
+const points = Math.floor(sub / 1000);
+const items = state.cart.map(it => {
 const pr = state.products.find(x => x.id === it.id) || it;
 const basePrice = it.unitPrice != null ? it.unitPrice : getVariantPrice(pr, it.unit);
 const unitPrice = applyDiscount(basePrice, rate);
@@ -1278,7 +1227,12 @@ image: it.image || ""
 };
 });
 try{
-const payload = {items, subtotal:sub, delivery:del, total, address:addr, points, deliveryPromo:promo, deliverySlot: promo ? "promo" : "standard"};
+const payload = {
+items, subtotal:sub, delivery:del, total, address:addr, points,
+deliveryPromo: isPromoTime(),
+deliverySlot: sunActive ? "sunday" : (isPromoTime() ? "promo" : "standard"),
+useSundayReward: sunActive
+};
 let res;
 if(isEdit && state.editing){
 res = await fetch(`/api/orders/${state.editing.id}`, {method:"PUT", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify(payload)});
@@ -1298,12 +1252,15 @@ state.cartStep = 1;
 saveCart();
 updateCartPill();
 renderShop();
+await loadProfile();
 await loadOrders();
 renderOrders();
+renderProfile();
+renderSundayBanner(true);
 closeCart();
 document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
 document.querySelector('.nav-btn[data-tab="orders"]')?.classList.add("on");
-["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "orders"));
+["shop","orders","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "orders"));
 $("mainScroll").scrollTop = 0;
 }catch(err){
 clearInterval(timer);
@@ -1316,13 +1273,8 @@ renderCart();
 function renderOrders(){
 const l = $("ordersList");
 if(!l) return;
-const winnerCount = (state.winnerOrders || []).length;
-const badgeHtml = winnerCount > 0
-? `<div class="ch-top-sec" style="margin-bottom:12px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer" id="seeWinnerReservations"><span class="ico" style="color:#c4b5fd"><svg><use href="#i-gift"/></svg></span><div style="flex:1"><div style="font-size:12.5px;font-weight:900">Réservations WinnerMarket</div><div style="font-size:10.5px;color:var(--mut);font-weight:700">${winnerCount} prix réservé${winnerCount > 1 ? "s" : ""}</div></div><span style="color:var(--p)">${ico("i-arrow-right")}</span></div>`
-: "";
 if(!state.orders.length){
-l.innerHTML = badgeHtml + '<div class="empty-state">Aucune commande</div>';
-bindWinnerBadge();
+l.innerHTML = '<div class="empty-state">Aucune commande</div>';
 return;
 }
 const labels = {
@@ -1330,12 +1282,12 @@ ordered:"Commande reçue", pending:"Commande reçue", verification:"Commande re�
 confirmed:"Commande en préparation", supplying:"Commande en préparation", ready:"Commande en préparation",
 delivering:"Commande en livraison", delivered_paid:"Commande livrée", cancelled:"Commande annulée"
 };
-l.innerHTML = badgeHtml + state.orders.map(o => {
+l.innerHTML = state.orders.map(o => {
 const code = o.orderCode || "RPD-" + String(o.id).slice(-8).toUpperCase(),
 dateStr = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"}) : "";
 if(o.status === "delivered_paid"){
 const t = o.deliveredAt?.seconds ? new Date(o.deliveredAt.seconds * 1000).toLocaleString("fr-FR", {day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"}) : "—";
-return `<div class="order-card">
+return `<div class="order-card ${o.deliverySlot === "sunday" ? "sunday" : ""}">
 <div class="order-top">
 <div class="order-bag" style="background:linear-gradient(135deg,#22c55e,#16a34a)">${ico("i-check")}</div>
 <div class="order-ref">
@@ -1358,7 +1310,8 @@ itemsHtml = items.map(i => `<div class="order-art-row"><img src="${esc(i.image |
 totalQty = items.reduce((s, x) => s + (x.qty || 0), 0),
 waLink = `https://wa.me/${WHATSAPP_SERVICE}?text=${encodeURIComponent("Bonjour RAPIDOFLY, je confirme ma commande " + code + " (" + fmt(o.total) + " FC).")}`,
 deliveryCode = o.deliveryCode ? `<div style="margin-top:10px;padding:12px;border-radius:13px;background:linear-gradient(135deg,rgba(34,197,94,.12),rgba(22,163,74,.05));border:1px solid rgba(74,222,128,.45)"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="ico" style="width:18px;height:18px;color:#4ade80"><svg><use href="#i-shield"/></svg></span><b style="font-size:11.5px;font-weight:900;color:#4ade80;text-transform:uppercase">Code de livraison</b></div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="font-size:26px;font-weight:900;color:#fde68a;letter-spacing:8px">${esc(o.deliveryCode)}</div><button data-copy="${esc(o.deliveryCode)}" class="share-copy-btn"><span class="ico"><svg><use href="#i-copy"/></svg></span>Copier</button></div><div style="font-size:10.5px;color:#cbd5e1;font-weight:700;margin-top:8px">⚠️ Ne communiquez ce code au livreur qu'à la réception de votre commande.</div></div>` : "";
-return `<div class="order-card">
+const sundayBadge = o.deliverySlot === "sunday" ? `<div style="font-size:10px;font-weight:900;color:#fb923c;margin-bottom:6px">🎁 Dimanche RAPIDOFLY appliqué</div>` : "";
+return `<div class="order-card ${o.deliverySlot === "sunday" ? "sunday" : ""}">
 <div class="order-top">
 <div class="order-bag">${ico("i-bag")}</div>
 <div class="order-ref">
@@ -1370,6 +1323,7 @@ return `<div class="order-card">
 <div class="order-articles">${itemsHtml}</div>
 <div class="order-total-row"><div>${ico("i-wallet")} Total</div><div class="order-total-val">${fmt(o.total)} FC</div></div>
 <div class="order-eta-card"><div style="flex:1"><div style="font-size:10px;font-weight:900;color:#cbd5e1;text-transform:uppercase">Livraison estimée</div><div style="font-size:14.5px;font-weight:900;color:var(--p)">30 à 45 minutes</div></div></div>
+${sundayBadge}
 ${o.deliveryPromo ? `<div style="font-size:10px;font-weight:800;color:#4ade80;margin-bottom:6px">✓ Frais de livraison promo ${fmt(DELIVERY_PROMO)} FC appliqués</div>` : ""}
 ${deliveryCode}
 <a class="order-wa-card" href="${waLink}" target="_blank"><div class="wa-ic">${ico("i-whatsapp")}</div><div style="flex:1;font-size:11.5px;font-weight:800">Appel humain à venir · Ou <b style="color:var(--p)">+243 845 048 412</b></div></a>
@@ -1388,223 +1342,6 @@ l.querySelectorAll("[data-cancel]").forEach(e => e.onclick = () => confirmDialog
 await fetch(`/api/orders/${e.dataset.cancel}/cancel`, {method:"POST", credentials:"same-origin"});
 await loadOrders(); renderOrders();
 }));
-bindWinnerBadge();
-}
-function bindWinnerBadge(){
-const b = $("seeWinnerReservations");
-b && (b.onclick = () => {
-document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("on"));
-document.querySelector('.nav-btn[data-tab="champions"]')?.classList.add("on");
-["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "champions"));
-renderChampions(); renderWMAccess();
-setTimeout(() => { $("wmFull").classList.add("on"); }, 150);
-});
-}
-const CHAMPS = [
-{k:"conso", icon:"i-trophy", title:"Meilleur Consommateur 2026", sub:"Éligible à 10 commandes · Proclamation 31/12", unit:"commandes", reward:"2 000 000 FC", rule:"10 commandes livrées / 30 jours"},
-{k:"dimanche", icon:"i-gift", title:"Spécial Dimanche", sub:"Commandez plus ce jour-là", unit:"jours", reward:"10 000 FC + transport offert", rule:"6 jours lun → sam"}
-];
-function renderChampions(){
-const w = $("champCards");
-if(!w.dataset.built){
-w.innerHTML = CHAMPS.map(x => `<div class="offer-card" id="card-${x.k}">
-<div class="offer-banner"><span class="ico" style="width:44px;height:44px;color:#1c1405"><svg><use href="#${x.icon}"/></svg></span><div><h3>${x.title}</h3><span>${x.sub}</span></div></div>
-<div class="offer-body">
-${x.k === "conso" ? `<div class="champ-countdown"><span class="ico"><svg><use href="#i-alert"/></svg></span><div><b>Proclamation officielle : 31/12/2026</b><span id="consoDaysLeft">— jours restants</span></div></div>` : ""}
-<div class="offer-prog-box"><span>Éligibilité</span><b id="${x.k === "conso" ? "progConso" : "progDim"}">0 / ${x.k === "conso" ? 10 : 6} ${x.unit}</b></div>
-<div class="offer-prog-bar"><div class="fill" id="${x.k === "conso" ? "barConso" : "barDim"}"></div></div>
-${x.k === "conso" ? `<div class="champ-stats"><div class="champ-stat"><b id="consoMyOrders">0</b><span>Mes commandes</span></div><div class="champ-stat highlight"><b id="consoMyPct">0,0 %</b><span>Mon score</span></div><div class="champ-stat"><b id="consoMyRank">#—</b><span>Mon rang</span></div></div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div><div style="font-size:9.5px;font-weight:900;text-transform:uppercase;color:#fbbf24;margin-bottom:3px">Course au titre</div><div style="font-size:13px;font-weight:900" id="consoGap">—</div></div><div style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#fde68a,#f59e0b)"><span class="ico" style="color:#1c1405"><svg><use href="#i-trophy"/></svg></span></div></div>
-<div style="height:9px;border-radius:99px;background:var(--sf2);overflow:hidden;margin-bottom:6px"><div id="barConsoRace" style="height:100%;width:0;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .6s"></div></div>
-<div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:var(--mut);margin-bottom:10px"><span id="consoLeaderTxt">Leader : —</span><b style="color:#fbbf24" id="consoLeaderPts">— %</b></div>` : ""}
-<div style="display:flex;align-items:center;gap:8px;background:var(--sf2);border:1px solid rgba(251,191,36,.35);border-radius:12px;padding:10px 12px;margin-bottom:8px"><span class="ico" style="width:18px;height:18px;color:#fbbf24"><svg><use href="#i-gift"/></svg></span><div style="flex:1"><div style="font-size:9px;font-weight:900;text-transform:uppercase;color:#fbbf24">Récompense</div><div style="font-size:12.5px;font-weight:900;margin-top:1px">${x.reward}</div></div></div>
-<div style="display:flex;align-items:flex-start;gap:8px;background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px"><span class="ico" style="width:18px;height:18px;color:#94a3b8"><svg><use href="#i-alert"/></svg></span><div style="flex:1"><div style="font-size:9px;font-weight:900;text-transform:uppercase;color:#94a3b8">Règle</div><div style="font-size:11.5px;font-weight:800;line-height:1.4;margin-top:1px">${x.rule}</div></div></div>
-</div>
-</div>`).join("");
-w.dataset.built = "1";
-}
-const top = state.topConso || [];
-$("topConso").innerHTML = top.length
-? top.slice(0, 5).map((t, i) => `<div class="rank-row"><div class="rank-pos p${i+1}">${i+1}</div><div class="rank-name"><b>${esc(t.name || "Client")}</b><span>${t.orders || t.referrals || 0} commandes</span></div><div class="rank-pts">${pct(t.score)}%</div></div>`).join("")
-: '<div style="text-align:center;font-size:11.5px;font-weight:700;color:var(--mut);padding:10px 0">Aucun participant</div>';
-const y = new Date().getFullYear(), tgt = new Date(y, 11, 31, 23, 59),
-days = Math.max(0, Math.ceil((tgt - Date.now()) / 86400000)),
-elD = $("consoDaysLeft");
-elD && (elD.textContent = days + (days > 1 ? " jours restants" : " jour restant"));
-const del = state.orders.filter(o => o.status === "delivered_paid"),
-delC = del.length,
-now = new Date(),
-thisM = del.filter(o => {
-if(!o.createdAt?.seconds) return false;
-const d = new Date(o.createdAt.seconds * 1000);
-return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-}).length,
-distD = new Set(del.map(o => new Date(o.createdAt.seconds * 1000).toDateString())).size,
-pc = $("progConso");
-if(pc){ pc.textContent = Math.min(10, thisM) + " / 10 commandes"; $("barConso").style.width = Math.min(100, thisM / 10 * 100) + "%"; }
-const pd = $("progDim");
-if(pd){ pd.textContent = Math.min(6, distD) + " / 6 jours"; $("barDim").style.width = Math.min(100, distD / 6 * 100) + "%"; }
-if(delC >= 10){
-const tT = (state.topConso || []).reduce((s, t) => s + (t.orders || 0), 0) + delC || 1,
-myP = delC / tT * 100,
-enr = (state.topConso || []).map(t => ({...t, pct: (t.orders || 0) / tT * 100})),
-all = [...enr, {name: state.profile?.name, orders: delC, pct: myP}].sort((a, b) => b.pct - a.pct),
-myR = all.findIndex(x => x.name === state.profile?.name && x.orders === delC) + 1,
-lead = all[0],
-barP = Math.min(100, myP / (lead?.pct || 1) * 100),
-gap = (lead?.pct || 0) - myP;
-$("consoMyOrders").textContent = delC;
-$("consoMyPct").textContent = pct(myP) + " %";
-$("consoMyRank").textContent = "#" + myR;
-$("barConsoRace").style.width = barP + "%";
-$("consoGap").textContent = myR === 1 ? "En tête du classement" : `— ${pct(gap)} pts du sommet`;
-$("consoLeaderTxt").textContent = "Leader : " + (lead?.name || "—");
-$("consoLeaderPts").textContent = pct(lead?.pct || 0) + " %";
-}
-}
-async function renderWMConcours(){
-const rail = $("wmConcoursRail");
-if(!rail) return;
-const list = state.winnerProducts || [];
-if(!list.length){
-rail.innerHTML = '<div class="empty-state" style="padding:10px">Aucune offre disponible</div>';
-return;
-}
-rail.innerHTML = list.map((x, i) => `
-<div class="wm-concours-item">
-<img src="${esc(x.image || (WM_BASE + (x.file || "")))}" loading="lazy">
-<span class="wm-concours-tag">#${i+1}</span>
-<div class="wm-concours-cap">
-${esc(x.name || "Offre")}
-${x.price ? `<br><b style="color:#fbbf24">${fmt(x.price)} FC</b>` : ""}
-</div>
-</div>
-`).join("");
-}
-function filterWM(){
-const cards = $("wmCards").querySelectorAll(".wm-card");
-cards.forEach(card => {
-const p = (state.winnerProducts || []).find(x => x.id === card.dataset.id);
-if(!p) return;
-card.style.display = (state.wmCat === "all" || p.category === state.wmCat) ? "" : "none";
-});
-$("wmEmpty").classList.toggle("hidden", cards.length > 0);
-}
-async function loadAllWMImages(){
-const cards = $("wmCards").querySelectorAll(".wm-card");
-for(const card of cards){
-const img = card.querySelector("img[data-src]");
-if(!img || img.src) continue;
-const url = img.dataset.src;
-if(!url) continue;
-const sync = getCachedImageURLSync(url);
-if(sync){ img.src = sync; img.removeAttribute("data-src"); continue; }
-img.src = url;
-img.removeAttribute("data-src");
-fetchAndCacheImage(url).then(b => { if(b && img.isConnected) img.src = b; });
-}
-}
-function renderWMAccess(){
-renderWMConcours();
-const del = state.orders.filter(o => o.status === "delivered_paid").length,
-ref = (state.profile?.referrals || []).filter(r => r.hasOrdered === true).length,
-elig = del >= 10 || ref >= 10,
-bal = (del >= 10 ? state.profile?.consoPrize || 0 : 0) + (ref >= 10 ? state.profile?.parrainPrize || 0 : 0);
-$("wmAccessBalance").textContent = elig ? fmt(bal) + " FC" : "Réservé";
-$("wmAccessBalance").classList.toggle("locked", !elig);
-$("wmHeadBalance").textContent = elig ? fmt(bal) + " FC" : "— FC";
-const wOrders = state.winnerOrders || [];
-const resHtml = wOrders.length
-? `<div class="ch-top-sec" style="margin-bottom:12px"><h4 style="display:flex;align-items:center;gap:7px">${ico("i-gift")} Mes réservations (${wOrders.length})</h4>${wOrders.map(o => {
-const statusLabel = {pending:"En attente", preparing:"En préparation", delivering:"En livraison", delivered:"Livrée", cancelled:"Annulée"}[o.status] || o.status;
-const statusClass = o.status === "delivered" ? "ok" : o.status === "cancelled" ? "ko" : "prog";
-const dateStr = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleDateString("fr-FR", {day:"numeric", month:"short"}) : "";
-return `<div class="order-card" style="margin-bottom:9px;padding:11px"><div style="display:flex;gap:10px;align-items:center">${o.productImage ? `<img src="${esc(o.productImage)}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--sf2);flex-shrink:0">` : `<div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);display:grid;place-items:center;color:#fff;flex-shrink:0">${ico("i-gift")}</div>`}<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.productName)}</div><div style="font-size:10.5px;color:var(--mut);font-weight:700;margin-top:2px">${o.code ? "Code : " + esc(o.code) + " · " : ""}${esc(dateStr)}</div></div><span class="order-status ${statusClass}">${esc(statusLabel)}</span></div><div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--ln);font-size:12px;font-weight:900"><span style="color:var(--mut)">Prix réservé</span><span style="color:#c4b5fd">${fmt(o.price)} FC</span></div></div>`;
-}).join("")}</div>`
-: "";
-$("wmBalanceWrap").innerHTML = (elig
-? `<div class="wm-balance wm-balance-active"><div class="wm-balance-lbl">Solde concours disponible</div><div class="wm-balance-val">${fmt(bal)} FC</div><div class="wm-balance-note">Éligible · Proclamation 31/12/2026</div></div>`
-: '<div class="wm-balance wm-balance-locked"><div class="wm-balance-lbl">Solde concours</div><div class="wm-balance-val">— FC</div><div class="wm-balance-note">Réservé aux participants éligibles</div></div>') + resHtml;
-$("wmMotivation").classList.toggle("hidden", elig);
-const tog = $("wmMotivToggle"), body = $("wmMotivBody"), chev = $("wmMotivChevron");
-tog && !tog.dataset.bound && (tog.dataset.bound = "1", tog.onclick = () => {
-const h = !body.classList.contains("hidden");
-body.classList.toggle("hidden", h);
-chev.style.transform = h ? "rotate(0deg)" : "rotate(180deg)";
-});
-const cats = ["all", ...new Set((state.winnerProducts || []).map(p => p.category).filter(Boolean))];
-$("wmChips").innerHTML = cats.map(c => `<button class="cat-pill ${state.wmCat === c ? "on" : ""}" data-wm-cat="${esc(c)}">${esc(c === "all" ? "Tous" : c)}</button>`).join("");
-$("wmChips").querySelectorAll(".cat-pill").forEach(e => {
-e.onclick = () => { state.wmCat = e.dataset.wmCat; filterWM(); updateWMChipStates(); };
-});
-if(!$("wmCards").dataset.built){
-$("wmCards").innerHTML = (state.winnerProducts || []).map(p => {
-const can = elig && bal >= p.price,
-btn = elig
-? can
-? `<button class="wm-card-btn" data-wm-buy="${esc(p.id)}"><span class="ico"><svg><use href="#i-gift"/></svg></span>Réserver</button>`
-: `<button class="wm-card-btn" disabled><span class="ico"><svg><use href="#i-gift"/></svg></span>Solde insuffisant</button>`
-: `<button class="wm-card-btn" disabled><span class="ico"><svg><use href="#i-shield"/></svg></span>Réservé</button>`;
-const img = p.image || (WM_BASE + (p.file || ""));
-return `<div class="wm-card" data-id="${esc(p.id)}" data-image="${esc(img)}">
-<div class="wm-card-img"><img data-src="${esc(img)}" decoding="async" loading="lazy"></div>
-<div class="wm-card-body">
-<div class="wm-row"><div class="wm-card-name">${esc(p.name)}</div><div class="wm-card-price">${fmt(p.price)} FC</div></div>
-<div style="font-size:10px;font-weight:700;color:var(--mut);margin-top:2px">Stock : ${p.stock ?? "—"}</div>
-${btn}
-</div>
-</div>`;
-}).join("");
-$("wmCards").dataset.built = "1";
-$("wmCards").querySelectorAll("[data-wm-buy]").forEach(b => {
-b.onclick = () => {
-const p = (state.winnerProducts || []).find(x => x.id === b.dataset.wmBuy);
-if(!p) return;
-confirmDialog("Réserver ce prix ?", `${fmt(p.price)} FC seront débités de votre solde concours pour : ${p.name}.`, async () => {
-try{
-const r = await fetch("/api/winners/exchange", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({productId:p.id, price:p.price, name:p.name, image:p.image || (WM_BASE + (p.file || ""))})});
-const d = await r.json();
-if(!r.ok || !d.success) throw Error(d.message || "Erreur");
-await loadProfile(); await loadWinnerOrders(); renderWMAccess();
-toast("Réservé", p.name);
-}catch(e){ toast("Erreur", e.message || "Réessayez"); }
-});
-};
-});
-}
-$("wmCards").querySelectorAll(".wm-card").forEach(card => {
-const p = (state.winnerProducts || []).find(x => x.id === card.dataset.id);
-if(!p) return;
-const btn = card.querySelector(".wm-card-btn");
-if(!btn) return;
-const can = elig && bal >= p.price;
-if(elig){
-btn.disabled = !can;
-btn.innerHTML = can
-? `<span class="ico"><svg><use href="#i-gift"/></svg></span>Réserver`
-: `<span class="ico"><svg><use href="#i-gift"/></svg></span>Solde insuffisant`;
-} else {
-btn.disabled = true;
-btn.innerHTML = `<span class="ico"><svg><use href="#i-shield"/></svg></span>Réservé`;
-}
-});
-$("wmEmpty").classList.toggle("hidden", (state.winnerProducts || []).length > 0);
-filterWM();
-updateWMChipStates();
-loadAllWMImages();
-}
-function updateWMChipStates(){
-$("wmChips").querySelectorAll(".cat-pill").forEach(p => {
-p.classList.toggle("on", p.dataset.wmCat === state.wmCat);
-});
-}
-async function loadProfile(){
-try{
-const c = new AbortController, t = setTimeout(() => c.abort(), 6000);
-const r = await fetch("/api/profile", {credentials:"same-origin", signal:c.signal});
-clearTimeout(t);
-if(r.ok){ const d = await r.json(); state.profile = {...(state.profile || {}), ...d}; }
-}catch(e){}
 }
 function renderProfile(){
 if(!state.profile) return;
@@ -1636,6 +1373,14 @@ const code = state.profile?.promoCode || "RAPIDO-—", url = location.href,
 text = `Commandez vos courses à Lubumbashi sur RAPIDOFLY !\n\nUtilisez mon code promo : ${code}\n${url}`;
 try{ navigator.share ? await navigator.share({title:"RAPIDOFLY", text, url}) : window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank"); }catch{}
 };
+const s = p.sunday || {count:0, goal:SUNDAY_GOAL, eligible:false, rewardUsed:false};
+const cnt = Math.min(SUNDAY_GOAL, s.count || 0);
+$("profSundayBar").style.width = (cnt / SUNDAY_GOAL * 100) + "%";
+let stTxt;
+if(s.rewardUsed) stTxt = "✔ Utilisé cette semaine";
+else if(cnt >= SUNDAY_GOAL) stTxt = isSundayWindowOpen() ? "🎁 OUVERT — commandez maintenant" : "✔ Prêt — ouverture dimanche 16h–18h";
+else stTxt = cnt + " / " + SUNDAY_GOAL + " commandes livrées cette semaine";
+$("profSundayState").textContent = stTxt;
 }
 let pendingConfirm = null;
 function confirmDialog(t, m, a){
@@ -1649,35 +1394,103 @@ if(e.target.id === "modalConfirm"){ $("modalConfirm").classList.remove("on"); pe
 };
 $("confirmCancel").onclick = () => { $("modalConfirm").classList.remove("on"); pendingConfirm = null; };
 $("confirmOk").onclick = async () => { const f = pendingConfirm; $("modalConfirm").classList.remove("on"); f && await f(); };
+let bannerTimer = null;
+function renderSundayBanner(force = false){
+const banner = $("sundayBanner"), inner = $("sundayInner");
+const title = $("sundayTitle"), sub = $("sundaySub"), bar = $("sundayBar");
+if(!state.profile) return;
+const s = state.profile.sunday || {count:0, goal:SUNDAY_GOAL, eligible:false, rewardUsed:false};
+const cnt = Math.min(SUNDAY_GOAL, s.count || 0);
+const d = lubNow();
+const day = d.getDay(), h = d.getHours(), m = d.getMinutes();
+inner.classList.remove("ready","open","off");
+let txt = "", txtSub = "", visible = false;
+if(s.rewardUsed){
+txt = "Dimanche utilisé";
+txtSub = "Reprenez lundi 7h30";
+inner.classList.add("off");
+visible = true;
+} else if(day === 0 && h >= SUNDAY_WINDOW_START_HOUR && h < SUNDAY_WINDOW_END_HOUR){
+if(cnt >= SUNDAY_GOAL){
+txt = "🎁 Dimanche OUVERT";
+txtSub = "Commandez maintenant · 10 000 FC + livraison 0 FC";
+inner.classList.add("open");
+visible = true;
+} else {
+txt = "🎁 Dimanche RAPIDOFLY";
+txtSub = cnt + "/" + SUNDAY_GOAL + " cette semaine — revenez lundi";
+inner.classList.add("off");
+visible = true;
+}
+} else if(day === 0 && h >= SUNDAY_WINDOW_END_HOUR){
+txt = "⏰ Dimanche terminé";
+txtSub = "Reprise lundi 7h30";
+inner.classList.add("off");
+visible = true;
+} else if(day === 0 && h < SUNDAY_WINDOW_START_HOUR){
+if(cnt >= SUNDAY_GOAL){
+const mins = (SUNDAY_WINDOW_START_HOUR - h) * 60 - m;
+txt = "✔ Prêt pour dimanche";
+txtSub = "Ouverture dans " + Math.floor(mins / 60) + "h" + String(mins % 60).padStart(2, "0");
+inner.classList.add("ready");
+visible = true;
+} else {
+txt = "Dimanche RAPIDOFLY";
+txtSub = cnt + "/" + SUNDAY_GOAL + " — encore " + (SUNDAY_GOAL - cnt) + " avant 16h";
+inner.classList.add("off");
+visible = true;
+}
+} else if(day === 6 && (h > SUNDAY_COUNT_END_HOUR || (h === SUNDAY_COUNT_END_HOUR && m > 0))){
+if(cnt >= SUNDAY_GOAL){
+txt = "✔ Prêt pour dimanche";
+txtSub = "Ouverture dimanche 16h–18h";
+inner.classList.add("ready");
+} else {
+txt = "⏰ Trop tard cette semaine";
+txtSub = "Reprenez lundi 7h30";
+inner.classList.add("off");
+}
+visible = true;
+} else {
+if(cnt >= SUNDAY_GOAL){
+txt = "✔ Prêt pour dimanche";
+txtSub = "Ouverture dimanche 16h–18h";
+inner.classList.add("ready");
+} else {
+txt = "Dimanche RAPIDOFLY";
+txtSub = cnt + "/" + SUNDAY_GOAL + " · encore " + (SUNDAY_GOAL - cnt) + " pour gagner 10 000 FC";
+}
+visible = true;
+}
+title.textContent = txt;
+sub.textContent = txtSub;
+bar.style.width = (cnt / SUNDAY_GOAL * 100) + "%";
+if(!visible){ banner.classList.remove("on"); return; }
+banner.classList.add("on");
+if(!inner.classList.contains("open")){
+clearTimeout(bannerTimer);
+bannerTimer = setTimeout(() => banner.classList.remove("on"), 4000);
+}
+}
+function showBannerBriefly(){
+const banner = $("sundayBanner");
+if(!banner) return;
+banner.classList.remove("on");
+void banner.offsetWidth;
+renderSundayBanner();
+}
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b => {
 b.onclick = () => {
 document.querySelectorAll(".nav-btn[data-tab]").forEach(x => x.classList.remove("on"));
 b.classList.add("on");
-["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== b.dataset.tab));
-b.dataset.tab === "champions" && (renderChampions(), renderWMAccess());
+["shop","orders","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== b.dataset.tab));
 b.dataset.tab === "profile" && renderProfile();
+if(b.dataset.tab === "shop") showBannerBriefly();
 $("mainScroll").scrollTop = 0;
 };
 });
 $("cartPill").onclick = () => { state.cartStep = 1; state.editing = null; openCart(); };
 $("cartBackBtn").onclick = () => { if(state.cartStep === 2 && !state.editing){ state.cartStep = 1; renderCart(); } else closeCart(); };
-$("wmBackBtn").onclick = () => $("wmFull").classList.remove("on");
-$("wmAccessCard").onclick = () => { $("wmFull").classList.add("on"); renderWMAccess(); };
-$("wmExitBtn").onclick = () => {
-$("wmFull").classList.remove("on");
-state.wmCat = "all";
-document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
-document.querySelector('.nav-btn[data-tab="shop"]')?.classList.add("on");
-["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "shop"));
-$("mainScroll").scrollTop = 0;
-};
-$("openChampFromProfile").onclick = () => {
-document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
-document.querySelector('.nav-btn[data-tab="champions"]')?.classList.add("on");
-["shop","orders","champions","profile"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "champions"));
-renderChampions(); renderWMAccess();
-$("mainScroll").scrollTop = 0;
-};
 $("editPhoneBtn").onclick = () => {
 $("inNewPhone").value = (state.profile?.phone || "").replace(/^0/, "").replace(/^243/, "");
 $("phErr").textContent = "";
@@ -1770,7 +1583,7 @@ h >= 18 && h < 23 ? "Bonsoir" :
 const firstName = state.profile?.firstName || state.profile?.name || "";
 iaPush({
 role: "ai",
-text: `${greeting}${firstName ? " " + firstName : ""}, je suis l'assistant RAPIDOFLY. Posez votre question sur les produits, la livraison, votre commande, les concours ou le parrainage.`
+text: `${greeting}${firstName ? " " + firstName : ""}, je suis l'assistant RAPIDOFLY. Posez votre question sur les produits, la livraison, votre commande ou le parrainage.`
 }, false);
 }
 async function iaSend(){
@@ -1877,6 +1690,7 @@ toast("En ligne", "Connexion rétablie");
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("dblclick", e => e.preventDefault(), {passive:false});
 document.addEventListener("selectstart", e => { /INPUT|TEXTAREA/.test(e.target.tagName) || e.preventDefault(); });
+setInterval(() => { renderSundayBanner(false); }, 60000);
 window.__rapidoReady = true;
 (async function init(){
 try{
@@ -1892,9 +1706,7 @@ await loadProfile();
 state.profile = { ...user, ...(state.profile || {}) };
 const loadAll = Promise.all([
 loadProducts(),
-loadOrders(),
-loadWinnerProducts(),
-loadWinnerOrders()
+loadOrders()
 ]);
 const timeout = new Promise(r => setTimeout(() => r("timeout"), 20000));
 await Promise.race([loadAll, timeout]);
@@ -1903,9 +1715,8 @@ updateCartPill();
 renderChips();
 renderShop();
 renderOrders();
-renderChampions();
-renderWMAccess();
 renderProfile();
+setTimeout(showBannerBriefly, 400);
 }catch(e){
 state.loading = false;
 renderChips();

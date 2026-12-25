@@ -7,9 +7,12 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#050b1a">
-<title>RAPIDOFLY — Connexion & Inscription</title>
+<title>RAPIDOF — Connexion & Inscription</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="https://www.netubex.com/rapfavicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Allura&family=Sacramento&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#050b1a;
@@ -76,8 +79,27 @@ input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,
 .hero-glow{position:absolute;top:2px;right:2px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,0,.55) 0%,rgba(255,120,0,.18) 55%,rgba(255,120,0,0) 75%);z-index:2;pointer-events:none}
 .auth-brand{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
 .auth-brand img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(255,140,0,.35))}
-.brand-word{font-size:23px;font-weight:900;letter-spacing:.6px;line-height:1;font-style:italic;text-transform:uppercase;color:#fff}
-.brand-word span{background:linear-gradient(180deg,#ffc233,#ff6a00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ===== RAPIDOF style écriture manuscrite professionnelle ===== */
+.brand-word{
+  font-family:'Great Vibes','Dancing Script','Sacramento',cursive;
+  font-size:38px;
+  font-weight:400;
+  letter-spacing:1.2px;
+  line-height:1;
+  text-transform:none;
+  color:#fff;
+  transform:skewX(-4deg);
+  text-shadow:0 1px 0 rgba(0,0,0,.35), 0 3px 10px rgba(255,140,0,.25);
+  padding:2px 6px 0;
+}
+.brand-word span{
+  background:linear-gradient(180deg,#ffc233,#ff6a00);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:none;
+}
 
 .auth-title{font-size:25px;font-weight:900;text-align:center;margin-top:4px;letter-spacing:-.3px;line-height:1.15}
 .auth-title em{font-style:normal;background:linear-gradient(180deg,#ffc233,#ff6a00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -166,18 +188,19 @@ body[data-mode="login"] .hero-human,
 body[data-mode="login"] .hero-glow{width:140px;max-height:190px;opacity:.96}
 body[data-mode="login"] .auth-hero{min-height:178px}
 body[data-mode="login"] .auth-brand img{width:78px;height:78px}
-body[data-mode="login"] .brand-word{font-size:27px}
+body[data-mode="login"] .brand-word{font-size:44px}
 
 @media (max-width:360px){
   .hero-human{width:126px}
   .auth-title{font-size:22px}
   .auth-card{padding-left:16px;padding-right:16px}
+  .brand-word{font-size:32px}
 }
 @media (max-height:700px){
   .auth-hero{min-height:140px}
   .hero-human{width:128px;max-height:170px}
   .auth-brand img{width:52px;height:52px}
-  .brand-word{font-size:20px}
+  .brand-word{font-size:30px}
   .auth-title{font-size:21px}
   .field{margin-bottom:10px}
 }
@@ -194,15 +217,15 @@ body[data-mode="login"] .brand-word{font-size:27px}
   <div class="auth-card">
     <div class="auth-hero">
       <div class="hero-glow"></div>
-      <img class="hero-human" src="https://florygesco.github.io/flyora-im/inscricon.png" alt="Livreur RAPIDOFLY" loading="eager" decoding="async" fetchpriority="high">
+      <img class="hero-human" id="heroHuman" src="https://florygesco.github.io/flyora-im/inscricon.png" alt="Livreur RAPIDOF" loading="eager" decoding="async" fetchpriority="high">
       <div class="auth-brand">
-        <img src="https://www.netubex.com/rapfavicon.ico" alt="RAPIDOFLY" loading="eager" decoding="async">
-        <div class="brand-word">RAPIDO<span>FLY</span></div>
+        <img id="brandLogo" src="https://www.netubex.com/rapfavicon.ico" alt="RAPIDOF" loading="eager" decoding="async">
+        <div class="brand-word">RAPIDOF</div>
       </div>
     </div>
 
     <h2 class="auth-title" id="authTitle">Bienvenue !</h2>
-    <p class="auth-sub" id="authSubtitle">Connectez-vous à votre compte RAPIDOFLY</p>
+    <p class="auth-sub" id="authSubtitle">Connectez-vous à votre compte RAPIDOF</p>
 
     <div class="auth-tabs" role="tablist">
       <button type="button" class="auth-tab on" id="loginTab">
@@ -293,7 +316,7 @@ body[data-mode="login"] .brand-word{font-size:27px}
     </form>
 
     <div class="err" id="authError" aria-live="polite"></div>
-    <p class="auth-foot">RAPIDOFLY · Solution sécurisée</p>
+    <p class="auth-foot">RAPIDOF · Solution sécurisée</p>
   </div>
 </div>
 
@@ -336,6 +359,71 @@ body[data-mode="login"] .brand-word{font-size:27px}
 </div>
 
 <script>
+/* ============================================================
+   CACHE DES IMAGES & LOGO (localStorage + Cache API)
+   Évite de recharger les images à chaque visite
+   ============================================================ */
+const IMG_CACHE_KEY = "rapidof_img_cache_v1";
+const IMG_URLS = {
+  hero:  "https://florygesco.github.io/flyora-im/inscricon.png",
+  logo:  "https://www.netubex.com/rapfavicon.ico"
+};
+
+function getImgCache(){
+  try{ return JSON.parse(localStorage.getItem(IMG_CACHE_KEY)||"{}") }
+  catch{ return {} }
+}
+function saveImgCache(obj){
+  try{ localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(obj)) }catch{}
+}
+
+async function cacheAndSetImage(el, url, key){
+  if(!el) return;
+  const cache = getImgCache();
+
+  // 1) Si déjà en cache localStorage → affichage instantané
+  if(cache[key]){
+    el.src = cache[key];
+  }else{
+    el.src = url;
+  }
+
+  // 2) Cache API (si supporté) → récupération offline / rapide
+  try{
+    if("caches" in window){
+      const c = await caches.open("rapidof-images-v1");
+      let resp = await c.match(url);
+      if(!resp){
+        resp = await fetch(url, {mode:"cors", cache:"force-cache"});
+        if(resp && resp.ok) await c.put(url, resp.clone());
+      }
+      if(resp && resp.ok){
+        const blob = await resp.blob();
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          if(typeof dataUrl === "string" && dataUrl.startsWith("data:")){
+            el.src = dataUrl;
+            const c2 = getImgCache();
+            c2[key] = dataUrl;
+            saveImgCache(c2);
+          }
+        };
+        reader.readAsDataURL(blob);
+      }
+    }
+  }catch(e){ /* silencieux : fallback = URL directe */ }
+}
+
+/* Application au chargement */
+(function initCachedImages(){
+  cacheAndSetImage(document.getElementById("heroHuman"), IMG_URLS.hero, "hero");
+  cacheAndSetImage(document.getElementById("brandLogo"), IMG_URLS.logo, "logo");
+})();
+
+/* ============================================================
+   LOGIQUE AUTH
+   ============================================================ */
 const $=id=>document.getElementById(id),
   loginForm=$("loginForm"),
   registerForm=$("registerForm"),
@@ -354,8 +442,8 @@ function showAuth(mode){
   registerForm.classList.toggle("hidden",!isReg);
   $("authTitle").innerHTML=isReg?"Créer <em>un compte</em>":"Bienvenue !";
   $("authSubtitle").textContent=isReg
-    ?"Rejoignez RAPIDOFLY dès maintenant"
-    :"Connectez-vous à votre compte RAPIDOFLY";
+    ?"Rejoignez RAPIDOF dès maintenant"
+    :"Connectez-vous à votre compte RAPIDOF";
   loginTab.classList.toggle("on",!isReg);
   registerTab.classList.toggle("on",isReg);
   authError.textContent="";
@@ -408,7 +496,7 @@ $("forgotSubmit").addEventListener("click",()=>{
   }
 
   forgotError.textContent="";
-  const motif=`Bonjour, je souhaite réinitialiser mon mot de passe RAPIDOFLY.\nPrénom : ${name}\nNuméro : +243 ${phone}`;
+  const motif=`Bonjour, je souhaite réinitialiser mon mot de passe RAPIDOF.\nPrénom : ${name}\nNuméro : +243 ${phone}`;
   const encoded=encodeURIComponent(motif);
 
   const waApp = `whatsapp://send?phone=${WA_NUMBER}&text=${encoded}`;

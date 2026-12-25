@@ -1,9 +1,9 @@
 const COOKIE_NAME = "rapidofly_session";
 const PBKDF2_ITERATIONS = 100000;
 const COOKIE_MAX_AGE = 34560000;
-const MIN_ORDER = 10000;
-const DELIVERY_STD = 3500;
-const DELIVERY_PROMO = 3000;
+const MIN_ORDER = 5000;
+const DELIVERY_STD = 3000;
+const DELIVERY_PROMO = 2500;
 const MAX_CODE_ATTEMPTS = 5;
 const COMMISSION_FOURNISSEUR = 0.10;
 const CAMP_RATE_USD = 1;
@@ -11,8 +11,7 @@ const TIERS = [
   { id: "nouveau", plafond: 20000,   min: 0   },
   { id: "ancien",  plafond: 35000,   min: 20  },
   { id: "fidele",  plafond: 50000,   min: 50  },
-  { id: "pro",     plafond: 100000,  min: 100 },
-  { id: "vip",     plafond: 1000000, min: 200 }
+  { id: "pro",     plafond: 100000,  min: 100 }
 ];
 const STAFF_ROLES = ["gerant", "approvisionneur", "livreur"];
 

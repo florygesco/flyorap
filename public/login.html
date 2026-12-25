@@ -10,9 +10,6 @@
 <title>RAPIDOF — Connexion & Inscription</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="https://www.netubex.com/rapfavicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Allura&family=Sacramento&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#050b1a;
@@ -80,25 +77,15 @@ input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,
 .auth-brand{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
 .auth-brand img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(255,140,0,.35))}
 
-/* ===== RAPIDOF style écriture manuscrite professionnelle ===== */
 .brand-word{
-  font-family:'Great Vibes','Dancing Script','Sacramento',cursive;
-  font-size:38px;
-  font-weight:400;
-  letter-spacing:1.2px;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:.6px;
   line-height:1;
-  text-transform:none;
+  font-style:italic;
+  text-transform:uppercase;
   color:#fff;
-  transform:skewX(-4deg);
-  text-shadow:0 1px 0 rgba(0,0,0,.35), 0 3px 10px rgba(255,140,0,.25);
-  padding:2px 6px 0;
-}
-.brand-word span{
-  background:linear-gradient(180deg,#ffc233,#ff6a00);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
-  text-shadow:none;
 }
 
 .auth-title{font-size:25px;font-weight:900;text-align:center;margin-top:4px;letter-spacing:-.3px;line-height:1.15}
@@ -188,19 +175,29 @@ body[data-mode="login"] .hero-human,
 body[data-mode="login"] .hero-glow{width:140px;max-height:190px;opacity:.96}
 body[data-mode="login"] .auth-hero{min-height:178px}
 body[data-mode="login"] .auth-brand img{width:78px;height:78px}
-body[data-mode="login"] .brand-word{font-size:44px}
+body[data-mode="login"] .brand-word{font-size:27px}
+
+.bot-field{
+  position:absolute!important;
+  left:-9999px!important;
+  top:auto!important;
+  width:1px!important;
+  height:1px!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  overflow:hidden!important;
+}
 
 @media (max-width:360px){
   .hero-human{width:126px}
   .auth-title{font-size:22px}
   .auth-card{padding-left:16px;padding-right:16px}
-  .brand-word{font-size:32px}
 }
 @media (max-height:700px){
   .auth-hero{min-height:140px}
   .hero-human{width:128px;max-height:170px}
   .auth-brand img{width:52px;height:52px}
-  .brand-word{font-size:30px}
+  .brand-word{font-size:20px}
   .auth-title{font-size:21px}
   .field{margin-bottom:10px}
 }
@@ -239,6 +236,11 @@ body[data-mode="login"] .brand-word{font-size:44px}
     </div>
 
     <form id="loginForm" novalidate>
+      <div class="bot-field" aria-hidden="true">
+        <input id="botLoginA" type="text" name="website" tabindex="-1" autocomplete="off">
+        <input id="botLoginB" type="email" name="email" tabindex="-1" autocomplete="off">
+      </div>
+
       <div class="field">
         <label class="field-label" for="loginPhone">
           <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></span>
@@ -273,6 +275,11 @@ body[data-mode="login"] .brand-word{font-size:44px}
     </form>
 
     <form id="registerForm" class="hidden" novalidate>
+      <div class="bot-field" aria-hidden="true">
+        <input id="botRegA" type="text" name="website" tabindex="-1" autocomplete="off">
+        <input id="botRegB" type="email" name="email" tabindex="-1" autocomplete="off">
+      </div>
+
       <div class="field">
         <label class="field-label" for="regFirstName">
           <span class="label-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
@@ -359,71 +366,45 @@ body[data-mode="login"] .brand-word{font-size:44px}
 </div>
 
 <script>
-/* ============================================================
-   CACHE DES IMAGES & LOGO (localStorage + Cache API)
-   Évite de recharger les images à chaque visite
-   ============================================================ */
-const IMG_CACHE_KEY = "rapidof_img_cache_v1";
-const IMG_URLS = {
-  hero:  "https://florygesco.github.io/flyora-im/inscricon.png",
-  logo:  "https://www.netubex.com/rapfavicon.ico"
-};
+const IMG_CACHE_KEY="rapidof_img_cache_v1";
+const IMG_URLS={hero:"https://florygesco.github.io/flyora-im/inscricon.png",logo:"https://www.netubex.com/rapfavicon.ico"};
 
-function getImgCache(){
-  try{ return JSON.parse(localStorage.getItem(IMG_CACHE_KEY)||"{}") }
-  catch{ return {} }
-}
-function saveImgCache(obj){
-  try{ localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(obj)) }catch{}
-}
+function getImgCache(){try{return JSON.parse(localStorage.getItem(IMG_CACHE_KEY)||"{}")}catch{return{}}}
+function saveImgCache(o){try{localStorage.setItem(IMG_CACHE_KEY,JSON.stringify(o))}catch{}}
 
-async function cacheAndSetImage(el, url, key){
-  if(!el) return;
-  const cache = getImgCache();
-
-  // 1) Si déjà en cache localStorage → affichage instantané
-  if(cache[key]){
-    el.src = cache[key];
-  }else{
-    el.src = url;
-  }
-
-  // 2) Cache API (si supporté) → récupération offline / rapide
+async function cacheAndSetImage(el,url,key){
+  if(!el)return;
+  const cache=getImgCache();
+  el.src=cache[key]?cache[key]:url;
   try{
     if("caches" in window){
-      const c = await caches.open("rapidof-images-v1");
-      let resp = await c.match(url);
+      const c=await caches.open("rapidof-images-v1");
+      let resp=await c.match(url);
       if(!resp){
-        resp = await fetch(url, {mode:"cors", cache:"force-cache"});
-        if(resp && resp.ok) await c.put(url, resp.clone());
+        resp=await fetch(url,{mode:"cors",cache:"force-cache"});
+        if(resp&&resp.ok)await c.put(url,resp.clone());
       }
-      if(resp && resp.ok){
-        const blob = await resp.blob();
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = reader.result;
-          if(typeof dataUrl === "string" && dataUrl.startsWith("data:")){
-            el.src = dataUrl;
-            const c2 = getImgCache();
-            c2[key] = dataUrl;
+      if(resp&&resp.ok){
+        const blob=await resp.blob();
+        const reader=new FileReader();
+        reader.onload=()=>{
+          const d=reader.result;
+          if(typeof d==="string"&&d.startsWith("data:")){
+            el.src=d;
+            const c2=getImgCache();
+            c2[key]=d;
             saveImgCache(c2);
           }
         };
         reader.readAsDataURL(blob);
       }
     }
-  }catch(e){ /* silencieux : fallback = URL directe */ }
+  }catch(e){}
 }
 
-/* Application au chargement */
-(function initCachedImages(){
-  cacheAndSetImage(document.getElementById("heroHuman"), IMG_URLS.hero, "hero");
-  cacheAndSetImage(document.getElementById("brandLogo"), IMG_URLS.logo, "logo");
-})();
+cacheAndSetImage(document.getElementById("heroHuman"),IMG_URLS.hero,"hero");
+cacheAndSetImage(document.getElementById("brandLogo"),IMG_URLS.logo,"logo");
 
-/* ============================================================
-   LOGIQUE AUTH
-   ============================================================ */
 const $=id=>document.getElementById(id),
   loginForm=$("loginForm"),
   registerForm=$("registerForm"),
@@ -433,7 +414,7 @@ const $=id=>document.getElementById(id),
   forgotModal=$("forgotModal"),
   forgotError=$("forgotError");
 
-const WA_NUMBER = atob("MjQzODQ1MDQ4NDEy");
+const WA_NUMBER=atob("MjQzODQ1MDQ4NDEy");
 
 function showAuth(mode){
   const isReg=mode==="register";
@@ -485,38 +466,30 @@ $("forgotPhone").addEventListener("input",e=>{
 $("forgotSubmit").addEventListener("click",()=>{
   const name=$("forgotName").value.trim();
   const phone=$("forgotPhone").value.trim();
-
-  if(name.length<2){
-    forgotError.textContent="Entrez le prénom du compte (2 caractères minimum).";
-    return;
-  }
-  if(!/^[0-9]{9}$/.test(phone)){
-    forgotError.textContent="Entrez les 9 chiffres du numéro du compte.";
-    return;
-  }
-
+  if(name.length<2){forgotError.textContent="Entrez le prénom du compte (2 caractères minimum).";return;}
+  if(!/^[0-9]{9}$/.test(phone)){forgotError.textContent="Entrez les 9 chiffres du numéro du compte.";return;}
   forgotError.textContent="";
   const motif=`Bonjour, je souhaite réinitialiser mon mot de passe RAPIDOF.\nPrénom : ${name}\nNuméro : +243 ${phone}`;
   const encoded=encodeURIComponent(motif);
-
-  const waApp = `whatsapp://send?phone=${WA_NUMBER}&text=${encoded}`;
-  const waWeb = `https://wa.me/${WA_NUMBER}?text=${encoded}`;
-
+  const waApp=`whatsapp://send?phone=${WA_NUMBER}&text=${encoded}`;
+  const waWeb=`https://wa.me/${WA_NUMBER}?text=${encoded}`;
   let hidden=false;
   const onHide=()=>{hidden=true};
   document.addEventListener("visibilitychange",onHide,{once:true});
-
   window.location.href=waApp;
-
   setTimeout(()=>{
     document.removeEventListener("visibilitychange",onHide);
-    if(!hidden && !document.hidden){
-      window.location.href=waWeb;
-    }
+    if(!hidden&&!document.hidden){window.location.href=waWeb;}
   },900);
 });
 
 function goToApp(){window.location.replace("/")}
+
+function botFilled(form){
+  const a=form.querySelector('input[name="website"]');
+  const b=form.querySelector('input[name="email"]');
+  return (a&&a.value.trim()!=="")||(b&&b.value.trim()!=="");
+}
 
 async function submitAuth(endpoint,data,form){
   const b=form.querySelector("button[type=submit]");
@@ -547,6 +520,7 @@ const validatePhone=p=>/^[0-9]{9}$/.test(p);
 
 registerForm.addEventListener("submit",e=>{
   e.preventDefault();
+  if(botFilled(registerForm)){authError.textContent="Requête invalide.";return;}
   const f=$("regFirstName").value.trim(),
         p=$("regPhone").value.trim(),
         pw=$("regPassword").value;
@@ -558,6 +532,7 @@ registerForm.addEventListener("submit",e=>{
 
 loginForm.addEventListener("submit",e=>{
   e.preventDefault();
+  if(botFilled(loginForm)){authError.textContent="Requête invalide.";return;}
   const p=$("loginPhone").value.trim(),
         pw=$("loginPassword").value;
   if(!validatePhone(p))return void(authError.textContent="Entrez les 9 chiffres de votre numéro RDC.");
@@ -576,7 +551,7 @@ loginForm.addEventListener("submit",e=>{
     const r=await fetch("/api/auth/me",{credentials:"same-origin"}),
           d=await r.json();
     if(r.ok&&d.authenticated)goToApp();
-  }catch(e){console.error(e)}
+  }catch(e){}
 })();
 
 showAuth("login");

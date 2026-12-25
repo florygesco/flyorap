@@ -10,6 +10,11 @@
 <title>RAPIDOF — Connexion & Inscription</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="https://www.netubex.com/rapfavicon.ico">
+<link rel="preconnect" href="https://api.publit.io" crossorigin>
+<link rel="preconnect" href="https://FloryNgenda.publit.io" crossorigin>
+<link rel="dns-prefetch" href="https://florygesco.github.io">
+<link rel="dns-prefetch" href="https://www.netubex.com">
+<link rel="dns-prefetch" href="https://upload.wikimedia.org">
 <style>
 :root{
   --bg:#050b1a;
@@ -93,9 +98,29 @@ input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,
 .auth-sub{font-size:12.5px;color:var(--mut);text-align:center;margin-top:5px;margin-bottom:14px;font-weight:500}
 
 .auth-tabs{display:flex;position:relative;background:rgba(8,16,36,.92);padding:5px;border-radius:99px;margin-bottom:16px;border:1.5px solid var(--line-soft)}
-.auth-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border-radius:99px;font-weight:800;font-size:14px;color:#cbd5e1}
+.auth-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border-radius:99px;font-weight:800;font-size:14px;color:#cbd5e1;transition:color .25s ease}
 .auth-tab svg{width:18px;height:18px;flex:none}
 .auth-tab.on{background:linear-gradient(135deg,var(--orange1) 0%,var(--orange2) 100%);color:#fff;box-shadow:0 4px 14px rgba(255,120,0,.35)}
+
+.form-slide{
+  position:relative;
+  overflow:hidden;
+}
+.form-slide .slide-pane{
+  width:100%;
+  animation:slideIn .32s cubic-bezier(.22,.9,.3,1) both;
+}
+@keyframes slideIn{
+  from{opacity:0;transform:translateX(28px)}
+  to{opacity:1;transform:translateX(0)}
+}
+.form-slide.from-left .slide-pane{
+  animation:slideInLeft .32s cubic-bezier(.22,.9,.3,1) both;
+}
+@keyframes slideInLeft{
+  from{opacity:0;transform:translateX(-28px)}
+  to{opacity:1;transform:translateX(0)}
+}
 
 .field{margin-bottom:13px}
 .field-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900;color:#e2e8f0;text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px;padding-left:2px}
@@ -201,10 +226,88 @@ body[data-mode="login"] .brand-word{font-size:27px}
   overflow:hidden!important;
 }
 
+.avatar-picker{
+  display:flex;align-items:center;gap:14px;
+  background:var(--field);
+  border:1.5px solid var(--line);
+  border-radius:16px;
+  padding:12px;
+}
+.avatar-preview{
+  width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange1),var(--orange2));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:900;font-size:26px;
+  overflow:hidden;flex:none;
+  box-shadow:0 4px 12px rgba(255,120,0,.35);
+  position:relative;
+}
+.avatar-preview img{width:100%;height:100%;object-fit:cover}
+.avatar-actions{flex:1;display:flex;flex-direction:column;gap:6px}
+.avatar-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 12px;border-radius:12px;
+  background:rgba(255,145,0,.14);
+  color:#ffb300;font-weight:800;font-size:13px;
+  border:1.5px solid rgba(255,145,0,.4);
+}
+.avatar-btn:active{transform:scale(.97)}
+.avatar-btn svg{width:16px;height:16px;stroke:#ffb300;fill:none;stroke-width:2}
+.avatar-hint{font-size:11px;color:var(--mut);font-weight:600;text-align:center}
+.avatar-status{font-size:11px;font-weight:700;text-align:center;min-height:14px}
+.avatar-status.ok{color:#86efac}
+.avatar-status.err{color:#fca5a5}
+.avatar-status.loading{color:#93c5fd}
+
+.offline-banner{
+  position:fixed;top:0;left:0;right:0;z-index:600;
+  background:linear-gradient(135deg,#dc2626,#991b1b);
+  color:#fff;font-weight:800;font-size:13px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  text-align:center;
+  transform:translateY(-100%);transition:transform .3s ease;
+}
+.offline-banner.on{transform:translateY(0)}
+.offline-banner button{
+  background:rgba(255,255,255,.2);
+  padding:6px 12px;border-radius:99px;
+  font-weight:800;font-size:12px;color:#fff;
+}
+.offline-banner svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2}
+
+.help-fab{
+  position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));
+  z-index:400;
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,#25d366 0%,#128c7e 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(18,140,126,.5);
+  animation:fabPulse 2.4s ease-in-out infinite;
+}
+.help-fab svg{width:30px;height:30px;fill:#fff}
+@keyframes fabPulse{
+  0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(18,140,126,.5)}
+  50%{transform:scale(1.06);box-shadow:0 10px 30px rgba(18,140,126,.7)}
+}
+.help-fab:active{transform:scale(.94)}
+.help-fab-label{
+  position:absolute;right:70px;top:50%;transform:translateY(-50%);
+  background:rgba(5,11,26,.95);
+  border:1.5px solid rgba(37,211,102,.5);
+  color:#fff;font-weight:800;font-size:12px;
+  padding:8px 12px;border-radius:99px;
+  white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .25s ease;
+}
+.help-fab:hover .help-fab-label,.help-fab:focus .help-fab-label{opacity:1}
+@media (hover:none){.help-fab-label{display:none}}
+
 @media (max-width:360px){
   .hero-human{width:126px}
   .auth-title{font-size:22px}
   .auth-card{padding-left:16px;padding-right:16px}
+  .avatar-preview{width:56px;height:56px;font-size:22px}
 }
 @media (max-height:700px){
   .auth-hero{min-height:140px}
@@ -217,6 +320,12 @@ body[data-mode="login"] .brand-word{font-size:27px}
 </style>
 </head>
 <body data-mode="login">
+
+<div class="offline-banner" id="offlineBanner" aria-live="polite">
+  <svg viewBox="0 0 24 24"><path d="M1 1l22 22"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+  <span>Pas de connexion internet</span>
+  <button type="button" id="offlineRetry">Réessayer</button>
+</div>
 
 <div id="authView">
   <div class="corner corner-tl"></div>
@@ -248,93 +357,122 @@ body[data-mode="login"] .brand-word{font-size:27px}
       </button>
     </div>
 
-    <form id="loginForm" novalidate>
-      <div class="bot-field" aria-hidden="true">
-        <input id="botLoginA" type="text" name="website" tabindex="-1" autocomplete="off">
-        <input id="botLoginB" type="email" name="email" tabindex="-1" autocomplete="off">
-      </div>
+    <div class="form-slide" id="formSlide">
+      <div class="slide-pane">
+        <form id="loginForm" novalidate>
+          <div class="bot-field" aria-hidden="true">
+            <input id="botLoginA" type="text" name="website" tabindex="-1" autocomplete="off">
+            <input id="botLoginB" type="email" name="email" tabindex="-1" autocomplete="off">
+          </div>
 
-      <div class="field">
-        <label class="field-label" for="loginPhone">
-          <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></span>
-          Numéro de téléphone
-        </label>
-        <div class="phone-box">
-          <span class="phone-pfx">+243 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
-          <input id="loginPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="XXXXXXXXX" autocomplete="tel-national" required>
-        </div>
-      </div>
+          <div class="field">
+            <label class="field-label" for="loginPhone">
+              <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></span>
+              Numéro de téléphone
+            </label>
+            <div class="phone-box">
+              <span class="phone-pfx">+243 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+              <input id="loginPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="XXXXXXXXX" autocomplete="tel-national" required>
+            </div>
+          </div>
 
-      <div class="field">
-        <label class="field-label" for="loginPassword">
-          <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
-          Mot de passe
-        </label>
-        <div class="input-wrap has-eye">
-          <svg class="input-ico" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <input id="loginPassword" type="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
-          <button type="button" class="eye-btn" data-eye="loginPassword" aria-label="Afficher le mot de passe">
-            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+          <div class="field">
+            <label class="field-label" for="loginPassword">
+              <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+              Mot de passe
+            </label>
+            <div class="input-wrap has-eye">
+              <svg class="input-ico" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input id="loginPassword" type="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
+              <button type="button" class="eye-btn" data-eye="loginPassword" aria-label="Afficher le mot de passe">
+                <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="forgot-link" id="forgotOpen">Mot de passe oublié ?</button>
+
+          <button class="auth-btn" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="11 8 15 12 11 16"/><line x1="8" y1="12" x2="15" y2="12"/></svg>
+            Se connecter
           </button>
-        </div>
+        </form>
       </div>
+    </div>
 
-      <button type="button" class="forgot-link" id="forgotOpen">Mot de passe oublié ?</button>
+    <div class="form-slide hidden" id="registerSlide">
+      <div class="slide-pane">
+        <form id="registerForm" novalidate>
+          <div class="bot-field" aria-hidden="true">
+            <input id="botRegA" type="text" name="website" tabindex="-1" autocomplete="off">
+            <input id="botRegB" type="email" name="email" tabindex="-1" autocomplete="off">
+          </div>
 
-      <button class="auth-btn" type="submit">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="11 8 15 12 11 16"/><line x1="8" y1="12" x2="15" y2="12"/></svg>
-        Se connecter
-      </button>
-    </form>
+          <div class="field">
+            <label class="field-label">
+              <span class="label-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
+              Photo de profil (optionnel)
+            </label>
+            <div class="avatar-picker">
+              <div class="avatar-preview" id="avatarPreview">
+                <span id="avatarInitial">?</span>
+              </div>
+              <div class="avatar-actions">
+                <button type="button" class="avatar-btn" id="avatarPick">
+                  <svg viewBox="0 0 24 24"><path d="M4 16l4-4 4 4 6-6 4 4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                  Choisir une image
+                </button>
+                <div class="avatar-hint" id="avatarHint">Max 5 Mo · JPG, PNG, WebP</div>
+                <div class="avatar-status" id="avatarStatus"></div>
+              </div>
+              <input type="file" id="avatarInput" accept="image/*" class="hidden">
+            </div>
+          </div>
 
-    <form id="registerForm" class="hidden" novalidate>
-      <div class="bot-field" aria-hidden="true">
-        <input id="botRegA" type="text" name="website" tabindex="-1" autocomplete="off">
-        <input id="botRegB" type="email" name="email" tabindex="-1" autocomplete="off">
-      </div>
+          <div class="field">
+            <label class="field-label" for="regFirstName">
+              <span class="label-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
+              Votre prénom
+            </label>
+            <div class="input-wrap">
+              <svg class="input-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+              <input id="regFirstName" type="text" placeholder="Entrez votre prénom" autocomplete="given-name" required>
+            </div>
+          </div>
 
-      <div class="field">
-        <label class="field-label" for="regFirstName">
-          <span class="label-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
-          Votre prénom
-        </label>
-        <div class="input-wrap">
-          <svg class="input-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-          <input id="regFirstName" type="text" placeholder="Entrez votre prénom" autocomplete="given-name" required>
-        </div>
-      </div>
+          <div class="field">
+            <label class="field-label" for="regPhone">
+              <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></span>
+              Numéro de téléphone
+            </label>
+            <div class="phone-box">
+              <span class="phone-pfx">+243 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+              <input id="regPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="XXXXXXXXX" autocomplete="tel-national" required>
+              <span class="op-logo" id="regOpLogo" aria-hidden="true"></span>
+            </div>
+          </div>
 
-      <div class="field">
-        <label class="field-label" for="regPhone">
-          <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></span>
-          Numéro de téléphone
-        </label>
-        <div class="phone-box">
-          <span class="phone-pfx">+243 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
-          <input id="regPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="XXXXXXXXX" autocomplete="tel-national" required>
-          <span class="op-logo" id="regOpLogo" aria-hidden="true"></span>
-        </div>
-      </div>
+          <div class="field">
+            <label class="field-label" for="regPassword">
+              <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+              Créer un mot de passe
+            </label>
+            <div class="input-wrap has-eye">
+              <svg class="input-ico" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input id="regPassword" type="password" placeholder="Minimum 8 caractères" minlength="8" autocomplete="new-password" required>
+              <button type="button" class="eye-btn" data-eye="regPassword" aria-label="Afficher le mot de passe">
+                <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+              </button>
+            </div>
+          </div>
 
-      <div class="field">
-        <label class="field-label" for="regPassword">
-          <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
-          Créer un mot de passe
-        </label>
-        <div class="input-wrap has-eye">
-          <svg class="input-ico" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <input id="regPassword" type="password" placeholder="Minimum 8 caractères" minlength="8" autocomplete="new-password" required>
-          <button type="button" class="eye-btn" data-eye="regPassword" aria-label="Afficher le mot de passe">
-            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+          <button class="auth-btn" type="submit">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.87 0-7 1.79-7 4v1h14v-1c0-2.21-3.13-4-7-4Zm6-6V6h-2v2h-2v2h2v2h2v-2h2V8Z"/></svg>
+            Créer mon compte
           </button>
-        </div>
+        </form>
       </div>
-
-      <button class="auth-btn" type="submit">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.87 0-7 1.79-7 4v1h14v-1c0-2.21-3.13-4-7-4Zm6-6V6h-2v2h-2v2h2v2h2v-2h2V8Z"/></svg>
-        Créer mon compte
-      </button>
-    </form>
+    </div>
 
     <div class="err" id="authError" aria-live="polite"></div>
     <p class="auth-foot">RAPIDOF · Solution sécurisée</p>
@@ -379,7 +517,77 @@ body[data-mode="login"] .brand-word{font-size:27px}
   </div>
 </div>
 
+<a class="help-fab" href="https://wa.me/243845048412?text=Bonjour%20RAPIDOF%2C%20j%27ai%20besoin%20d%27aide" target="_blank" rel="noopener" aria-label="Besoin d'aide ?">
+  <span class="help-fab-label">Besoin d'aide ?</span>
+  <svg viewBox="0 0 32 32"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.1 1.6 5.9L4 29l8.4-1.6c1.7.9 3.6 1.4 5.6 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3Zm0 21.8c-1.7 0-3.4-.5-4.8-1.3l-.3-.2-5 1 1-4.8-.2-.3c-.9-1.5-1.4-3.2-1.4-5 0-5.4 4.4-9.8 9.8-9.8s9.8 4.4 9.8 9.8-4.4 9.6-9.9 9.6Zm5.4-7.3c-.3-.1-1.8-.9-2-.9s-.5-.1-.7.2-.8.9-.9 1.1-.3.2-.6.1c-1.6-.8-2.7-1.4-3.8-3.2-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.9 1.2 2.9.8 3.4.8s1.7-.7 2-1.4c.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.3Z"/></svg>
+</a>
+
 <script>
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("/sw.js").catch(()=>{});
+  });
+}
+
+const PUBLITIO_IMG_PRESET="cbnwpcbP";
+const PUBLITIO_IMG_UPLOAD="https://api.publit.io/v1/files/create/"+PUBLITIO_IMG_PRESET;
+const PUBLITIO_IMG_DOMAIN="FloryNgenda";
+const IMG_ANNONCE_MAX_MB=5;
+
+function uploadAnnonceToPublitio(file){
+  return new Promise(function(resolve,reject){
+    if(!file)return reject(new Error('Aucun fichier'));
+    if(!/^image\//.test(file.type))return reject(new Error('Format image requis'));
+    if(file.size>IMG_ANNONCE_MAX_MB*1024*1024)return reject(new Error('Image trop lourde'));
+    var xhr=new XMLHttpRequest();
+    var fd=new FormData();
+    fd.append('file',file);
+    xhr.onload=function(){
+      if(xhr.status<200||xhr.status>=300)return reject(new Error('Envoi refusé'));
+      try{
+        var raw=JSON.parse(xhr.responseText);
+        if(raw&&raw.success===false)return reject(new Error('Envoi refusé'));
+        var data=(raw&&raw.response)?raw.response:raw;
+        var pid=data.id||data.publitio_id||null;
+        var ext=(file.type==='image/png')?'png':(file.type==='image/webp')?'webp':'jpg';
+        var imageUrl=pid?('https://'+PUBLITIO_IMG_DOMAIN+'.publit.io/file/'+pid+'.'+ext):null;
+        if(!pid||!imageUrl)return reject(new Error('Réponse incomplète'));
+        resolve({publitioId:pid,imageUrl:imageUrl});
+      }catch(e){reject(new Error('Réponse invalide'));}
+    };
+    xhr.onerror=function(){reject(new Error('Erreur réseau'));};
+    xhr.open('POST',PUBLITIO_IMG_UPLOAD,true);
+    xhr.send(fd);
+  });
+}
+
+async function compressToWebP(file,maxDim){
+  maxDim=maxDim||800;
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      let w=img.width,h=img.height;
+      if(w>maxDim||h>maxDim){
+        const r=Math.min(maxDim/w,maxDim/h);
+        w=Math.round(w*r);h=Math.round(h*r);
+      }
+      const c=document.createElement("canvas");
+      c.width=w;c.height=h;
+      const ctx=c.getContext("2d");
+      ctx.drawImage(img,0,0,w,h);
+      c.toBlob(blob=>{
+        if(!blob){resolve(file);return;}
+        const out=new File([blob],(file.name||"photo").replace(/\.[^.]+$/,"")+".webp",{type:"image/webp"});
+        resolve(out);
+      },"image/webp",0.85);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);resolve(file);};
+    img.src=url;
+  });
+}
+
 const IMG_CACHE_KEY="rapidof_img_cache_v1";
 const IMG_URLS={hero:"https://florygesco.github.io/flyora-im/inscricon.png",logo:"https://www.netubex.com/rapfavicon.ico"};
 
@@ -445,6 +653,10 @@ async function loadOpLogo(op){
   return url;
 }
 
+function preloadOpLogos(){
+  Object.keys(OP_LOGOS).forEach(op=>{loadOpLogo(op);});
+}
+
 function getImgCache(){try{return JSON.parse(localStorage.getItem(IMG_CACHE_KEY)||"{}")}catch{return{}}}
 function saveImgCache(o){try{localStorage.setItem(IMG_CACHE_KEY,JSON.stringify(o))}catch{}}
 
@@ -480,6 +692,7 @@ async function cacheAndSetImage(el,url,key){
 
 cacheAndSetImage(document.getElementById("heroHuman"),IMG_URLS.hero,"hero");
 cacheAndSetImage(document.getElementById("brandLogo"),IMG_URLS.logo,"logo");
+preloadOpLogos();
 
 const $=id=>document.getElementById(id),
   loginForm=$("loginForm"),
@@ -489,9 +702,17 @@ const $=id=>document.getElementById(id),
   registerTab=$("registerTab"),
   forgotModal=$("forgotModal"),
   forgotError=$("forgotError"),
-  regOpLogo=$("regOpLogo");
+  regOpLogo=$("regOpLogo"),
+  formSlide=$("formSlide"),
+  registerSlide=$("registerSlide");
 
 const WA_NUMBER=atob("MjQzODQ1MDQ4NDEy");
+
+const MSG_NUM_INCORRECT="Numéro incorrect, veuillez vous inscrire avec un numéro valide.";
+
+let avatarFile=null;
+let avatarPreviewUrl=null;
+let avatarUploaded=null;
 
 function updateOpLogo(){
   const num=$("regPhone").value.trim();
@@ -508,11 +729,33 @@ function updateOpLogo(){
   });
 }
 
+function renderAvatarInitial(){
+  const initial=($("regFirstName").value.trim()[0]||"?").toUpperCase();
+  $("avatarInitial").textContent=initial;
+}
+
+function showForm(mode){
+  const isReg=mode==="register";
+  if(isReg){
+    loginForm.closest(".form-slide").classList.add("hidden");
+    registerSlide.classList.remove("hidden");
+    registerSlide.classList.remove("from-left");
+    registerSlide.querySelector(".slide-pane").style.animation="none";
+    void registerSlide.offsetWidth;
+    registerSlide.querySelector(".slide-pane").style.animation="";
+  }else{
+    registerSlide.classList.add("hidden");
+    loginForm.closest(".form-slide").classList.remove("hidden");
+    loginForm.closest(".form-slide").classList.remove("from-left");
+    loginForm.closest(".form-slide").querySelector(".slide-pane").style.animation="none";
+    void loginForm.closest(".form-slide").offsetWidth;
+    loginForm.closest(".form-slide").querySelector(".slide-pane").style.animation="";
+  }
+}
+
 function showAuth(mode){
   const isReg=mode==="register";
   document.body.dataset.mode=mode;
-  loginForm.classList.toggle("hidden",isReg);
-  registerForm.classList.toggle("hidden",!isReg);
   $("authTitle").innerHTML=isReg?"Créer <em>un compte</em>":"Bienvenue !";
   $("authSubtitle").textContent=isReg
     ?"Rejoignez RAPIDOF dès maintenant"
@@ -520,7 +763,8 @@ function showAuth(mode){
   loginTab.classList.toggle("on",!isReg);
   registerTab.classList.toggle("on",isReg);
   authError.textContent="";
-  if(isReg)updateOpLogo();
+  showForm(mode);
+  if(isReg){updateOpLogo();renderAvatarInitial();}
 }
 
 loginTab.addEventListener("click",()=>showAuth("login"));
@@ -535,6 +779,42 @@ document.querySelectorAll(".eye-btn").forEach(btn=>{
       ?'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/>'
       :'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><line x1="3" y1="3" x2="21" y2="21"/>';
   });
+});
+
+$("avatarPick").addEventListener("click",()=>{
+  $("avatarInput").click();
+});
+
+$("avatarInput").addEventListener("change",async e=>{
+  const file=e.target.files&&e.target.files[0];
+  e.target.value="";
+  if(!file)return;
+  const status=$("avatarStatus");
+  status.className="avatar-status loading";
+  status.textContent="Traitement en cours...";
+  try{
+    if(!/^image\//.test(file.type))throw new Error("Format image requis.");
+    if(file.size>IMG_ANNONCE_MAX_MB*1024*1024)throw new Error("Image trop lourde (max "+IMG_ANNONCE_MAX_MB+" Mo).");
+    const compressed=await compressToWebP(file,800);
+    if(avatarPreviewUrl)URL.revokeObjectURL(avatarPreviewUrl);
+    avatarPreviewUrl=URL.createObjectURL(compressed);
+    $("avatarPreview").innerHTML='<img src="'+avatarPreviewUrl+'" alt="Aperçu">';
+    status.textContent="Envoi vers le serveur...";
+    const res=await uploadAnnonceToPublitio(compressed);
+    avatarFile=compressed;
+    avatarUploaded=res;
+    status.className="avatar-status ok";
+    status.textContent="Photo prête ("+Math.round(compressed.size/1024)+" Ko)";
+  }catch(err){
+    avatarFile=null;
+    avatarUploaded=null;
+    status.className="avatar-status err";
+    status.textContent=err.message||"Erreur d'envoi.";
+  }
+});
+
+$("regFirstName").addEventListener("input",()=>{
+  if(!avatarPreviewUrl)renderAvatarInitial();
 });
 
 $("forgotOpen").addEventListener("click",()=>{
@@ -618,11 +898,21 @@ registerForm.addEventListener("submit",e=>{
         p=$("regPhone").value.trim(),
         pw=$("regPassword").value;
   if(f.length<2)return void(authError.textContent="Entrez votre prénom (2 caractères minimum).");
-  if(!validatePhone(p))return void(authError.textContent="Entrez les 9 chiffres de votre numéro RDC.");
+  if(!validatePhone(p))return void(authError.textContent=MSG_NUM_INCORRECT);
   const op=detectOperateur(p);
-  if(!op)return void(authError.textContent="Numéro incorrect : préfixe opérateur RDC non reconnu (Airtel, Vodacom, Orange, Africell).");
+  if(!op)return void(authError.textContent=MSG_NUM_INCORRECT);
   if(pw.length<8)return void(authError.textContent="Le mot de passe doit contenir au moins 8 caractères.");
-  submitAuth("register",{firstName:f,phone:"243"+p,password:pw,operator:op},registerForm);
+  const payload={
+    firstName:f,
+    phone:"243"+p,
+    password:pw,
+    operator:op
+  };
+  if(avatarUploaded&&avatarUploaded.imageUrl){
+    payload.avatarUrl=avatarUploaded.imageUrl;
+    payload.avatarId=avatarUploaded.publitioId;
+  }
+  submitAuth("register",payload,registerForm);
 });
 
 loginForm.addEventListener("submit",e=>{
@@ -630,7 +920,9 @@ loginForm.addEventListener("submit",e=>{
   if(botFilled(loginForm)){authError.textContent="Requête invalide.";return;}
   const p=$("loginPhone").value.trim(),
         pw=$("loginPassword").value;
-  if(!validatePhone(p))return void(authError.textContent="Entrez les 9 chiffres de votre numéro RDC.");
+  if(!validatePhone(p))return void(authError.textContent=MSG_NUM_INCORRECT);
+  const op=detectOperateur(p);
+  if(!op)return void(authError.textContent=MSG_NUM_INCORRECT);
   if(!pw)return void(authError.textContent="Entrez votre mot de passe.");
   submitAuth("login",{phone:"243"+p,password:pw},loginForm);
 });
@@ -639,7 +931,30 @@ loginForm.addEventListener("submit",e=>{
   $(id).addEventListener("input",e=>{
     e.target.value=e.target.value.replace(/\D/g,"").slice(0,9);
     if(id==="regPhone")updateOpLogo();
+    if(id==="regPhone"&&e.target.value.length===9){
+      setTimeout(()=>$("regPassword").focus(),120);
+    }
   });
+});
+
+$("loginPhone").addEventListener("input",e=>{
+  if(e.target.value.length===9){
+    setTimeout(()=>$("loginPassword").focus(),120);
+  }
+});
+
+function updateOnlineStatus(){
+  const b=$("offlineBanner");
+  if(navigator.onLine){b.classList.remove("on");}
+  else{b.classList.add("on");}
+}
+window.addEventListener("online",updateOnlineStatus);
+window.addEventListener("offline",updateOnlineStatus);
+updateOnlineStatus();
+
+$("offlineRetry").addEventListener("click",()=>{
+  if(navigator.onLine){window.location.reload();}
+  else{setTimeout(updateOnlineStatus,600);}
 });
 
 (async function(){

@@ -13,8 +13,6 @@
 <style>
 :root{
   --bg:#050b1a;
-  --bg2:#081226;
-  --card:#0b1630;
   --field:#0d1a36;
   --line:#1e3361;
   --line-soft:rgba(59,130,246,.28);
@@ -22,7 +20,6 @@
   --mut:#9fb3d9;
   --orange1:#ffb300;
   --orange2:#ff6a00;
-  --orange3:#f97316;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{
@@ -44,7 +41,6 @@ input::placeholder{color:#7c92bc;font-weight:500}
 input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.18)}
 .hidden{display:none!important}
 
-/* ===== CONTENEUR PRINCIPAL ===== */
 #authView{
   position:fixed;inset:0;z-index:300;
   display:flex;background:
@@ -55,32 +51,12 @@ input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,
   -webkit-overflow-scrolling:touch;
 }
 
-/* Formes d'angle décoratives (purement CSS, ultra légères) */
 .corner{position:fixed;pointer-events:none;z-index:1}
-.corner-tl{
-  top:-70px;left:-90px;width:230px;height:190px;
-  background:linear-gradient(135deg,#ffb300 0%,#ff6a00 55%,rgba(255,106,0,0) 100%);
-  border-radius:0 0 100% 0;opacity:.92;
-  transform:rotate(-8deg);
-}
-.corner-tr{
-  top:-90px;right:-90px;width:240px;height:210px;
-  background:radial-gradient(circle at 30% 70%,#2b6cff 0%,#0b2a6b 55%,rgba(5,11,26,0) 75%);
-  border-radius:50%;opacity:.7;
-}
-.corner-br{
-  bottom:-80px;right:-70px;width:260px;height:200px;
-  background:linear-gradient(315deg,#ffb300 0%,#ff6a00 45%,rgba(255,106,0,0) 82%);
-  border-radius:100% 0 0 0;opacity:.92;
-  transform:rotate(6deg);
-}
-.corner-bl{
-  bottom:-90px;left:-80px;width:250px;height:190px;
-  background:radial-gradient(circle at 70% 30%,#2563eb 0%,#0a1f52 55%,rgba(5,11,26,0) 75%);
-  border-radius:50%;opacity:.65;
-}
+.corner-tl{top:-70px;left:-90px;width:230px;height:190px;background:linear-gradient(135deg,#ffb300 0%,#ff6a00 55%,rgba(255,106,0,0) 100%);border-radius:0 0 100% 0;opacity:.92;transform:rotate(-8deg)}
+.corner-tr{top:-90px;right:-90px;width:240px;height:210px;background:radial-gradient(circle at 30% 70%,#2b6cff 0%,#0b2a6b 55%,rgba(5,11,26,0) 75%);border-radius:50%;opacity:.7}
+.corner-br{bottom:-80px;right:-70px;width:260px;height:200px;background:linear-gradient(315deg,#ffb300 0%,#ff6a00 45%,rgba(255,106,0,0) 82%);border-radius:100% 0 0 0;opacity:.92;transform:rotate(6deg)}
+.corner-bl{bottom:-90px;left:-80px;width:250px;height:190px;background:radial-gradient(circle at 70% 30%,#2563eb 0%,#0a1f52 55%,rgba(5,11,26,0) 75%);border-radius:50%;opacity:.65}
 
-/* ===== CARTE ===== */
 .auth-card{
   position:relative;z-index:2;
   width:100%;min-height:100dvh;max-width:520px;margin:auto;
@@ -88,12 +64,7 @@ input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,
   display:flex;flex-direction:column;justify-content:center;
 }
 
-/* ===== EN-TÊTE + HUMAIN ===== */
-.auth-hero{
-  position:relative;width:100%;
-  display:flex;flex-direction:column;align-items:center;
-  margin-bottom:10px;min-height:168px;justify-content:flex-start;
-}
+.auth-hero{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;margin-bottom:10px;min-height:168px;justify-content:flex-start}
 .hero-human{
   position:absolute;top:-6px;right:-8px;
   width:158px;height:auto;max-height:210px;object-fit:contain;object-position:top right;
@@ -102,155 +73,97 @@ input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,
   mask-image:linear-gradient(to bottom,#000 68%,rgba(0,0,0,0) 100%);
   filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));
 }
-.hero-glow{
-  position:absolute;top:2px;right:2px;width:132px;height:132px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,170,0,.55) 0%,rgba(255,120,0,.18) 55%,rgba(255,120,0,0) 75%);
-  z-index:2;pointer-events:none;
-}
-.auth-brand{
-  position:relative;z-index:4;
-  display:flex;flex-direction:column;align-items:center;gap:4px;
-  margin-top:4px;
-}
-.auth-brand img{
-  width:64px;height:64px;object-fit:contain;
-  filter:drop-shadow(0 4px 10px rgba(255,140,0,.35));
-}
-.brand-word{
-  font-size:23px;font-weight:900;letter-spacing:.6px;line-height:1;
-  font-style:italic;text-transform:uppercase;
-  color:#fff;
-}
-.brand-word span{
-  background:linear-gradient(180deg,#ffc233,#ff6a00);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-}
+.hero-glow{position:absolute;top:2px;right:2px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,0,.55) 0%,rgba(255,120,0,.18) 55%,rgba(255,120,0,0) 75%);z-index:2;pointer-events:none}
+.auth-brand{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
+.auth-brand img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(255,140,0,.35))}
+.brand-word{font-size:23px;font-weight:900;letter-spacing:.6px;line-height:1;font-style:italic;text-transform:uppercase;color:#fff}
+.brand-word span{background:linear-gradient(180deg,#ffc233,#ff6a00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 
-/* ===== TITRES ===== */
-.auth-title{
-  font-size:25px;font-weight:900;text-align:center;
-  margin-top:4px;letter-spacing:-.3px;line-height:1.15;
-}
-.auth-title em{
-  font-style:normal;
-  background:linear-gradient(180deg,#ffc233,#ff6a00);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-}
-.auth-sub{
-  font-size:12.5px;color:var(--mut);text-align:center;
-  margin-top:5px;margin-bottom:14px;font-weight:500;
-}
-.title-bar{
-  width:56px;height:4px;border-radius:99px;margin:10px auto 0;
-  background:linear-gradient(90deg,var(--orange1),var(--orange2));
-}
+.auth-title{font-size:25px;font-weight:900;text-align:center;margin-top:4px;letter-spacing:-.3px;line-height:1.15}
+.auth-title em{font-style:normal;background:linear-gradient(180deg,#ffc233,#ff6a00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.auth-sub{font-size:12.5px;color:var(--mut);text-align:center;margin-top:5px;margin-bottom:14px;font-weight:500}
 
-/* ===== ONGLETS ===== */
-.auth-tabs{
-  display:flex;position:relative;
-  background:rgba(8,16,36,.92);
-  padding:5px;border-radius:99px;
-  margin-bottom:16px;
-  border:1.5px solid var(--line-soft);
-}
-.auth-tab{
-  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:12px 8px;border-radius:99px;
-  font-weight:800;font-size:14px;color:#cbd5e1;
-}
+.auth-tabs{display:flex;position:relative;background:rgba(8,16,36,.92);padding:5px;border-radius:99px;margin-bottom:16px;border:1.5px solid var(--line-soft)}
+.auth-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border-radius:99px;font-weight:800;font-size:14px;color:#cbd5e1}
 .auth-tab svg{width:18px;height:18px;flex:none}
-.auth-tab.on{
-  background:linear-gradient(135deg,var(--orange1) 0%,var(--orange2) 100%);
-  color:#fff;
-  box-shadow:0 4px 14px rgba(255,120,0,.35);
-}
+.auth-tab.on{background:linear-gradient(135deg,var(--orange1) 0%,var(--orange2) 100%);color:#fff;box-shadow:0 4px 14px rgba(255,120,0,.35)}
 
-/* ===== CHAMPS ===== */
 .field{margin-bottom:13px}
-.field-label{
-  display:flex;align-items:center;gap:8px;
-  font-size:11px;font-weight:900;color:#e2e8f0;
-  text-transform:uppercase;letter-spacing:.7px;
-  margin-bottom:7px;padding-left:2px;
-}
-.label-ico{
-  width:22px;height:22px;border-radius:6px;
-  border:1.5px solid rgba(255,145,0,.55);
-  display:flex;align-items:center;justify-content:center;
-  background:rgba(255,145,0,.08);flex:none;
-}
+.field-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900;color:#e2e8f0;text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px;padding-left:2px}
+.label-ico{width:22px;height:22px;border-radius:6px;border:1.5px solid rgba(255,145,0,.55);display:flex;align-items:center;justify-content:center;background:rgba(255,145,0,.08);flex:none}
 .label-ico svg{width:13px;height:13px;stroke:#ffb300;fill:none;stroke-width:2}
 .input-wrap{position:relative;display:flex;align-items:center}
-.input-ico{
-  position:absolute;left:14px;top:50%;transform:translateY(-50%);
-  width:20px;height:20px;stroke:#cbd5e1;fill:none;stroke-width:1.8;
-  pointer-events:none;z-index:2;
-}
+.input-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:#cbd5e1;fill:none;stroke-width:1.8;pointer-events:none;z-index:2}
 .input-wrap input{padding-left:46px}
 
-/* Téléphone +243 */
-.phone-box{
-  display:flex;align-items:center;
-  background:var(--field);
-  border:1.5px solid var(--line);
-  border-radius:16px;
-  padding:4px;
-}
+.phone-box{display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:16px;padding:4px}
 .phone-box:focus-within{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.18)}
-.phone-pfx{
-  display:flex;align-items:center;gap:4px;
-  padding:10px 10px;border-radius:12px;
-  font-size:14px;font-weight:900;color:#fff;
-  background:linear-gradient(135deg,var(--orange1),var(--orange2));
-  flex:none;margin-right:8px;
-}
+.phone-pfx{display:flex;align-items:center;gap:4px;padding:10px 10px;border-radius:12px;font-size:14px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--orange1),var(--orange2));flex:none;margin-right:8px}
 .phone-pfx svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.5}
-.phone-box input{
-  border:0;background:transparent;padding:10px 8px 10px 4px;
-  border-radius:0;box-shadow:none!important;letter-spacing:.6px;
-}
+.phone-box input{border:0;background:transparent;padding:10px 8px 10px 4px;border-radius:0;box-shadow:none!important;letter-spacing:.6px}
 
-/* Bouton œil mot de passe */
-.eye-btn{
-  position:absolute;right:8px;top:50%;transform:translateY(-50%);
-  width:38px;height:38px;display:flex;align-items:center;justify-content:center;
-  border-radius:50%;z-index:3;
-}
+.eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;z-index:3}
 .eye-btn svg{width:20px;height:20px;stroke:#9fb3d9;fill:none;stroke-width:1.9}
 .input-wrap.has-eye input{padding-right:48px}
 
-/* ===== BOUTON PRINCIPAL ===== */
 .auth-btn{
   width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
-  padding:16px;border-radius:99px;
-  font-weight:900;font-size:16px;color:#fff;
+  padding:16px;border-radius:99px;font-weight:900;font-size:16px;color:#fff;
   background:linear-gradient(135deg,#ffb300 0%,#ff6a00 100%);
-  box-shadow:0 8px 22px rgba(255,120,0,.38);
-  margin-top:10px;
+  box-shadow:0 8px 22px rgba(255,120,0,.38);margin-top:10px;
 }
 .auth-btn:active{transform:scale(.985)}
 .auth-btn:disabled{opacity:.6}
 .auth-btn svg{width:22px;height:22px;flex:none}
 
-/* ===== ERREUR & PIED ===== */
-.err{
-  color:#fca5a5;font-size:12.5px;text-align:center;
-  margin-top:10px;font-weight:700;min-height:17px;
-}
-.auth-foot{
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  text-align:center;color:#8ea3c9;font-size:11.5px;font-weight:700;
-  margin-top:18px;letter-spacing:.3px;
-}
-.auth-foot::before,.auth-foot::after{
-  content:"";height:1px;width:44px;background:rgba(120,150,200,.35);
-}
+.forgot-link{display:block;text-align:right;font-size:12px;color:#9fb3d9;font-weight:700;margin:-4px 2px 8px;text-decoration:underline;text-underline-offset:3px}
 
-/* ===== AJUSTEMENTS CONNEXION (sans humain géant) ===== */
-body[data-mode="login"] .hero-human,
-body[data-mode="login"] .hero-glow{
-  width:140px;max-height:190px;opacity:.96;
+.err{color:#fca5a5;font-size:12.5px;text-align:center;margin-top:10px;font-weight:700;min-height:17px}
+.auth-foot{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;color:#8ea3c9;font-size:11.5px;font-weight:700;margin-top:18px;letter-spacing:.3px}
+.auth-foot::before,.auth-foot::after{content:"";height:1px;width:44px;background:rgba(120,150,200,.35)}
+
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(2,6,16,.82);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
 }
+.modal-box{
+  width:100%;max-width:420px;
+  background:linear-gradient(165deg,#0e1a36,#0a1428);
+  border:1.5px solid rgba(59,130,246,.35);
+  border-radius:22px;
+  padding:22px 18px 18px;
+  box-shadow:0 18px 40px rgba(0,0,0,.6);
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.modal-title{font-size:17px;font-weight:900;color:#fff}
+.modal-close{
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.08);color:#cbd5e1;
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;
+}
+.modal-sub{font-size:12.5px;color:var(--mut);margin-bottom:14px;line-height:1.45}
+.modal-box .field{margin-bottom:11px}
+.modal-box input{padding:13px 13px 13px 44px;border-radius:14px}
+.modal-box .input-ico{left:13px;width:18px;height:18px}
+.modal-box .phone-box{padding:3px}
+.modal-box .phone-pfx{padding:9px 9px;font-size:13px}
+.modal-box .phone-box input{padding:9px 6px 9px 4px}
+
+.wa-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px;border-radius:99px;font-weight:900;font-size:15px;color:#fff;
+  background:linear-gradient(135deg,#25d366 0%,#128c7e 100%);
+  box-shadow:0 8px 20px rgba(18,140,126,.38);
+  margin-top:8px;
+}
+.wa-btn:active{transform:scale(.985)}
+.wa-btn svg{width:22px;height:22px;fill:#fff;flex:none}
+.modal-err{color:#fca5a5;font-size:12px;text-align:center;margin-top:8px;font-weight:700;min-height:15px}
+
+body[data-mode="login"] .hero-human,
+body[data-mode="login"] .hero-glow{width:140px;max-height:190px;opacity:.96}
 body[data-mode="login"] .auth-hero{min-height:178px}
 body[data-mode="login"] .auth-brand img{width:78px;height:78px}
 body[data-mode="login"] .brand-word{font-size:27px}
@@ -279,10 +192,9 @@ body[data-mode="login"] .brand-word{font-size:27px}
   <div class="corner corner-br"></div>
 
   <div class="auth-card">
-    <!-- HÉROS : HUMAIN + LOGO -->
     <div class="auth-hero">
       <div class="hero-glow"></div>
-      <img class="hero-human" src="flyora-im/inscricon.png" alt="Livreur RAPIDOFLY" loading="eager" decoding="async" fetchpriority="high">
+      <img class="hero-human" src="https://www.netubex.com/flyora-im/inscricon.png" alt="Livreur RAPIDOFLY" loading="eager" decoding="async" fetchpriority="high">
       <div class="auth-brand">
         <img src="https://www.netubex.com/rapfavicon.ico" alt="RAPIDOFLY" loading="eager" decoding="async">
         <div class="brand-word">RAPIDO<span>FLY</span></div>
@@ -292,7 +204,6 @@ body[data-mode="login"] .brand-word{font-size:27px}
     <h2 class="auth-title" id="authTitle">Bienvenue !</h2>
     <p class="auth-sub" id="authSubtitle">Connectez-vous à votre compte RAPIDOFLY</p>
 
-    <!-- ONGLETS -->
     <div class="auth-tabs" role="tablist">
       <button type="button" class="auth-tab on" id="loginTab">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
@@ -304,7 +215,6 @@ body[data-mode="login"] .brand-word{font-size:27px}
       </button>
     </div>
 
-    <!-- FORMULAIRE CONNEXION -->
     <form id="loginForm" novalidate>
       <div class="field">
         <label class="field-label" for="loginPhone">
@@ -331,13 +241,14 @@ body[data-mode="login"] .brand-word{font-size:27px}
         </div>
       </div>
 
+      <button type="button" class="forgot-link" id="forgotOpen">Mot de passe oublié ?</button>
+
       <button class="auth-btn" type="submit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="11 8 15 12 11 16"/><line x1="8" y1="12" x2="15" y2="12"/></svg>
         Se connecter
       </button>
     </form>
 
-    <!-- FORMULAIRE INSCRIPTION -->
     <form id="registerForm" class="hidden" novalidate>
       <div class="field">
         <label class="field-label" for="regFirstName">
@@ -386,13 +297,55 @@ body[data-mode="login"] .brand-word{font-size:27px}
   </div>
 </div>
 
+<div class="modal-overlay hidden" id="forgotModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">Mot de passe oublié</div>
+      <button type="button" class="modal-close" id="forgotClose" aria-label="Fermer">×</button>
+    </div>
+    <p class="modal-sub">Entrez le prénom et le numéro du compte. Cliquez ensuite sur Valider pour envoyer la demande via WhatsApp.</p>
+
+    <div class="field">
+      <label class="field-label" for="forgotName">
+        <span class="label-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
+        Prénom du compte
+      </label>
+      <div class="input-wrap">
+        <svg class="input-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        <input id="forgotName" type="text" placeholder="Entrez le prénom" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="forgotPhone">
+        <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></span>
+        Numéro du compte
+      </label>
+      <div class="phone-box">
+        <span class="phone-pfx">+243 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+        <input id="forgotPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="XXXXXXXXX" autocomplete="off">
+      </div>
+    </div>
+
+    <button type="button" class="wa-btn" id="forgotSubmit">
+      <svg viewBox="0 0 32 32"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.1 1.6 5.9L4 29l8.4-1.6c1.7.9 3.6 1.4 5.6 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3Zm0 21.8c-1.7 0-3.4-.5-4.8-1.3l-.3-.2-5 1 1-4.8-.2-.3c-.9-1.5-1.4-3.2-1.4-5 0-5.4 4.4-9.8 9.8-9.8s9.8 4.4 9.8 9.8-4.4 9.6-9.9 9.6Zm5.4-7.3c-.3-.1-1.8-.9-2-.9s-.5-.1-.7.2-.8.9-.9 1.1-.3.2-.6.1c-1.6-.8-2.7-1.4-3.8-3.2-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.9 1.2 2.9.8 3.4.8s1.7-.7 2-1.4c.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.3Z"/></svg>
+      Valider
+    </button>
+    <div class="modal-err" id="forgotError"></div>
+  </div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id),
   loginForm=$("loginForm"),
   registerForm=$("registerForm"),
   authError=$("authError"),
   loginTab=$("loginTab"),
-  registerTab=$("registerTab");
+  registerTab=$("registerTab"),
+  forgotModal=$("forgotModal"),
+  forgotError=$("forgotError");
+
+const WA_NUMBER = atob("MjQzODQ1MDQ4NDEy");
 
 function showAuth(mode){
   const isReg=mode==="register";
@@ -420,6 +373,59 @@ document.querySelectorAll(".eye-btn").forEach(btn=>{
       ?'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/>'
       :'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><line x1="3" y1="3" x2="21" y2="21"/>';
   });
+});
+
+$("forgotOpen").addEventListener("click",()=>{
+  forgotError.textContent="";
+  $("forgotName").value="";
+  $("forgotPhone").value="";
+  forgotModal.classList.remove("hidden");
+});
+
+$("forgotClose").addEventListener("click",()=>{
+  forgotModal.classList.add("hidden");
+});
+
+forgotModal.addEventListener("click",e=>{
+  if(e.target===forgotModal)forgotModal.classList.add("hidden");
+});
+
+$("forgotPhone").addEventListener("input",e=>{
+  e.target.value=e.target.value.replace(/\D/g,"").slice(0,9);
+});
+
+$("forgotSubmit").addEventListener("click",()=>{
+  const name=$("forgotName").value.trim();
+  const phone=$("forgotPhone").value.trim();
+
+  if(name.length<2){
+    forgotError.textContent="Entrez le prénom du compte (2 caractères minimum).";
+    return;
+  }
+  if(!/^[0-9]{9}$/.test(phone)){
+    forgotError.textContent="Entrez les 9 chiffres du numéro du compte.";
+    return;
+  }
+
+  forgotError.textContent="";
+  const motif=`Bonjour, je souhaite réinitialiser mon mot de passe RAPIDOFLY.\nPrénom : ${name}\nNuméro : +243 ${phone}`;
+  const encoded=encodeURIComponent(motif);
+
+  const waApp = `whatsapp://send?phone=${WA_NUMBER}&text=${encoded}`;
+  const waWeb = `https://wa.me/${WA_NUMBER}?text=${encoded}`;
+
+  let hidden=false;
+  const onHide=()=>{hidden=true};
+  document.addEventListener("visibilitychange",onHide,{once:true});
+
+  window.location.href=waApp;
+
+  setTimeout(()=>{
+    document.removeEventListener("visibilitychange",onHide);
+    if(!hidden && !document.hidden){
+      window.location.href=waWeb;
+    }
+  },900);
 });
 
 function goToApp(){window.location.replace("/")}

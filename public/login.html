@@ -105,11 +105,24 @@ input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,
 .input-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:#cbd5e1;fill:none;stroke-width:1.8;pointer-events:none;z-index:2}
 .input-wrap input{padding-left:46px}
 
-.phone-box{display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:16px;padding:4px}
+.phone-box{display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:16px;padding:4px;position:relative}
 .phone-box:focus-within{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.18)}
 .phone-pfx{display:flex;align-items:center;gap:4px;padding:10px 10px;border-radius:12px;font-size:14px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--orange1),var(--orange2));flex:none;margin-right:8px}
 .phone-pfx svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.5}
-.phone-box input{border:0;background:transparent;padding:10px 8px 10px 4px;border-radius:0;box-shadow:none!important;letter-spacing:.6px}
+.phone-box input{border:0;background:transparent;padding:10px 8px 10px 4px;border-radius:0;box-shadow:none!important;letter-spacing:.6px;padding-right:48px}
+
+.op-logo{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none;z-index:3;
+  opacity:0;transition:opacity .2s ease;
+  background:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.35);
+  overflow:hidden;
+}
+.op-logo.on{opacity:1}
+.op-logo img{width:100%;height:100%;object-fit:contain;padding:3px}
 
 .eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;z-index:3}
 .eye-btn svg{width:20px;height:20px;stroke:#9fb3d9;fill:none;stroke-width:1.9}
@@ -299,6 +312,7 @@ body[data-mode="login"] .brand-word{font-size:27px}
         <div class="phone-box">
           <span class="phone-pfx">+243 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
           <input id="regPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="XXXXXXXXX" autocomplete="tel-national" required>
+          <span class="op-logo" id="regOpLogo" aria-hidden="true"></span>
         </div>
       </div>
 
@@ -369,6 +383,68 @@ body[data-mode="login"] .brand-word{font-size:27px}
 const IMG_CACHE_KEY="rapidof_img_cache_v1";
 const IMG_URLS={hero:"https://florygesco.github.io/flyora-im/inscricon.png",logo:"https://www.netubex.com/rapfavicon.ico"};
 
+const OPERATEURS_RDC={
+  AIRTEL:["96","97","98","99"],
+  VODACOM:["81","82","83","86"],
+  ORANGE:["80","84","85","89"],
+  AFRICELL:["90","91"]
+};
+
+const OP_LOGOS={
+  AIRTEL:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Airtel_logo.svg/128px-Airtel_logo.svg.png",
+  VODACOM:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Vodacom_logo.svg/128px-Vodacom_logo.svg.png",
+  ORANGE:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Orange_logo.svg/128px-Orange_logo.svg.png",
+  AFRICELL:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Africell_logo.svg/128px-Africell_logo.svg.png"
+};
+
+const OP_CACHE_KEY="rapidof_op_cache_v1";
+function getOpCache(){try{return JSON.parse(localStorage.getItem(OP_CACHE_KEY)||"{}")}catch{return{}}}
+function saveOpCache(o){try{localStorage.setItem(OP_CACHE_KEY,JSON.stringify(o))}catch{}}
+
+function detectOperateur(num){
+  if(!num||num.length<2)return null;
+  const pfx=num.substring(0,2);
+  for(const op in OPERATEURS_RDC){
+    if(OPERATEURS_RDC[op].includes(pfx))return op;
+  }
+  return null;
+}
+
+async function loadOpLogo(op){
+  const cache=getOpCache();
+  if(cache[op])return cache[op];
+  const url=OP_LOGOS[op];
+  if(!url)return null;
+  try{
+    if("caches" in window){
+      const c=await caches.open("rapidof-op-logos-v1");
+      let resp=await c.match(url);
+      if(!resp){
+        resp=await fetch(url,{mode:"cors",cache:"force-cache"});
+        if(resp&&resp.ok)await c.put(url,resp.clone());
+      }
+      if(resp&&resp.ok){
+        const blob=await resp.blob();
+        return await new Promise((resolve)=>{
+          const reader=new FileReader();
+          reader.onload=()=>{
+            const d=reader.result;
+            if(typeof d==="string"&&d.startsWith("data:")){
+              const c2=getOpCache();
+              c2[op]=d;
+              saveOpCache(c2);
+              resolve(d);
+            }else resolve(url);
+          };
+          reader.onerror=()=>resolve(url);
+          reader.readAsDataURL(blob);
+        });
+      }
+    }
+  }catch(e){}
+  return url;
+}
+
 function getImgCache(){try{return JSON.parse(localStorage.getItem(IMG_CACHE_KEY)||"{}")}catch{return{}}}
 function saveImgCache(o){try{localStorage.setItem(IMG_CACHE_KEY,JSON.stringify(o))}catch{}}
 
@@ -412,9 +488,25 @@ const $=id=>document.getElementById(id),
   loginTab=$("loginTab"),
   registerTab=$("registerTab"),
   forgotModal=$("forgotModal"),
-  forgotError=$("forgotError");
+  forgotError=$("forgotError"),
+  regOpLogo=$("regOpLogo");
 
 const WA_NUMBER=atob("MjQzODQ1MDQ4NDEy");
+
+function updateOpLogo(){
+  const num=$("regPhone").value.trim();
+  const op=detectOperateur(num);
+  if(!op){
+    regOpLogo.classList.remove("on");
+    regOpLogo.innerHTML="";
+    return;
+  }
+  loadOpLogo(op).then(url=>{
+    if(!url)return;
+    regOpLogo.innerHTML='<img src="'+url+'" alt="'+op+'" loading="lazy" decoding="async">';
+    regOpLogo.classList.add("on");
+  });
+}
 
 function showAuth(mode){
   const isReg=mode==="register";
@@ -428,6 +520,7 @@ function showAuth(mode){
   loginTab.classList.toggle("on",!isReg);
   registerTab.classList.toggle("on",isReg);
   authError.textContent="";
+  if(isReg)updateOpLogo();
 }
 
 loginTab.addEventListener("click",()=>showAuth("login"));
@@ -526,8 +619,10 @@ registerForm.addEventListener("submit",e=>{
         pw=$("regPassword").value;
   if(f.length<2)return void(authError.textContent="Entrez votre prénom (2 caractères minimum).");
   if(!validatePhone(p))return void(authError.textContent="Entrez les 9 chiffres de votre numéro RDC.");
+  const op=detectOperateur(p);
+  if(!op)return void(authError.textContent="Numéro incorrect : préfixe opérateur RDC non reconnu (Airtel, Vodacom, Orange, Africell).");
   if(pw.length<8)return void(authError.textContent="Le mot de passe doit contenir au moins 8 caractères.");
-  submitAuth("register",{firstName:f,phone:"243"+p,password:pw},registerForm);
+  submitAuth("register",{firstName:f,phone:"243"+p,password:pw,operator:op},registerForm);
 });
 
 loginForm.addEventListener("submit",e=>{
@@ -540,9 +635,10 @@ loginForm.addEventListener("submit",e=>{
   submitAuth("login",{phone:"243"+p,password:pw},loginForm);
 });
 
-["loginPhone","regPhone"].forEach(id=>{
+["loginPhone","regPhone","forgotPhone"].forEach(id=>{
   $(id).addEventListener("input",e=>{
     e.target.value=e.target.value.replace(/\D/g,"").slice(0,9);
+    if(id==="regPhone")updateOpLogo();
   });
 });
 

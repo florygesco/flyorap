@@ -144,7 +144,10 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .acc-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .acc-av-wrap{position:relative;flex-shrink:0}
 .acc-crown{position:absolute;top:-9px;left:-7px;font-size:17px;transform:rotate(-18deg);z-index:2}
-.acc-av{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#fbbf24,#f59e0b 50%,#ea580c);display:grid;place-items:center;font-size:30px;font-weight:900;color:#1c1405;box-shadow:0 6px 16px rgba(234,88,12,.45)}
+.acc-av{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#fbbf24,#f59e0b 50%,#ea580c);display:grid;place-items:center;font-size:30px;font-weight:900;color:#1c1405;box-shadow:0 6px 16px rgba(234,88,12,.45);overflow:hidden;position:relative}
+.acc-av img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.acc-av.has-photo{background:#0b1326}
+.acc-av.has-photo span{display:none}
 .acc-meta{flex:1;min-width:0}
 .acc-name{font-size:20px;font-weight:900;letter-spacing:.2px;line-height:1.05;text-transform:uppercase;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acc-phone{font-size:13px;color:#cbd5e1;font-weight:800;margin-top:3px;letter-spacing:.2px}
@@ -409,8 +412,12 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .ia-msg.user{flex-direction:row-reverse;justify-content:flex-start}
 .ia-msg .ia-avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;overflow:hidden;border:2px solid #f59e0b;background:#0b1326}
 .ia-msg .ia-avatar img{width:100%;height:100%;object-fit:contain;padding:3px}
-.ia-msg.user .ia-avatar{border-color:#fbbf24;background:#0b1326}
+.ia-msg.user .ia-avatar{border-color:#fbbf24;background:#0b1326;overflow:hidden;position:relative}
+.ia-msg.user .ia-avatar img.user-photo{width:100%;height:100%;object-fit:cover;padding:0;display:block;position:absolute;inset:0}
+.ia-msg.user .ia-avatar.has-photo svg{display:none}
 .ia-msg .ia-avatar svg{width:20px;height:20px;color:#fde68a}
+.ia-msg.user .ia-avatar span.user-initial{font-size:15px;font-weight:900;color:#1c1405;background:linear-gradient(135deg,#fbbf24,#ea580c);width:100%;height:100%;display:grid;place-items:center}
+.ia-msg.user .ia-avatar.has-photo span.user-initial{display:none}
 .ia-bubble{position:relative;max-width:78%;padding:12px 14px 8px;border-radius:16px;font-size:14.5px;line-height:1.45;font-weight:500;white-space:pre-wrap;word-wrap:break-word;color:#f1f5f9}
 .ia-msg.ai .ia-bubble{background:linear-gradient(160deg,#081226 0%,#0a1830 100%);border:1.5px solid rgba(56,130,246,.55);border-top-left-radius:6px;box-shadow:0 8px 22px rgba(0,0,0,.55)}
 .ia-msg.ai .ia-bubble::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#f59e0b,#ea580c);opacity:.85}
@@ -770,7 +777,7 @@ body.app-hidden .sunday-banner.open,body.app-hidden .card-img,body.app-hidden .s
 </div>
 <div class="acc-body">
 <div class="acc-head">
-<div class="acc-av-wrap"><span class="acc-crown">👑</span><div class="acc-av" id="accAv">?</div></div>
+<div class="acc-av-wrap"><span class="acc-crown">👑</span><div class="acc-av" id="accAv"><span id="accAvInitial">?</span><img id="accAvImg" alt="Photo de profil" class="hidden"></div></div>
 <div class="acc-meta">
 <div class="acc-name" id="accName">—</div>
 <div class="acc-phone" id="accPhone">—</div>
@@ -934,6 +941,25 @@ async function fetchMe(){try{const r=await fetchWithRetry("/api/auth/me",{creden
 async function logoutUser(){try{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"})}catch{}window.location.replace("/login.html")}
 function getDiscountRate(){if(!state.profile)return .02;const base=state.profile.discountRate??(state.profile.firstDeliveredAt?((Date.now()-new Date(state.profile.firstDeliveredAt).getTime())/86400000>=30?.03:.02):.02);const bonusUntil=state.profile.referralBonusExpiresAt?new Date(state.profile.referralBonusExpiresAt).getTime():0;const bonus=bonusUntil>Date.now()?.03:0;return Math.min(.05,base+bonus)}
 const applyDiscount=(p,r)=>{p=Math.max(0,Number(p)||0);return Math.ceil(p*(1-r))},getTier=p=>{let t=TIERS[0];for(const x of TIERS)p>=x.min&&(t=x);return t},getNextTier=p=>{const i=TIERS.findIndex(t=>t.id===getTier(p).id);return i<TIERS.length-1?TIERS[i+1]:null};
+const getUserAvatarUrl=()=>{const u=state.profile||state.user||{};return u.avatarUrl||u.avatar_url||u.photo||u.avatar||u.photoURL||""};
+const getUserInitial=()=>{const u=state.profile||state.user||{};const n=String(u.firstName||u.name||"").trim();return(n[0]||"?").toUpperCase()};
+const getUserFirstName=()=>{const u=state.profile||state.user||{};return String(u.firstName||u.name||"").trim()};
+function applyAvatar(el,url,initial,fallbackText){
+  if(!el)return;
+  el.innerHTML="";
+  if(url){
+    const img=document.createElement("img");
+    img.src=url;img.alt="Photo de profil";img.loading="lazy";img.decoding="async";
+    img.className="user-photo";
+    img.onerror=()=>{el.classList.remove("has-photo");el.innerHTML="";const s=document.createElement("span");s.className="user-initial";s.textContent=initial||fallbackText||"?";el.appendChild(s)};
+    el.appendChild(img);
+    el.classList.add("has-photo");
+  }else{
+    el.classList.remove("has-photo");
+    const s=document.createElement("span");s.className="user-initial";s.textContent=initial||fallbackText||"?";
+    el.appendChild(s);
+  }
+}
 let __cartSaveTimer=null;
 const saveCart=()=>{clearTimeout(__cartSaveTimer);__cartSaveTimer=setTimeout(()=>{localStorage.setItem("cart",JSON.stringify(state.cart))},300)};
 window.addEventListener("pagehide",()=>{clearTimeout(__cartSaveTimer);localStorage.setItem("cart",JSON.stringify(state.cart))});
@@ -992,7 +1018,30 @@ l.querySelectorAll("[data-toggle]").forEach(e=>e.onclick=t=>{t.stopPropagation()
 l.querySelectorAll("[data-copy]").forEach(e=>e.onclick=t=>{t.stopPropagation();navigator.clipboard?.writeText(e.dataset.copy);toast("Code copié",e.dataset.copy)});
 l.querySelectorAll("[data-edit]").forEach(e=>e.onclick=t=>{t.stopPropagation();const o=state.orders.find(x=>x.id===e.dataset.edit);if(!o)return;state.editing=o;state.cart=(o.items||[]).map(it=>({key:it.key||cartKey(it.id,it.unit||"pièce"),id:it.id,name:it.name,unit:cleanUnit(it.unit||"pièce"),unitPrice:it.unitPrice||it.price,basePrice:it.basePrice||it.price,image:it.image||"",qty:it.qty}));saveCart();updateCartPill();state.cartStep=1;openCart()});
 l.querySelectorAll("[data-cancel]").forEach(e=>e.onclick=t=>{t.stopPropagation();confirmDialog("Annuler la commande ?","Cette action est irréversible.",async()=>{await fetch(`/api/orders/${e.dataset.cancel}/cancel`,{method:"POST",credentials:"same-origin"});await loadOrders();state.expandedOrders.clear();renderOrders()})})}
-function renderAccount(){if(!state.profile)return;const p=state.profile,pts=p.points||0,tier=getTier(pts),next=getNextTier(pts),rate=getDiscountRate();$("accAv").textContent=(p.firstName||p.name||"?").charAt(0).toUpperCase();$("accName").textContent=p.firstName||p.name||"—";$("accPhone").textContent=fmtPhone(p.phone);$("accTierTxt").textContent=tier.id.toUpperCase();$("accDisc").textContent="-"+Math.round(100*rate)+" %";if(next){const pr=Math.min(100,(pts-tier.min)/(next.min-tier.min)*100);$("accBar").style.width=pr+"%";$("accNextPts").textContent=(next.min-pts)+" PTS"}else{$("accBar").style.width="100%";$("accNextPts").textContent="MAX"}$("accPlafond").textContent=fmt(tier.plafond)+" FC";const bp=$("accBarPlaf");if(bp)bp.style.width=Math.min(100,pts/200*100)+"%" }
+function renderAccount(){if(!state.profile&&!state.user)return;const p=state.profile||state.user,pts=p.points||0,tier=getTier(pts),next=getNextTier(pts),rate=getDiscountRate();
+  const accAv=$("accAv"),accImg=$("accAvImg"),accInit=$("accAvInitial");
+  const url=getUserAvatarUrl(),initial=getUserInitial(),name=getUserFirstName()||"—";
+  $("accName").textContent=name;
+  $("accPhone").textContent=fmtPhone(p.phone);
+  $("accTierTxt").textContent=tier.id.toUpperCase();
+  $("accDisc").textContent="-"+Math.round(100*rate)+" %";
+  if(accAv&&accImg){
+    if(url){
+      accImg.src=url;
+      accImg.onload=()=>{accImg.classList.remove("hidden");accInit.classList.add("hidden");accAv.classList.add("has-photo")};
+      accImg.onerror=()=>{accImg.classList.add("hidden");accInit.classList.remove("hidden");accAv.classList.remove("has-photo")};
+    }else{
+      accImg.classList.add("hidden");
+      accImg.removeAttribute("src");
+      accInit.classList.remove("hidden");
+      accInit.textContent=initial;
+      accAv.classList.remove("has-photo");
+    }
+  }
+  if(next){const pr=Math.min(100,(pts-tier.min)/(next.min-tier.min)*100);$("accBar").style.width=pr+"%";$("accNextPts").textContent=(next.min-pts)+" PTS"}else{$("accBar").style.width="100%";$("accNextPts").textContent="MAX"}
+  $("accPlafond").textContent=fmt(tier.plafond)+" FC";
+  const bp=$("accBarPlaf");
+  if(bp)bp.style.width=Math.min(100,pts/200*100)+"%"}
 function openAccount(){renderAccount();$("sheetAccount").classList.add("on")}
 function openSundayPopup(){$("sheetSunday").classList.add("on")}
 let __lastSundayRender="";
@@ -1029,14 +1078,38 @@ const IA_STORAGE="rapido_ia_history",ia={full:$("iaFull"),scroll:$("iaScroll"),m
 let iaHistory=[];try{iaHistory=JSON.parse(localStorage.getItem(IA_STORAGE)||"[]")}catch{iaHistory=[]}
 const iaSave=()=>{try{localStorage.setItem(IA_STORAGE,JSON.stringify(iaHistory.slice(-80)))}catch{}};
 function iaSetStatus(t,l){ia.status.textContent="Assistant IA · "+l;ia.dot.className="ia-online-dot"+(t==="error"?" err":t==="load"?" load":"")}
-function iaPush(m,persist=true){const row=document.createElement("div");row.className="ia-msg "+m.role;const avatar=document.createElement("div");avatar.className="ia-avatar";if(m.role==="ai"){avatar.innerHTML=`<img src="/favicon.ico" alt="RAPIDOF">`}else{avatar.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`}const time=m.time||new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),tick=m.role==="user"?`<span class="tick">✓✓</span>`:"";const bubble=document.createElement("div");bubble.className="ia-bubble"+(m.type==="error"?" err":"");bubble.innerHTML=`${esc(m.text)}<div class="ia-meta"><span>${time}</span>${tick}</div>`;row.appendChild(avatar);row.appendChild(bubble);ia.msgs.appendChild(row);ia.scroll.scrollTop=ia.scroll.scrollHeight;if(persist){iaHistory.push({...m,time});iaSave()}}
+function iaPush(m,persist=true){
+  const row=document.createElement("div");row.className="ia-msg "+m.role;
+  const avatar=document.createElement("div");avatar.className="ia-avatar";
+  if(m.role==="ai"){
+    avatar.innerHTML=`<img src="/favicon.ico" alt="RAPIDOF">`;
+  }else{
+    const url=getUserAvatarUrl(),initial=getUserInitial();
+    if(url){
+      const img=document.createElement("img");
+      img.src=url;img.alt="Vous";img.className="user-photo";img.loading="lazy";img.decoding="async";
+      img.onerror=()=>{avatar.classList.remove("has-photo");avatar.innerHTML=`<span class="user-initial">${esc(initial)}</span>`};
+      avatar.appendChild(img);
+      avatar.classList.add("has-photo");
+    }else{
+      const s=document.createElement("span");s.className="user-initial";s.textContent=initial;
+      avatar.appendChild(s);
+    }
+  }
+  const time=m.time||new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),tick=m.role==="user"?`<span class="tick">✓✓</span>`:"";
+  const bubble=document.createElement("div");bubble.className="ia-bubble"+(m.type==="error"?" err":"");
+  bubble.innerHTML=`${esc(m.text)}<div class="ia-meta"><span>${time}</span>${tick}</div>`;
+  row.appendChild(avatar);row.appendChild(bubble);ia.msgs.appendChild(row);
+  ia.scroll.scrollTop=ia.scroll.scrollHeight;
+  if(persist){iaHistory.push({...m,time});iaSave()}
+}
 const iaRemoveTyping=()=>$("iaTyping")?.remove(),iaResize=()=>{ia.input.style.height="auto";ia.input.style.height=Math.min(ia.input.scrollHeight,100)+"px"};
 const iaCounter=$("iaCounter");
 const iaUpdateCounter=()=>{const len=ia.input.value.length;iaCounter.textContent=len+" / "+IA_MAX_LEN;iaCounter.style.color=len>=IA_MAX_LEN?"#f87171":"#94a3b8";if(len>IA_MAX_LEN)ia.input.value=ia.input.value.slice(0,IA_MAX_LEN)};
 ia.input.addEventListener("input",iaUpdateCounter);iaUpdateCounter();
-function iaWelcome(){const firstName=state.profile?.firstName||state.profile?.name||"";iaPush({role:"ai",text:`Allô${firstName?" "+firstName:""}, je suis l'assistant RAPIDOF. Posez votre question sur les produits, la livraison, votre commande ou l’offre gratuite du dimanche.`},false)}
+function iaWelcome(){const firstName=getUserFirstName();iaPush({role:"ai",text:`Allô${firstName?" "+firstName:""}, je suis l'assistant RAPIDOF. Posez votre question sur les produits, la livraison, votre commande ou l’offre gratuite du dimanche.`},false)}
 let __iaAbort=null;
-async function iaSend(){const q=ia.input.value.trim();if(!q)return;if(q.length>IA_MAX_LEN){toast("Message trop long","Maximum "+IA_MAX_LEN+" caractères");return}if(ia.send.disabled)return;__iaAbort?.abort();__iaAbort=new AbortController();iaPush({role:"user",text:q});ia.input.value="";iaResize();iaUpdateCounter();ia.send.disabled=true;const ty=document.createElement("div");ty.className="ia-msg ai";ty.id="iaTyping";ty.innerHTML=`<div class="ia-avatar"><img src="/favicon.ico" alt="RAPIDOF"></div><div class="ia-bubble" style="padding:12px 14px"><div class="ia-typing"><span></span><span></span><span></span></div></div>`;ia.msgs.appendChild(ty);ia.scroll.scrollTop=ia.scroll.scrollHeight;iaSetStatus("load","Écrit...");const body={question:q};state.profile?.firstName&&(body.userName=state.profile.firstName);const phone=String(state.profile?.phone||"").replace(/\D/g,"").replace(/^0/,"");phone&&(body.userPhone=phone);const FALLBACK_SERVER_MSG="Allô, je suis momentanément indisponible. J’ai redirigé votre message à l’assistant humain. Si c’est urgent, veuillez le joindre à ce numéro : +243 845 048 412.",FALLBACK_NETWORK_MSG="Vous avez un problème de connexion. Veuillez le vérifier puis réessayer.";try{const r=await fetch("https://parent.netube-a97.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:__iaAbort.signal});iaRemoveTyping();if(!r.ok){iaSetStatus("error","Indisponible");return iaPush({role:"ai",type:"error",text:FALLBACK_SERVER_MSG})}const d=await r.json(),answer=(d.answer||"").trim();if(!answer){iaSetStatus("error","Indisponible");return iaPush({role:"ai",type:"error",text:FALLBACK_SERVER_MSG})}iaSetStatus("ok","En ligne");iaPush({role:"ai",text:answer,type:d.type||"ia"})}catch(e){iaRemoveTyping();if(e.name==="AbortError")return;const isNetworkError=!navigator.onLine||e.name==="TypeError"||/network|failed|fetch/i.test(e.message||"");if(isNetworkError){iaSetStatus("error","Hors ligne");iaPush({role:"ai",type:"error",text:FALLBACK_NETWORK_MSG})}else{iaSetStatus("error","Indisponible");iaPush({role:"ai",type:"error",text:FALLBACK_SERVER_MSG})}}finally{ia.send.disabled=false;ia.input.focus()}}
+async function iaSend(){const q=ia.input.value.trim();if(!q)return;if(q.length>IA_MAX_LEN){toast("Message trop long","Maximum "+IA_MAX_LEN+" caractères");return}if(ia.send.disabled)return;__iaAbort?.abort();__iaAbort=new AbortController();iaPush({role:"user",text:q});ia.input.value="";iaResize();iaUpdateCounter();ia.send.disabled=true;const ty=document.createElement("div");ty.className="ia-msg ai";ty.id="iaTyping";ty.innerHTML=`<div class="ia-avatar"><img src="/favicon.ico" alt="RAPIDOF"></div><div class="ia-bubble" style="padding:12px 14px"><div class="ia-typing"><span></span><span></span><span></span></div></div>`;ia.msgs.appendChild(ty);ia.scroll.scrollTop=ia.scroll.scrollHeight;iaSetStatus("load","Écrit...");const body={question:q};const firstName=getUserFirstName();firstName&&(body.userName=firstName);const phone=String(state.profile?.phone||"").replace(/\D/g,"").replace(/^0/,"");phone&&(body.userPhone=phone);const FALLBACK_SERVER_MSG="Allô, je suis momentanément indisponible. J’ai redirigé votre message à l’assistant humain. Si c’est urgent, veuillez le joindre à ce numéro : +243 845 048 412.",FALLBACK_NETWORK_MSG="Vous avez un problème de connexion. Veuillez le vérifier puis réessayer.";try{const r=await fetch("https://parent.netube-a97.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:__iaAbort.signal});iaRemoveTyping();if(!r.ok){iaSetStatus("error","Indisponible");return iaPush({role:"ai",type:"error",text:FALLBACK_SERVER_MSG})}const d=await r.json(),answer=(d.answer||"").trim();if(!answer){iaSetStatus("error","Indisponible");return iaPush({role:"ai",type:"error",text:FALLBACK_SERVER_MSG})}iaSetStatus("ok","En ligne");iaPush({role:"ai",text:answer,type:d.type||"ia"})}catch(e){iaRemoveTyping();if(e.name==="AbortError")return;const isNetworkError=!navigator.onLine||e.name==="TypeError"||/network|failed|fetch/i.test(e.message||"");if(isNetworkError){iaSetStatus("error","Hors ligne");iaPush({role:"ai",type:"error",text:FALLBACK_NETWORK_MSG})}else{iaSetStatus("error","Indisponible");iaPush({role:"ai",type:"error",text:FALLBACK_SERVER_MSG})}}finally{ia.send.disabled=false;ia.input.focus()}}
 const iaClose=()=>{__iaAbort?.abort();ia.full.classList.remove("on");ia.nav.classList.remove("hide")};
 let iaDrag={active:false,startY:0,curY:0};
 function iaDragStart(y){if(!ia.full.classList.contains("on"))return;iaDrag={active:true,startY:y,curY:0};ia.full.classList.add("dragging")}

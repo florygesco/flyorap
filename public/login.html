@@ -14,7 +14,6 @@
 <link rel="preconnect" href="https://FloryNgenda.publit.io" crossorigin>
 <link rel="dns-prefetch" href="https://florygesco.github.io">
 <link rel="dns-prefetch" href="https://www.netubex.com">
-<link rel="dns-prefetch" href="https://upload.wikimedia.org">
 <style>
 :root{
   --bg:#050b1a;
@@ -102,25 +101,9 @@ input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,
 .auth-tab svg{width:18px;height:18px;flex:none}
 .auth-tab.on{background:linear-gradient(135deg,var(--orange1) 0%,var(--orange2) 100%);color:#fff;box-shadow:0 4px 14px rgba(255,120,0,.35)}
 
-.form-slide{
-  position:relative;
-  overflow:hidden;
-}
-.form-slide .slide-pane{
-  width:100%;
-  animation:slideIn .32s cubic-bezier(.22,.9,.3,1) both;
-}
-@keyframes slideIn{
-  from{opacity:0;transform:translateX(28px)}
-  to{opacity:1;transform:translateX(0)}
-}
-.form-slide.from-left .slide-pane{
-  animation:slideInLeft .32s cubic-bezier(.22,.9,.3,1) both;
-}
-@keyframes slideInLeft{
-  from{opacity:0;transform:translateX(-28px)}
-  to{opacity:1;transform:translateX(0)}
-}
+.form-slide{position:relative;overflow:hidden}
+.form-slide .slide-pane{width:100%;animation:slideIn .32s cubic-bezier(.22,.9,.3,1) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
 
 .field{margin-bottom:13px}
 .field-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900;color:#e2e8f0;text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px;padding-left:2px}
@@ -134,20 +117,22 @@ input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,
 .phone-box:focus-within{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.18)}
 .phone-pfx{display:flex;align-items:center;gap:4px;padding:10px 10px;border-radius:12px;font-size:14px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--orange1),var(--orange2));flex:none;margin-right:8px}
 .phone-pfx svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.5}
-.phone-box input{border:0;background:transparent;padding:10px 8px 10px 4px;border-radius:0;box-shadow:none!important;letter-spacing:.6px;padding-right:48px}
+.phone-box input{border:0;background:transparent;padding:10px 8px 10px 4px;border-radius:0;box-shadow:none!important;letter-spacing:.6px;padding-right:92px}
 
-.op-logo{
+.op-name{
   position:absolute;right:10px;top:50%;transform:translateY(-50%);
-  width:34px;height:34px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
+  padding:5px 10px;border-radius:99px;
+  font-size:10.5px;font-weight:900;letter-spacing:.3px;
+  text-transform:uppercase;
   pointer-events:none;z-index:3;
   opacity:0;transition:opacity .2s ease;
-  background:#fff;
-  box-shadow:0 2px 8px rgba(0,0,0,.35);
-  overflow:hidden;
+  white-space:nowrap;
 }
-.op-logo.on{opacity:1}
-.op-logo img{width:100%;height:100%;object-fit:contain;padding:3px}
+.op-name.on{opacity:1}
+.op-name.airtel{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:1.5px solid rgba(255,255,255,.25)}
+.op-name.vodacom{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:1.5px solid rgba(255,255,255,.25)}
+.op-name.orange{background:linear-gradient(135deg,#ffb300,#ff6a00);color:#1c1405;border:1.5px solid rgba(255,255,255,.3)}
+.op-name.africell{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:1.5px solid rgba(255,255,255,.25)}
 
 .eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;z-index:3}
 .eye-btn svg{width:20px;height:20px;stroke:#9fb3d9;fill:none;stroke-width:1.9}
@@ -196,7 +181,7 @@ input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,
 .modal-box .input-ico{left:13px;width:18px;height:18px}
 .modal-box .phone-box{padding:3px}
 .modal-box .phone-pfx{padding:9px 9px;font-size:13px}
-.modal-box .phone-box input{padding:9px 6px 9px 4px}
+.modal-box .phone-box input{padding:9px 6px 9px 4px;padding-right:8px}
 
 .wa-btn{
   width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
@@ -208,6 +193,37 @@ input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,
 .wa-btn:active{transform:scale(.985)}
 .wa-btn svg{width:22px;height:22px;fill:#fff;flex:none}
 .modal-err{color:#fca5a5;font-size:12px;text-align:center;margin-top:8px;font-weight:700;min-height:15px}
+
+.avatar-row{
+  display:flex;align-items:center;gap:12px;
+  background:var(--field);
+  border:1.5px solid var(--line);
+  border-radius:16px;
+  padding:10px;
+}
+.avatar-preview{
+  width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange1),var(--orange2));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:900;font-size:24px;
+  overflow:hidden;flex:none;
+  box-shadow:0 4px 12px rgba(255,120,0,.35);
+  position:relative;
+}
+.avatar-preview img{width:100%;height:100%;object-fit:cover}
+.avatar-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 12px;border-radius:12px;
+  background:rgba(255,145,0,.14);
+  color:#ffb300;font-weight:800;font-size:13px;
+  border:1.5px solid rgba(255,145,0,.4);
+}
+.avatar-btn:active{transform:scale(.97)}
+.avatar-btn svg{width:16px;height:16px;stroke:#ffb300;fill:none;stroke-width:2}
+.avatar-status{font-size:11px;font-weight:700;text-align:right;margin-top:6px;min-height:14px}
+.avatar-status.ok{color:#86efac}
+.avatar-status.err{color:#fca5a5}
+.avatar-status.loading{color:#93c5fd}
 
 body[data-mode="login"] .hero-human,
 body[data-mode="login"] .hero-glow{width:140px;max-height:190px;opacity:.96}
@@ -225,39 +241,6 @@ body[data-mode="login"] .brand-word{font-size:27px}
   pointer-events:none!important;
   overflow:hidden!important;
 }
-
-.avatar-picker{
-  display:flex;align-items:center;gap:14px;
-  background:var(--field);
-  border:1.5px solid var(--line);
-  border-radius:16px;
-  padding:12px;
-}
-.avatar-preview{
-  width:64px;height:64px;border-radius:50%;
-  background:linear-gradient(135deg,var(--orange1),var(--orange2));
-  display:flex;align-items:center;justify-content:center;
-  color:#fff;font-weight:900;font-size:26px;
-  overflow:hidden;flex:none;
-  box-shadow:0 4px 12px rgba(255,120,0,.35);
-  position:relative;
-}
-.avatar-preview img{width:100%;height:100%;object-fit:cover}
-.avatar-actions{flex:1;display:flex;flex-direction:column;gap:6px}
-.avatar-btn{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:10px 12px;border-radius:12px;
-  background:rgba(255,145,0,.14);
-  color:#ffb300;font-weight:800;font-size:13px;
-  border:1.5px solid rgba(255,145,0,.4);
-}
-.avatar-btn:active{transform:scale(.97)}
-.avatar-btn svg{width:16px;height:16px;stroke:#ffb300;fill:none;stroke-width:2}
-.avatar-hint{font-size:11px;color:var(--mut);font-weight:600;text-align:center}
-.avatar-status{font-size:11px;font-weight:700;text-align:center;min-height:14px}
-.avatar-status.ok{color:#86efac}
-.avatar-status.err{color:#fca5a5}
-.avatar-status.loading{color:#93c5fd}
 
 .offline-banner{
   position:fixed;top:0;left:0;right:0;z-index:600;
@@ -291,23 +274,37 @@ body[data-mode="login"] .brand-word{font-size:27px}
   50%{transform:scale(1.06);box-shadow:0 10px 30px rgba(18,140,126,.7)}
 }
 .help-fab:active{transform:scale(.94)}
-.help-fab-label{
-  position:absolute;right:70px;top:50%;transform:translateY(-50%);
-  background:rgba(5,11,26,.95);
-  border:1.5px solid rgba(37,211,102,.5);
-  color:#fff;font-weight:800;font-size:12px;
-  padding:8px 12px;border-radius:99px;
-  white-space:nowrap;pointer-events:none;
-  opacity:0;transition:opacity .25s ease;
+
+.wa-confirm-box{
+  background:linear-gradient(165deg,#0e1a36,#0a1428);
+  border:1.5px solid rgba(37,211,102,.45);
+  border-radius:22px;
+  padding:22px 18px 18px;
+  width:100%;max-width:360px;
+  text-align:center;
+  box-shadow:0 18px 40px rgba(0,0,0,.6);
 }
-.help-fab:hover .help-fab-label,.help-fab:focus .help-fab-label{opacity:1}
-@media (hover:none){.help-fab-label{display:none}}
+.wa-confirm-ico{
+  width:60px;height:60px;border-radius:50%;
+  background:linear-gradient(135deg,#25d366,#128c7e);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 12px;
+  box-shadow:0 8px 20px rgba(18,140,126,.45);
+}
+.wa-confirm-ico svg{width:32px;height:32px;fill:#fff}
+.wa-confirm-title{font-size:17px;font-weight:900;color:#fff;margin-bottom:6px}
+.wa-confirm-msg{font-size:13px;color:var(--mut);line-height:1.45;margin-bottom:16px;font-weight:600}
+.wa-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wa-confirm-btn{
+  padding:12px;border-radius:12px;font-weight:900;font-size:13px;
+}
+.wa-confirm-btn.cancel{background:rgba(255,255,255,.08);color:#cbd5e1}
+.wa-confirm-btn.ok{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;box-shadow:0 6px 16px rgba(18,140,126,.4)}
 
 @media (max-width:360px){
   .hero-human{width:126px}
   .auth-title{font-size:22px}
   .auth-card{padding-left:16px;padding-right:16px}
-  .avatar-preview{width:56px;height:56px;font-size:22px}
 }
 @media (max-height:700px){
   .auth-hero{min-height:140px}
@@ -317,6 +314,35 @@ body[data-mode="login"] .brand-word{font-size:27px}
   .auth-title{font-size:21px}
   .field{margin-bottom:10px}
 }
+
+html.android .auth-card{max-width:460px;padding-left:16px;padding-right:16px}
+html.android .hero-human{width:138px;max-height:186px}
+html.android .auth-hero{min-height:152px}
+html.android .auth-brand img{width:58px;height:58px}
+html.android .brand-word{font-size:21px}
+html.android .auth-title{font-size:23px}
+html.android .auth-sub{font-size:12px;margin-bottom:12px}
+html.android .auth-tabs{margin-bottom:14px}
+html.android .auth-tab{padding:10px 6px;font-size:13px}
+html.android .field{margin-bottom:11px}
+html.android .field-label{font-size:10.5px}
+html.android input{padding:12px 12px 12px 42px;font-size:14px;border-radius:14px}
+html.android .input-ico{left:12px;width:18px;height:18px}
+html.android .phone-pfx{padding:9px 9px;font-size:13px}
+html.android .phone-box input{padding:9px 8px 9px 4px;padding-right:88px}
+html.android .op-name{font-size:9.5px;padding:4px 8px;right:8px}
+html.android .eye-btn{width:34px;height:34px}
+html.android .eye-btn svg{width:18px;height:18px}
+html.android .auth-btn{padding:14px;font-size:15px;margin-top:8px}
+html.android .auth-foot{font-size:11px;margin-top:14px}
+html.android .forgot-link{font-size:11.5px}
+html.android .avatar-row{padding:8px;gap:10px}
+html.android .avatar-preview{width:50px;height:50px;font-size:21px}
+html.android .avatar-btn{padding:9px 10px;font-size:12px}
+html.android .modal-box{padding:18px 14px 14px}
+html.android .help-fab{width:50px;height:50px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+html.android .help-fab svg{width:26px;height:26px}
+html.android .wa-confirm-box{padding:18px 14px 14px}
 </style>
 </head>
 <body data-mode="login">
@@ -411,33 +437,22 @@ body[data-mode="login"] .brand-word{font-size:27px}
           <div class="field">
             <label class="field-label">
               <span class="label-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
-              Photo de profil (optionnel)
+              Photo & prénom
             </label>
-            <div class="avatar-picker">
+            <div class="avatar-row">
               <div class="avatar-preview" id="avatarPreview">
                 <span id="avatarInitial">?</span>
               </div>
-              <div class="avatar-actions">
+              <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+                <input id="regFirstName" type="text" placeholder="Votre prénom" autocomplete="given-name" required style="padding:11px 12px;border-radius:12px">
                 <button type="button" class="avatar-btn" id="avatarPick">
                   <svg viewBox="0 0 24 24"><path d="M4 16l4-4 4 4 6-6 4 4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-                  Choisir une image
+                  Choisir une photo
                 </button>
-                <div class="avatar-hint" id="avatarHint">Max 5 Mo · JPG, PNG, WebP</div>
-                <div class="avatar-status" id="avatarStatus"></div>
               </div>
               <input type="file" id="avatarInput" accept="image/*" class="hidden">
             </div>
-          </div>
-
-          <div class="field">
-            <label class="field-label" for="regFirstName">
-              <span class="label-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
-              Votre prénom
-            </label>
-            <div class="input-wrap">
-              <svg class="input-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-              <input id="regFirstName" type="text" placeholder="Entrez votre prénom" autocomplete="given-name" required>
-            </div>
+            <div class="avatar-status" id="avatarStatus"></div>
           </div>
 
           <div class="field">
@@ -448,7 +463,7 @@ body[data-mode="login"] .brand-word{font-size:27px}
             <div class="phone-box">
               <span class="phone-pfx">+243 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
               <input id="regPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="XXXXXXXXX" autocomplete="tel-national" required>
-              <span class="op-logo" id="regOpLogo" aria-hidden="true"></span>
+              <span class="op-name" id="regOpName" aria-hidden="true"></span>
             </div>
           </div>
 
@@ -517,12 +532,44 @@ body[data-mode="login"] .brand-word{font-size:27px}
   </div>
 </div>
 
-<a class="help-fab" href="https://wa.me/243845048412?text=Bonjour%20RAPIDOF%2C%20j%27ai%20besoin%20d%27aide" target="_blank" rel="noopener" aria-label="Besoin d'aide ?">
-  <span class="help-fab-label">Besoin d'aide ?</span>
+<div class="modal-overlay hidden" id="waConfirmModal">
+  <div class="wa-confirm-box">
+    <div class="wa-confirm-ico">
+      <svg viewBox="0 0 32 32"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.1 1.6 5.9L4 29l8.4-1.6c1.7.9 3.6 1.4 5.6 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3Zm0 21.8c-1.7 0-3.4-.5-4.8-1.3l-.3-.2-5 1 1-4.8-.2-.3c-.9-1.5-1.4-3.2-1.4-5 0-5.4 4.4-9.8 9.8-9.8s9.8 4.4 9.8 9.8-4.4 9.6-9.9 9.6Zm5.4-7.3c-.3-.1-1.8-.9-2-.9s-.5-.1-.7.2-.8.9-.9 1.1-.3.2-.6.1c-1.6-.8-2.7-1.4-3.8-3.2-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.9 1.2 2.9.8 3.4.8s1.7-.7 2-1.4c.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.3Z"/></svg>
+    </div>
+    <div class="wa-confirm-title">Contacter RAPIDOF</div>
+    <p class="wa-confirm-msg">Vous allez être redirigé vers WhatsApp pour discuter avec notre assistance. Voulez-vous continuer ?</p>
+    <div class="wa-confirm-actions">
+      <button type="button" class="wa-confirm-btn cancel" id="waCancel">Annuler</button>
+      <button type="button" class="wa-confirm-btn ok" id="waOk">Continuer</button>
+    </div>
+  </div>
+</div>
+
+<button class="help-fab" id="helpFab" aria-label="Besoin d'aide ?">
   <svg viewBox="0 0 32 32"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.1 1.6 5.9L4 29l8.4-1.6c1.7.9 3.6 1.4 5.6 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3Zm0 21.8c-1.7 0-3.4-.5-4.8-1.3l-.3-.2-5 1 1-4.8-.2-.3c-.9-1.5-1.4-3.2-1.4-5 0-5.4 4.4-9.8 9.8-9.8s9.8 4.4 9.8 9.8-4.4 9.6-9.9 9.6Zm5.4-7.3c-.3-.1-1.8-.9-2-.9s-.5-.1-.7.2-.8.9-.9 1.1-.3.2-.6.1c-1.6-.8-2.7-1.4-3.8-3.2-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.9 1.2 2.9.8 3.4.8s1.7-.7 2-1.4c.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.3Z"/></svg>
-</a>
+</button>
 
 <script>
+(function(){
+  if(/Android/i.test(navigator.userAgent)){
+    document.documentElement.classList.add("android");
+  }
+  document.addEventListener("contextmenu",e=>e.preventDefault());
+  document.addEventListener("keydown",e=>{
+    const k=e.key.toLowerCase();
+    if(k==="f12")return e.preventDefault();
+    if(e.ctrlKey&&e.shiftKey&&["i","j","c"].includes(k))return e.preventDefault();
+    if(e.ctrlKey&&k==="u")return e.preventDefault();
+    if(e.ctrlKey&&k==="s")return e.preventDefault();
+  });
+  document.addEventListener("dragstart",e=>e.preventDefault());
+  document.addEventListener("selectstart",e=>{
+    if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+    e.preventDefault();
+  });
+})();
+
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
     navigator.serviceWorker.register("/sw.js").catch(()=>{});
@@ -536,27 +583,27 @@ const IMG_ANNONCE_MAX_MB=5;
 
 function uploadAnnonceToPublitio(file){
   return new Promise(function(resolve,reject){
-    if(!file)return reject(new Error('Aucun fichier'));
-    if(!/^image\//.test(file.type))return reject(new Error('Format image requis'));
-    if(file.size>IMG_ANNONCE_MAX_MB*1024*1024)return reject(new Error('Image trop lourde'));
+    if(!file)return reject(new Error("Aucun fichier"));
+    if(!/^image\//.test(file.type))return reject(new Error("Format image requis"));
+    if(file.size>IMG_ANNONCE_MAX_MB*1024*1024)return reject(new Error("Image trop lourde"));
     var xhr=new XMLHttpRequest();
     var fd=new FormData();
-    fd.append('file',file);
+    fd.append("file",file);
     xhr.onload=function(){
-      if(xhr.status<200||xhr.status>=300)return reject(new Error('Envoi refusé'));
+      if(xhr.status<200||xhr.status>=300)return reject(new Error("Envoi refusé"));
       try{
         var raw=JSON.parse(xhr.responseText);
-        if(raw&&raw.success===false)return reject(new Error('Envoi refusé'));
+        if(raw&&raw.success===false)return reject(new Error("Envoi refusé"));
         var data=(raw&&raw.response)?raw.response:raw;
         var pid=data.id||data.publitio_id||null;
-        var ext=(file.type==='image/png')?'png':(file.type==='image/webp')?'webp':'jpg';
-        var imageUrl=pid?('https://'+PUBLITIO_IMG_DOMAIN+'.publit.io/file/'+pid+'.'+ext):null;
-        if(!pid||!imageUrl)return reject(new Error('Réponse incomplète'));
+        var ext=(file.type==="image/png")?"png":(file.type==="image/webp")?"webp":"jpg";
+        var imageUrl=pid?("https://"+PUBLITIO_IMG_DOMAIN+".publit.io/file/"+pid+"."+ext):null;
+        if(!pid||!imageUrl)return reject(new Error("Réponse incomplète"));
         resolve({publitioId:pid,imageUrl:imageUrl});
-      }catch(e){reject(new Error('Réponse invalide'));}
+      }catch(e){reject(new Error("Réponse invalide"));}
     };
-    xhr.onerror=function(){reject(new Error('Erreur réseau'));};
-    xhr.open('POST',PUBLITIO_IMG_UPLOAD,true);
+    xhr.onerror=function(){reject(new Error("Erreur réseau"));};
+    xhr.open("POST",PUBLITIO_IMG_UPLOAD,true);
     xhr.send(fd);
   });
 }
@@ -598,16 +645,12 @@ const OPERATEURS_RDC={
   AFRICELL:["90","91"]
 };
 
-const OP_LOGOS={
-  AIRTEL:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Airtel_logo.svg/128px-Airtel_logo.svg.png",
-  VODACOM:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Vodacom_logo.svg/128px-Vodacom_logo.svg.png",
-  ORANGE:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Orange_logo.svg/128px-Orange_logo.svg.png",
-  AFRICELL:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Africell_logo.svg/128px-Africell_logo.svg.png"
+const OP_LABELS={
+  AIRTEL:"Airtel",
+  VODACOM:"Vodacom",
+  ORANGE:"Orange",
+  AFRICELL:"Africell"
 };
-
-const OP_CACHE_KEY="rapidof_op_cache_v1";
-function getOpCache(){try{return JSON.parse(localStorage.getItem(OP_CACHE_KEY)||"{}")}catch{return{}}}
-function saveOpCache(o){try{localStorage.setItem(OP_CACHE_KEY,JSON.stringify(o))}catch{}}
 
 function detectOperateur(num){
   if(!num||num.length<2)return null;
@@ -616,45 +659,6 @@ function detectOperateur(num){
     if(OPERATEURS_RDC[op].includes(pfx))return op;
   }
   return null;
-}
-
-async function loadOpLogo(op){
-  const cache=getOpCache();
-  if(cache[op])return cache[op];
-  const url=OP_LOGOS[op];
-  if(!url)return null;
-  try{
-    if("caches" in window){
-      const c=await caches.open("rapidof-op-logos-v1");
-      let resp=await c.match(url);
-      if(!resp){
-        resp=await fetch(url,{mode:"cors",cache:"force-cache"});
-        if(resp&&resp.ok)await c.put(url,resp.clone());
-      }
-      if(resp&&resp.ok){
-        const blob=await resp.blob();
-        return await new Promise((resolve)=>{
-          const reader=new FileReader();
-          reader.onload=()=>{
-            const d=reader.result;
-            if(typeof d==="string"&&d.startsWith("data:")){
-              const c2=getOpCache();
-              c2[op]=d;
-              saveOpCache(c2);
-              resolve(d);
-            }else resolve(url);
-          };
-          reader.onerror=()=>resolve(url);
-          reader.readAsDataURL(blob);
-        });
-      }
-    }
-  }catch(e){}
-  return url;
-}
-
-function preloadOpLogos(){
-  Object.keys(OP_LOGOS).forEach(op=>{loadOpLogo(op);});
 }
 
 function getImgCache(){try{return JSON.parse(localStorage.getItem(IMG_CACHE_KEY)||"{}")}catch{return{}}}
@@ -692,7 +696,6 @@ async function cacheAndSetImage(el,url,key){
 
 cacheAndSetImage(document.getElementById("heroHuman"),IMG_URLS.hero,"hero");
 cacheAndSetImage(document.getElementById("brandLogo"),IMG_URLS.logo,"logo");
-preloadOpLogos();
 
 const $=id=>document.getElementById(id),
   loginForm=$("loginForm"),
@@ -702,36 +705,32 @@ const $=id=>document.getElementById(id),
   registerTab=$("registerTab"),
   forgotModal=$("forgotModal"),
   forgotError=$("forgotError"),
-  regOpLogo=$("regOpLogo"),
-  formSlide=$("formSlide"),
-  registerSlide=$("registerSlide");
+  regOpName=$("regOpName"),
+  registerSlide=$("registerSlide"),
+  waConfirmModal=$("waConfirmModal");
 
 const WA_NUMBER=atob("MjQzODQ1MDQ4NDEy");
-
 const MSG_NUM_INCORRECT="Numéro incorrect, veuillez vous inscrire avec un numéro valide.";
 
 let avatarFile=null;
 let avatarPreviewUrl=null;
 let avatarUploaded=null;
 
-function updateOpLogo(){
+function updateOpName(){
   const num=$("regPhone").value.trim();
   const op=detectOperateur(num);
-  if(!op){
-    regOpLogo.classList.remove("on");
-    regOpLogo.innerHTML="";
-    return;
-  }
-  loadOpLogo(op).then(url=>{
-    if(!url)return;
-    regOpLogo.innerHTML='<img src="'+url+'" alt="'+op+'" loading="lazy" decoding="async">';
-    regOpLogo.classList.add("on");
-  });
+  regOpName.className="op-name";
+  regOpName.textContent="";
+  if(!op)return;
+  regOpName.textContent=OP_LABELS[op];
+  regOpName.classList.add(op.toLowerCase());
+  regOpName.classList.add("on");
 }
 
 function renderAvatarInitial(){
   const initial=($("regFirstName").value.trim()[0]||"?").toUpperCase();
-  $("avatarInitial").textContent=initial;
+  const span=$("avatarInitial");
+  if(span)span.textContent=initial;
 }
 
 function showForm(mode){
@@ -739,14 +738,12 @@ function showForm(mode){
   if(isReg){
     loginForm.closest(".form-slide").classList.add("hidden");
     registerSlide.classList.remove("hidden");
-    registerSlide.classList.remove("from-left");
     registerSlide.querySelector(".slide-pane").style.animation="none";
     void registerSlide.offsetWidth;
     registerSlide.querySelector(".slide-pane").style.animation="";
   }else{
     registerSlide.classList.add("hidden");
     loginForm.closest(".form-slide").classList.remove("hidden");
-    loginForm.closest(".form-slide").classList.remove("from-left");
     loginForm.closest(".form-slide").querySelector(".slide-pane").style.animation="none";
     void loginForm.closest(".form-slide").offsetWidth;
     loginForm.closest(".form-slide").querySelector(".slide-pane").style.animation="";
@@ -764,7 +761,7 @@ function showAuth(mode){
   registerTab.classList.toggle("on",isReg);
   authError.textContent="";
   showForm(mode);
-  if(isReg){updateOpLogo();renderAvatarInitial();}
+  if(isReg){updateOpName();renderAvatarInitial();}
 }
 
 loginTab.addEventListener("click",()=>showAuth("login"));
@@ -794,17 +791,17 @@ $("avatarInput").addEventListener("change",async e=>{
   status.textContent="Traitement en cours...";
   try{
     if(!/^image\//.test(file.type))throw new Error("Format image requis.");
-    if(file.size>IMG_ANNONCE_MAX_MB*1024*1024)throw new Error("Image trop lourde (max "+IMG_ANNONCE_MAX_MB+" Mo).");
+    if(file.size>IMG_ANNONCE_MAX_MB*1024*1024)throw new Error("Image trop lourde.");
     const compressed=await compressToWebP(file,800);
     if(avatarPreviewUrl)URL.revokeObjectURL(avatarPreviewUrl);
     avatarPreviewUrl=URL.createObjectURL(compressed);
     $("avatarPreview").innerHTML='<img src="'+avatarPreviewUrl+'" alt="Aperçu">';
-    status.textContent="Envoi vers le serveur...";
+    status.textContent="Envoi en cours...";
     const res=await uploadAnnonceToPublitio(compressed);
     avatarFile=compressed;
     avatarUploaded=res;
     status.className="avatar-status ok";
-    status.textContent="Photo prête ("+Math.round(compressed.size/1024)+" Ko)";
+    status.textContent="Photo prête";
   }catch(err){
     avatarFile=null;
     avatarUploaded=null;
@@ -854,6 +851,24 @@ $("forgotSubmit").addEventListener("click",()=>{
     document.removeEventListener("visibilitychange",onHide);
     if(!hidden&&!document.hidden){window.location.href=waWeb;}
   },900);
+});
+
+$("helpFab").addEventListener("click",()=>{
+  waConfirmModal.classList.remove("hidden");
+});
+
+waConfirmModal.addEventListener("click",e=>{
+  if(e.target===waConfirmModal)waConfirmModal.classList.add("hidden");
+});
+
+$("waCancel").addEventListener("click",()=>{
+  waConfirmModal.classList.add("hidden");
+});
+
+$("waOk").addEventListener("click",()=>{
+  waConfirmModal.classList.add("hidden");
+  const msg=encodeURIComponent("Bonjour RAPIDOF, j'ai besoin d'aide.");
+  window.open("https://wa.me/"+WA_NUMBER+"?text="+msg,"_blank");
 });
 
 function goToApp(){window.location.replace("/")}
@@ -930,7 +945,7 @@ loginForm.addEventListener("submit",e=>{
 ["loginPhone","regPhone","forgotPhone"].forEach(id=>{
   $(id).addEventListener("input",e=>{
     e.target.value=e.target.value.replace(/\D/g,"").slice(0,9);
-    if(id==="regPhone")updateOpLogo();
+    if(id==="regPhone")updateOpName();
     if(id==="regPhone"&&e.target.value.length===9){
       setTimeout(()=>$("regPassword").focus(),120);
     }

@@ -1,1 +1,491 @@
-<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#060b17"><title>RAPIDOFLY — Connexion</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="https://www.netubex.com/rapfavicon.ico"><style>:root{--p:#f59e0b;--a:#ea580c;--ink:#f8fafc;--mut:#94a3b8;--ln:#1b2538;--bg:#060b17;--sf:#0e1628}*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px}button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}input{font:inherit;width:100%;padding:14px;border:1.5px solid var(--ln);border-radius:14px;background:var(--sf);color:var(--ink);-webkit-user-select:text;user-select:text}input:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px rgba(245,158,11,.16)}.hidden{display:none!important}#authView{position:fixed;inset:0;z-index:300;display:flex;background:#060b17;overflow-y:auto}.auth-card{width:100%;min-height:100dvh;max-width:520px;margin:auto;background:linear-gradient(165deg,#0e1628,#0a1222);padding:32px 22px;display:flex;flex-direction:column;justify-content:center}.auth-brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:22px}.auth-brand img{width:54px;height:54px}.auth-brand h1{font-size:21px;font-weight:900;background:linear-gradient(180deg,#fff 30%,#fbbf24);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.auth-brand h1 span{background:linear-gradient(180deg,#fbbf24,#ea580c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.auth-card h2{font-size:22px;font-weight:900;text-align:center;margin-bottom:4px}.auth-card .sub{font-size:12.5px;color:var(--mut);text-align:center;margin-bottom:22px}.auth-tabs{display:flex;background:#060b17;padding:5px;border-radius:14px;margin-bottom:22px;border:1px solid var(--ln)}.auth-tab{flex:1;padding:12px;border-radius:10px;font-weight:900;font-size:14px;color:var(--mut);transition:all .2s}.auth-tab.on{background:var(--p);color:#fff}.field{margin-bottom:13px}.field label{font-size:10px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.9px;display:block;margin-bottom:6px}.phone-wrap{display:flex;align-items:center;background:rgba(6,11,23,.8);border:1.5px solid rgba(148,163,184,.2);border-radius:14px}.phone-wrap .pfx{padding:0 12px;font-size:13.5px;font-weight:900;color:var(--p);border-right:1px solid rgba(148,163,184,.2);line-height:48px}.phone-wrap input{border:0;background:transparent}.phone-wrap input:focus{box-shadow:none}.auth-btn{width:100%;padding:15px;border-radius:14px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;margin-top:8px;transition:opacity .2s}.auth-btn:disabled{opacity:.55;cursor:wait}.err{color:#f87171;font-size:12.5px;text-align:center;margin-top:10px;font-weight:700;min-height:16px}.auth-foot{text-align:center;color:#64748b;font-size:11px;margin-top:24px}.auth-foot b{color:var(--p);font-weight:900}</style></head><body><div id="authView"><div class="auth-card"><div class="auth-brand"><img src="https://www.netubex.com/rapfavicon.ico" alt="RAPIDOFLY"><h1>RAPIDO<span>FLY</span></h1></div><h2 id="authTitle">Bienvenue !</h2><p class="sub" id="authSubtitle">Connectez-vous à votre compte RAPIDOFLY</p><div class="auth-tabs" role="tablist"><button type="button" class="auth-tab on" id="loginTab">Connexion</button><button type="button" class="auth-tab" id="registerTab">Inscription</button></div><form id="loginForm" novalidate><div class="field"><label for="loginPhone">Numéro de téléphone</label><div class="phone-wrap"><span class="pfx">+243</span><input id="loginPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="XXXXXXXXX" autocomplete="tel-national" required></div></div><div class="field"><label for="loginPassword">Mot de passe</label><input id="loginPassword" type="password" placeholder="Votre mot de passe" autocomplete="current-password" required></div><button class="auth-btn" type="submit">Se connecter</button></form><form id="registerForm" class="hidden" novalidate><div class="field"><label for="regFirstName">Votre prénom</label><input id="regFirstName" type="text" placeholder="Entrez votre prénom" autocomplete="given-name" required></div><div class="field"><label for="regPhone">Numéro de téléphone</label><div class="phone-wrap"><span class="pfx">+243</span><input id="regPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="XXXXXXXXX" autocomplete="tel-national" required></div></div><div class="field"><label for="regPassword">Créer un mot de passe</label><input id="regPassword" type="password" placeholder="Minimum 8 caractères" minlength="8" autocomplete="new-password" required></div><button class="auth-btn" type="submit">Créer mon compte</button></form><div class="err" id="authError" aria-live="polite"></div><p class="auth-foot">RAPIDOFLY · Une solution <b>NeTubeX</b></p></div></div><script>const $=id=>document.getElementById(id),loginForm=$("loginForm"),registerForm=$("registerForm"),authError=$("authError"),loginTab=$("loginTab"),registerTab=$("registerTab");function showAuth(mode){const isReg=mode==="register";loginForm.classList.toggle("hidden",isReg);registerForm.classList.toggle("hidden",!isReg);$("authTitle").textContent=isReg?"Créer un compte":"Bienvenue !";$("authSubtitle").textContent=isReg?"Rejoignez RAPIDOFLY dès maintenant":"Connectez-vous à votre compte RAPIDOFLY";loginTab.classList.toggle("on",!isReg);registerTab.classList.toggle("on",isReg);authError.textContent="";(isReg?$("regFirstName"):$("loginPhone")).focus()}loginTab.addEventListener("click",()=>showAuth("login"));registerTab.addEventListener("click",()=>showAuth("register"));function goToApp(){window.location.replace("/")}async function submitAuth(endpoint,data,form){const b=form.querySelector("button[type=submit]"),t=b.textContent;b.disabled=true;b.textContent="Veuillez patienter...";authError.textContent="";try{const r=await fetch("/api/auth/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(data)});let res;try{res=await r.json()}catch{throw Error("Réponse invalide du serveur.")}if(!r.ok||!res.success)throw Error(res.message||"Une erreur est survenue.");goToApp()}catch(e){authError.textContent=e.message||"Connexion impossible. Réessayez."}finally{b.disabled=false;b.textContent=t}}const validatePhone=p=>/^[0-9]{9}$/.test(p);registerForm.addEventListener("submit",e=>{e.preventDefault();const f=$("regFirstName").value.trim(),p=$("regPhone").value.trim(),pw=$("regPassword").value;if(f.length<2)return void(authError.textContent="Entrez votre prénom (2 caractères minimum).");if(!validatePhone(p))return void(authError.textContent="Entrez les 9 chiffres de votre numéro RDC.");if(pw.length<8)return void(authError.textContent="Le mot de passe doit contenir au moins 8 caractères.");submitAuth("register",{firstName:f,phone:"243"+p,password:pw},registerForm)});loginForm.addEventListener("submit",e=>{e.preventDefault();const p=$("loginPhone").value.trim(),pw=$("loginPassword").value;if(!validatePhone(p))return void(authError.textContent="Entrez les 9 chiffres de votre numéro RDC.");if(!pw)return void(authError.textContent="Entrez votre mot de passe.");submitAuth("login",{phone:"243"+p,password:pw},loginForm)});["loginPhone","regPhone"].forEach(id=>{$(id).addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,9)})});(async function(){try{const r=await fetch("/api/auth/me",{credentials:"same-origin"}),d=await r.json();if(r.ok&&d.authenticated)goToApp()}catch(e){console.error(e)}})();showAuth("login")</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="theme-color" content="#050b1a">
+<title>RAPIDOFLY — Connexion & Inscription</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="https://www.netubex.com/rapfavicon.ico">
+<style>
+:root{
+  --bg:#050b1a;
+  --bg2:#081226;
+  --card:#0b1630;
+  --field:#0d1a36;
+  --line:#1e3361;
+  --line-soft:rgba(59,130,246,.28);
+  --ink:#ffffff;
+  --mut:#9fb3d9;
+  --orange1:#ffb300;
+  --orange2:#ff6a00;
+  --orange3:#f97316;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{
+  height:100%;width:100%;overflow:hidden;
+  background:var(--bg);color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;
+}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+input{
+  font:inherit;width:100%;padding:14px 14px 14px 46px;
+  border:1.5px solid var(--line);border-radius:16px;
+  background:var(--field);color:var(--ink);
+  -webkit-user-select:text;user-select:text;
+  caret-color:var(--orange1);
+  font-weight:600;
+}
+input::placeholder{color:#7c92bc;font-weight:500}
+input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+.hidden{display:none!important}
+
+/* ===== CONTENEUR PRINCIPAL ===== */
+#authView{
+  position:fixed;inset:0;z-index:300;
+  display:flex;background:
+    radial-gradient(120% 80% at 85% 8%,rgba(255,145,0,.22) 0%,rgba(255,145,0,0) 55%),
+    radial-gradient(90% 60% at 10% 100%,rgba(37,99,235,.22) 0%,rgba(37,99,235,0) 60%),
+    linear-gradient(180deg,#071126 0%,#050b1a 55%,#040916 100%);
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* Formes d'angle décoratives (purement CSS, ultra légères) */
+.corner{position:fixed;pointer-events:none;z-index:1}
+.corner-tl{
+  top:-70px;left:-90px;width:230px;height:190px;
+  background:linear-gradient(135deg,#ffb300 0%,#ff6a00 55%,rgba(255,106,0,0) 100%);
+  border-radius:0 0 100% 0;opacity:.92;
+  transform:rotate(-8deg);
+}
+.corner-tr{
+  top:-90px;right:-90px;width:240px;height:210px;
+  background:radial-gradient(circle at 30% 70%,#2b6cff 0%,#0b2a6b 55%,rgba(5,11,26,0) 75%);
+  border-radius:50%;opacity:.7;
+}
+.corner-br{
+  bottom:-80px;right:-70px;width:260px;height:200px;
+  background:linear-gradient(315deg,#ffb300 0%,#ff6a00 45%,rgba(255,106,0,0) 82%);
+  border-radius:100% 0 0 0;opacity:.92;
+  transform:rotate(6deg);
+}
+.corner-bl{
+  bottom:-90px;left:-80px;width:250px;height:190px;
+  background:radial-gradient(circle at 70% 30%,#2563eb 0%,#0a1f52 55%,rgba(5,11,26,0) 75%);
+  border-radius:50%;opacity:.65;
+}
+
+/* ===== CARTE ===== */
+.auth-card{
+  position:relative;z-index:2;
+  width:100%;min-height:100dvh;max-width:520px;margin:auto;
+  padding:calc(20px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;justify-content:center;
+}
+
+/* ===== EN-TÊTE + HUMAIN ===== */
+.auth-hero{
+  position:relative;width:100%;
+  display:flex;flex-direction:column;align-items:center;
+  margin-bottom:10px;min-height:168px;justify-content:flex-start;
+}
+.hero-human{
+  position:absolute;top:-6px;right:-8px;
+  width:158px;height:auto;max-height:210px;object-fit:contain;object-position:top right;
+  pointer-events:none;z-index:3;
+  -webkit-mask-image:linear-gradient(to bottom,#000 68%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to bottom,#000 68%,rgba(0,0,0,0) 100%);
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));
+}
+.hero-glow{
+  position:absolute;top:2px;right:2px;width:132px;height:132px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,170,0,.55) 0%,rgba(255,120,0,.18) 55%,rgba(255,120,0,0) 75%);
+  z-index:2;pointer-events:none;
+}
+.auth-brand{
+  position:relative;z-index:4;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  margin-top:4px;
+}
+.auth-brand img{
+  width:64px;height:64px;object-fit:contain;
+  filter:drop-shadow(0 4px 10px rgba(255,140,0,.35));
+}
+.brand-word{
+  font-size:23px;font-weight:900;letter-spacing:.6px;line-height:1;
+  font-style:italic;text-transform:uppercase;
+  color:#fff;
+}
+.brand-word span{
+  background:linear-gradient(180deg,#ffc233,#ff6a00);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* ===== TITRES ===== */
+.auth-title{
+  font-size:25px;font-weight:900;text-align:center;
+  margin-top:4px;letter-spacing:-.3px;line-height:1.15;
+}
+.auth-title em{
+  font-style:normal;
+  background:linear-gradient(180deg,#ffc233,#ff6a00);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.auth-sub{
+  font-size:12.5px;color:var(--mut);text-align:center;
+  margin-top:5px;margin-bottom:14px;font-weight:500;
+}
+.title-bar{
+  width:56px;height:4px;border-radius:99px;margin:10px auto 0;
+  background:linear-gradient(90deg,var(--orange1),var(--orange2));
+}
+
+/* ===== ONGLETS ===== */
+.auth-tabs{
+  display:flex;position:relative;
+  background:rgba(8,16,36,.92);
+  padding:5px;border-radius:99px;
+  margin-bottom:16px;
+  border:1.5px solid var(--line-soft);
+}
+.auth-tab{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 8px;border-radius:99px;
+  font-weight:800;font-size:14px;color:#cbd5e1;
+}
+.auth-tab svg{width:18px;height:18px;flex:none}
+.auth-tab.on{
+  background:linear-gradient(135deg,var(--orange1) 0%,var(--orange2) 100%);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(255,120,0,.35);
+}
+
+/* ===== CHAMPS ===== */
+.field{margin-bottom:13px}
+.field-label{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:900;color:#e2e8f0;
+  text-transform:uppercase;letter-spacing:.7px;
+  margin-bottom:7px;padding-left:2px;
+}
+.label-ico{
+  width:22px;height:22px;border-radius:6px;
+  border:1.5px solid rgba(255,145,0,.55);
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,145,0,.08);flex:none;
+}
+.label-ico svg{width:13px;height:13px;stroke:#ffb300;fill:none;stroke-width:2}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-ico{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;stroke:#cbd5e1;fill:none;stroke-width:1.8;
+  pointer-events:none;z-index:2;
+}
+.input-wrap input{padding-left:46px}
+
+/* Téléphone +243 */
+.phone-box{
+  display:flex;align-items:center;
+  background:var(--field);
+  border:1.5px solid var(--line);
+  border-radius:16px;
+  padding:4px;
+}
+.phone-box:focus-within{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+.phone-pfx{
+  display:flex;align-items:center;gap:4px;
+  padding:10px 10px;border-radius:12px;
+  font-size:14px;font-weight:900;color:#fff;
+  background:linear-gradient(135deg,var(--orange1),var(--orange2));
+  flex:none;margin-right:8px;
+}
+.phone-pfx svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.5}
+.phone-box input{
+  border:0;background:transparent;padding:10px 8px 10px 4px;
+  border-radius:0;box-shadow:none!important;letter-spacing:.6px;
+}
+
+/* Bouton œil mot de passe */
+.eye-btn{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;z-index:3;
+}
+.eye-btn svg{width:20px;height:20px;stroke:#9fb3d9;fill:none;stroke-width:1.9}
+.input-wrap.has-eye input{padding-right:48px}
+
+/* ===== BOUTON PRINCIPAL ===== */
+.auth-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px;border-radius:99px;
+  font-weight:900;font-size:16px;color:#fff;
+  background:linear-gradient(135deg,#ffb300 0%,#ff6a00 100%);
+  box-shadow:0 8px 22px rgba(255,120,0,.38);
+  margin-top:10px;
+}
+.auth-btn:active{transform:scale(.985)}
+.auth-btn:disabled{opacity:.6}
+.auth-btn svg{width:22px;height:22px;flex:none}
+
+/* ===== ERREUR & PIED ===== */
+.err{
+  color:#fca5a5;font-size:12.5px;text-align:center;
+  margin-top:10px;font-weight:700;min-height:17px;
+}
+.auth-foot{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  text-align:center;color:#8ea3c9;font-size:11.5px;font-weight:700;
+  margin-top:18px;letter-spacing:.3px;
+}
+.auth-foot::before,.auth-foot::after{
+  content:"";height:1px;width:44px;background:rgba(120,150,200,.35);
+}
+
+/* ===== AJUSTEMENTS CONNEXION (sans humain géant) ===== */
+body[data-mode="login"] .hero-human,
+body[data-mode="login"] .hero-glow{
+  width:140px;max-height:190px;opacity:.96;
+}
+body[data-mode="login"] .auth-hero{min-height:178px}
+body[data-mode="login"] .auth-brand img{width:78px;height:78px}
+body[data-mode="login"] .brand-word{font-size:27px}
+
+@media (max-width:360px){
+  .hero-human{width:126px}
+  .auth-title{font-size:22px}
+  .auth-card{padding-left:16px;padding-right:16px}
+}
+@media (max-height:700px){
+  .auth-hero{min-height:140px}
+  .hero-human{width:128px;max-height:170px}
+  .auth-brand img{width:52px;height:52px}
+  .brand-word{font-size:20px}
+  .auth-title{font-size:21px}
+  .field{margin-bottom:10px}
+}
+</style>
+</head>
+<body data-mode="login">
+
+<div id="authView">
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <div class="auth-card">
+    <!-- HÉROS : HUMAIN + LOGO -->
+    <div class="auth-hero">
+      <div class="hero-glow"></div>
+      <img class="hero-human" src="flyora-im/inscricon.png" alt="Livreur RAPIDOFLY" loading="eager" decoding="async" fetchpriority="high">
+      <div class="auth-brand">
+        <img src="https://www.netubex.com/rapfavicon.ico" alt="RAPIDOFLY" loading="eager" decoding="async">
+        <div class="brand-word">RAPIDO<span>FLY</span></div>
+      </div>
+    </div>
+
+    <h2 class="auth-title" id="authTitle">Bienvenue !</h2>
+    <p class="auth-sub" id="authSubtitle">Connectez-vous à votre compte RAPIDOFLY</p>
+
+    <!-- ONGLETS -->
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab on" id="loginTab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Connexion
+      </button>
+      <button type="button" class="auth-tab" id="registerTab">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-3.33 0-6 1.67-6 4v1h12v-1c0-2.33-2.67-4-6-4Zm-7-1V10H5V8h3V5h2v3h3v2h-3v3Z"/></svg>
+        Inscription
+      </button>
+    </div>
+
+    <!-- FORMULAIRE CONNEXION -->
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label class="field-label" for="loginPhone">
+          <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></span>
+          Numéro de téléphone
+        </label>
+        <div class="phone-box">
+          <span class="phone-pfx">+243 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+          <input id="loginPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="XXXXXXXXX" autocomplete="tel-national" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="loginPassword">
+          <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+          Mot de passe
+        </label>
+        <div class="input-wrap has-eye">
+          <svg class="input-ico" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input id="loginPassword" type="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
+          <button type="button" class="eye-btn" data-eye="loginPassword" aria-label="Afficher le mot de passe">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="auth-btn" type="submit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="11 8 15 12 11 16"/><line x1="8" y1="12" x2="15" y2="12"/></svg>
+        Se connecter
+      </button>
+    </form>
+
+    <!-- FORMULAIRE INSCRIPTION -->
+    <form id="registerForm" class="hidden" novalidate>
+      <div class="field">
+        <label class="field-label" for="regFirstName">
+          <span class="label-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
+          Votre prénom
+        </label>
+        <div class="input-wrap">
+          <svg class="input-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          <input id="regFirstName" type="text" placeholder="Entrez votre prénom" autocomplete="given-name" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="regPhone">
+          <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></span>
+          Numéro de téléphone
+        </label>
+        <div class="phone-box">
+          <span class="phone-pfx">+243 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+          <input id="regPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="XXXXXXXXX" autocomplete="tel-national" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="regPassword">
+          <span class="label-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+          Créer un mot de passe
+        </label>
+        <div class="input-wrap has-eye">
+          <svg class="input-ico" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input id="regPassword" type="password" placeholder="Minimum 8 caractères" minlength="8" autocomplete="new-password" required>
+          <button type="button" class="eye-btn" data-eye="regPassword" aria-label="Afficher le mot de passe">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="auth-btn" type="submit">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.87 0-7 1.79-7 4v1h14v-1c0-2.21-3.13-4-7-4Zm6-6V6h-2v2h-2v2h2v2h2v-2h2V8Z"/></svg>
+        Créer mon compte
+      </button>
+    </form>
+
+    <div class="err" id="authError" aria-live="polite"></div>
+    <p class="auth-foot">RAPIDOFLY · Solution sécurisée</p>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),
+  loginForm=$("loginForm"),
+  registerForm=$("registerForm"),
+  authError=$("authError"),
+  loginTab=$("loginTab"),
+  registerTab=$("registerTab");
+
+function showAuth(mode){
+  const isReg=mode==="register";
+  document.body.dataset.mode=mode;
+  loginForm.classList.toggle("hidden",isReg);
+  registerForm.classList.toggle("hidden",!isReg);
+  $("authTitle").innerHTML=isReg?"Créer <em>un compte</em>":"Bienvenue !";
+  $("authSubtitle").textContent=isReg
+    ?"Rejoignez RAPIDOFLY dès maintenant"
+    :"Connectez-vous à votre compte RAPIDOFLY";
+  loginTab.classList.toggle("on",!isReg);
+  registerTab.classList.toggle("on",isReg);
+  authError.textContent="";
+}
+
+loginTab.addEventListener("click",()=>showAuth("login"));
+registerTab.addEventListener("click",()=>showAuth("register"));
+
+document.querySelectorAll(".eye-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const inp=$(btn.dataset.eye);
+    const show=inp.type==="password";
+    inp.type=show?"text":"password";
+    btn.querySelector("svg").innerHTML=show
+      ?'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/>'
+      :'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><line x1="3" y1="3" x2="21" y2="21"/>';
+  });
+});
+
+function goToApp(){window.location.replace("/")}
+
+async function submitAuth(endpoint,data,form){
+  const b=form.querySelector("button[type=submit]");
+  const original=b.innerHTML;
+  b.disabled=true;
+  b.textContent="Veuillez patienter...";
+  authError.textContent="";
+  try{
+    const r=await fetch("/api/auth/"+endpoint,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      credentials:"same-origin",
+      body:JSON.stringify(data)
+    });
+    let res;
+    try{res=await r.json()}catch{throw Error("Réponse invalide du serveur.")}
+    if(!r.ok||!res.success)throw Error(res.message||"Une erreur est survenue.");
+    goToApp();
+  }catch(e){
+    authError.textContent=e.message||"Connexion impossible. Réessayez.";
+  }finally{
+    b.disabled=false;
+    b.innerHTML=original;
+  }
+}
+
+const validatePhone=p=>/^[0-9]{9}$/.test(p);
+
+registerForm.addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=$("regFirstName").value.trim(),
+        p=$("regPhone").value.trim(),
+        pw=$("regPassword").value;
+  if(f.length<2)return void(authError.textContent="Entrez votre prénom (2 caractères minimum).");
+  if(!validatePhone(p))return void(authError.textContent="Entrez les 9 chiffres de votre numéro RDC.");
+  if(pw.length<8)return void(authError.textContent="Le mot de passe doit contenir au moins 8 caractères.");
+  submitAuth("register",{firstName:f,phone:"243"+p,password:pw},registerForm);
+});
+
+loginForm.addEventListener("submit",e=>{
+  e.preventDefault();
+  const p=$("loginPhone").value.trim(),
+        pw=$("loginPassword").value;
+  if(!validatePhone(p))return void(authError.textContent="Entrez les 9 chiffres de votre numéro RDC.");
+  if(!pw)return void(authError.textContent="Entrez votre mot de passe.");
+  submitAuth("login",{phone:"243"+p,password:pw},loginForm);
+});
+
+["loginPhone","regPhone"].forEach(id=>{
+  $(id).addEventListener("input",e=>{
+    e.target.value=e.target.value.replace(/\D/g,"").slice(0,9);
+  });
+});
+
+(async function(){
+  try{
+    const r=await fetch("/api/auth/me",{credentials:"same-origin"}),
+          d=await r.json();
+    if(r.ok&&d.authenticated)goToApp();
+  }catch(e){console.error(e)}
+})();
+
+showAuth("login");
+</script>
+</body>
+</html>

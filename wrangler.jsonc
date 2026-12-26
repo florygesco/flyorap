@@ -3,6 +3,13 @@
   "name": "rapidofly",
   "main": "./src/index.js",
   "compatibility_date": "2026-12-22",
+  "rules": [
+    {
+      "type": "JSON",
+      "globs": ["**/*.json"],
+      "fallthrough": true
+    }
+  ],
   "observability": {
     "enabled": true
   },

@@ -23,5 +23,8 @@
       "binding": "FILES",
       "bucket_name": "rapidofly-files"
     }
+  ],
+  "rules": [
+    { "type": "ESModule", "globs": ["**/*.json"] }
   ]
 }

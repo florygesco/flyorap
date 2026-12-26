@@ -1,0 +1,11 @@
+name = "rapido-sync"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[durable_objects.bindings]]
+name = "RAPIDO_SYNC"
+class_name = "RapidoSync"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["RapidoSync"]

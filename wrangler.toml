@@ -1,6 +1,12 @@
-name = "rapido-sync"
+name = "rapido-api"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rapido_db"
+database_id = "VOTRE_DATABASE_ID"
 
 [[durable_objects.bindings]]
 name = "RAPIDO_SYNC"
@@ -9,3 +15,10 @@ class_name = "RapidoSync"
 [[migrations]]
 tag = "v1"
 new_classes = ["RapidoSync"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[observability]
+enabled = true

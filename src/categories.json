@@ -1,15 +1,67 @@
 {
-  "alim":   { "label": "Alimentation",           "colors": ["#7c3aed", "#4c1d95"] },
-  "epic":   { "label": "Épicerie",               "colors": ["#b45309", "#78350f"] },
-  "fruit":  { "label": "Fruits & Légumes",       "colors": ["#16a34a", "#14532d"] },
-  "bouch":  { "label": "Boucherie",              "colors": ["#dc2626", "#7f1d1d"] },
-  "bois_s": { "label": "Boissons sans alcool",   "colors": ["#0ea5e9", "#0c4a6e"] },
-  "bois_l": { "label": "Produits laitiers",      "colors": ["#3b82f6", "#1e3a8a"] },
-  "bois_a": { "label": "Boissons alcoolisées",   "colors": ["#a855f7", "#581c87"] },
-  "gourm":  { "label": "Gourmandises",           "colors": ["#ec4899", "#831843"] },
-  "boul":   { "label": "Boulangerie",            "colors": ["#f59e0b", "#78350f"] },
-  "bijou":  { "label": "Bijouterie",             "colors": ["#eab308", "#713f12"] },
-  "pharm":  { "label": "Pharmacie",              "colors": ["#14b8a6", "#134e4a"] },
-  "habill": { "label": "Habillement",            "colors": ["#6366f1", "#312e81"] },
-  "default":{ "label": "Autre",                  "colors": ["#0a214f", "#051332"] }
+  "alim": {
+    "label": "Alimentation",
+    "icon": "i-box",
+    "colors": ["#7c3aed", "#4c1d95"]
+  },
+  "epic": {
+    "label": "Épicerie",
+    "icon": "i-box",
+    "colors": ["#b45309", "#78350f"]
+  },
+  "fruit": {
+    "label": "Fruits & Légumes",
+    "icon": "i-box",
+    "colors": ["#16a34a", "#14532d"]
+  },
+  "bouch": {
+    "label": "Boucherie",
+    "icon": "i-box",
+    "colors": ["#dc2626", "#7f1d1d"]
+  },
+  "bois_s": {
+    "label": "Boissons sans alcool",
+    "icon": "i-box",
+    "colors": ["#0ea5e9", "#0c4a6e"]
+  },
+  "bois_l": {
+    "label": "Produits laitiers",
+    "icon": "i-box",
+    "colors": ["#3b82f6", "#1e3a8a"]
+  },
+  "bois_a": {
+    "label": "Boissons alcoolisées",
+    "icon": "i-box",
+    "colors": ["#a855f7", "#581c87"]
+  },
+  "gourm": {
+    "label": "Gourmandises",
+    "icon": "i-box",
+    "colors": ["#ec4899", "#831843"]
+  },
+  "boul": {
+    "label": "Boulangerie",
+    "icon": "i-box",
+    "colors": ["#f59e0b", "#78350f"]
+  },
+  "bijou": {
+    "label": "Bijouterie",
+    "icon": "i-box",
+    "colors": ["#eab308", "#713f12"]
+  },
+  "pharm": {
+    "label": "Pharmacie",
+    "icon": "i-box",
+    "colors": ["#14b8a6", "#134e4a"]
+  },
+  "habill": {
+    "label": "Habillement",
+    "icon": "i-box",
+    "colors": ["#6366f1", "#312e81"]
+  },
+  "default": {
+    "label": "Autre",
+    "icon": "i-box",
+    "colors": ["#0a214f", "#051332"]
+  }
 }

@@ -6,7 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "rapido_db"
-database_id = "VOTRE_DATABASE_ID"
+database_id = "6f8a7bab-b787-4ff5-b375-4210c1a36d0a"
 
 [[durable_objects.bindings]]
 name = "RAPIDO_SYNC"

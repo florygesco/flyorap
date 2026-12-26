@@ -2780,9 +2780,7 @@ function updateIaScrollFab() {
   const gap = el.scrollHeight - el.scrollTop - el.clientHeight;
   ia.downBtn.classList.toggle("on", gap > (CONFIG.scroll_fab_threshold ?? 400));
 }
-ia.scroll.addEventListener("scroll", () => {
-  updateIaScrollFab();
-}, { passive: true });
+ia.scroll.addEventListener("scroll", () => { updateIaScrollFab(); }, { passive: true });
 ia.downBtn.onclick = () => { ia.scroll.scrollTo({ top: ia.scroll.scrollHeight, behavior: "smooth" }); haptic(8); };
 let __iaAbort = null;
 async function iaSend() {
@@ -2864,8 +2862,100 @@ window.addEventListener("online", () => {
   if (!state.profile) loadProfile();
 });
 updateOfflineBar();
-document.addEventListener("visibilitychange", () => { document.body.classList.toggle("app-hidden", document.hidden); if (!document.hidden) renderSundayBannerSmart(); });
-window.addEventListener("focus", renderSundayBannerSmart);
+/* ============================================================
+   TEMPS RÉEL (WebSocket via Durable Object RapidoSync)
+   ============================================================ */
+const SYNC_WS_URL = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/sync";
+let __syncWS = null, __syncReconnectTimer = null, __syncBackoff = 1000, __syncPingTimer = null;
+function __syncApplyOrderEvent(ev) {
+  const list = state.orders || [];
+  const idx = list.findIndex(o => o.id === ev.orderId);
+  if (idx >= 0) {
+    const o = list[idx];
+    if (ev.status) o.status = ev.status;
+    if (ev.updatedAt) o.updatedAt = ev.updatedAt;
+    if (ev.type === "order_delivered" && ev.householdId) o.householdId = ev.householdId;
+    if (ev.householdCode) o.householdCode = ev.householdCode;
+    if (ev.type === "order_delivered") o.deliveredAt = o.deliveredAt || { seconds: Math.floor(Date.now() / 1000) };
+    list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    state.orders = list;
+    if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+  }
+}
+function __syncHandle(ev) {
+  if (!ev || typeof ev !== "object") return;
+  switch (ev.type) {
+    case "order_created":
+      if (ev.orderId && state.user) {
+        loadOrders().then(() => { if (!$("viewOrders").classList.contains("hidden")) renderOrders(); });
+      }
+      break;
+    case "order_updated":
+    case "order_status":
+      __syncApplyOrderEvent(ev);
+      break;
+    case "order_cancelled":
+      __syncApplyOrderEvent(ev);
+      break;
+    case "order_delivered":
+      __syncApplyOrderEvent(ev);
+      loadProfile().then(() => { renderAccount(); renderSundayBannerSmart(); });
+      break;
+    case "tournee_created":
+    case "tournee_started":
+    case "tournee_finished":
+      if (state.user) loadOrders().then(() => { if (!$("viewOrders").classList.contains("hidden")) renderOrders(); });
+      break;
+  }
+}
+function __syncReconnect() {
+  clearTimeout(__syncReconnectTimer);
+  __syncReconnectTimer = setTimeout(() => {
+    __syncConnect();
+    __syncBackoff = Math.min(15000, __syncBackoff * 1.5);
+  }, __syncBackoff);
+}
+function __syncConnect() {
+  if (__syncWS && (__syncWS.readyState === WebSocket.OPEN || __syncWS.readyState === WebSocket.CONNECTING)) return;
+  try {
+    __syncWS = new WebSocket(SYNC_WS_URL);
+  } catch { __syncReconnect(); return; }
+  __syncWS.onopen = () => {
+    __syncBackoff = 1000;
+    try { __syncWS.send(JSON.stringify({ type: "hello", userId: state.user?.id || null })); } catch {}
+    clearInterval(__syncPingTimer);
+    __syncPingTimer = setInterval(() => {
+      try { if (__syncWS?.readyState === WebSocket.OPEN) __syncWS.send(JSON.stringify({ type: "ping", t: Date.now() })); } catch {}
+    }, 25000);
+  };
+  __syncWS.onmessage = e => {
+    try {
+      const data = JSON.parse(e.data);
+      __syncHandle(data);
+    } catch {}
+  };
+  __syncWS.onclose = () => {
+    clearInterval(__syncPingTimer);
+    __syncReconnect();
+  };
+  __syncWS.onerror = () => {
+    try { __syncWS.close(); } catch {}
+  };
+}
+document.addEventListener("visibilitychange", () => {
+  document.body.classList.toggle("app-hidden", document.hidden);
+  if (!document.hidden) {
+    renderSundayBannerSmart();
+    if (!__syncWS || __syncWS.readyState === WebSocket.CLOSED) __syncConnect();
+  }
+});
+window.addEventListener("online", () => { if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect(); });
+window.addEventListener("focus", () => { if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect(); });
+window.addEventListener("beforeunload", () => {
+  clearInterval(__syncPingTimer);
+  clearTimeout(__syncReconnectTimer);
+  try { __syncWS?.close(); } catch {}
+});
 document.addEventListener("contextmenu", ev => ev.preventDefault());
 document.addEventListener("dblclick", ev => ev.preventDefault(), { passive: false });
 document.addEventListener("selectstart", ev => { /INPUT|TEXTAREA/.test(ev.target.tagName) || ev.preventDefault(); });
@@ -2918,6 +3008,7 @@ window.__rapidoReady = true;
     updateCartPill(); renderChips();
     safeRender(() => { renderShop(); renderOrders(); });
     idle(() => { renderAccount(); renderSundayBannerSmart(); });
+    __syncConnect();
   } catch (e) {
     console.error("Boot failed:", e);
     state.loading = false; renderChips(); renderShop();

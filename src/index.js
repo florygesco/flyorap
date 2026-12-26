@@ -1,20 +1,26 @@
-const COOKIE_NAME = "rapidofly_session";
-const PBKDF2_ITERATIONS = 100000;
-const COOKIE_MAX_AGE = 34560000;
-const MIN_ORDER = 5000;
-const DELIVERY_STD = 3000;
-const DELIVERY_PROMO = 2500;
-const SUNDAY_GOAL = 6;
-const MAX_CODE_ATTEMPTS = 5;
-const COMMISSION_FOURNISSEUR = 0.10;
-const CAMP_RATE_USD = 1;
-const TIERS = [
-  { id: "nouveau", plafond: 20000,   min: 0   },
-  { id: "ancien",  plafond: 35000,   min: 20  },
-  { id: "fidele",  plafond: 50000,   min: 50  },
-  { id: "pro",     plafond: 100000,  min: 100 }
-];
-const STAFF_ROLES = ["gerant", "approvisionneur", "livreur"];
+import CONFIG from "./config.json";
+
+const COOKIE_NAME = CONFIG.cookie_name;
+const PBKDF2_ITERATIONS = CONFIG.pbkdf2_iterations;
+const COOKIE_MAX_AGE = CONFIG.cookie_max_age;
+const MIN_ORDER = CONFIG.min_order;
+const DELIVERY_STD = CONFIG.delivery_std;
+const DELIVERY_PROMO = CONFIG.delivery_promo;
+const SUNDAY_GOAL = CONFIG.sunday_goal;
+const MAX_CODE_ATTEMPTS = CONFIG.max_code_attempts;
+const COMMISSION_FOURNISSEUR = CONFIG.commission_fournisseur;
+const CAMP_RATE_USD = CONFIG.camp_rate_usd;
+const TIERS = CONFIG.tiers;
+const STAFF_ROLES = CONFIG.staff_roles;
+const SUNDAY_REWARD = 10000;
+const SUNDAY_WINDOW_START_HOUR = 16;
+const SUNDAY_WINDOW_END_HOUR = 18;
+const SUNDAY_COUNT_START_HOUR = 7;
+const SUNDAY_COUNT_START_MIN = 30;
+const SUNDAY_COUNT_END_HOUR = 18;
+const PROMO_START_HOUR = 6;
+const PROMO_END_HOUR = 18;
+const PROMO_END_MIN = 30;
 
 function json(data, status = 200, headers = {}) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
@@ -65,7 +71,7 @@ async function getAuthenticatedUser(request, env) {
   if (!token) return null;
   const tokenHash = await sha256(token);
   return (await env.DB.prepare(`
-    SELECT users.id, users.name, users.first_name, users.phone, users.email
+    SELECT users.id, users.name, users.first_name, users.phone, users.email, users.role
     FROM sessions JOIN users ON users.id = sessions.user_id
     WHERE sessions.token_hash = ? AND (sessions.expires_at = 0 OR sessions.expires_at > ?)
     LIMIT 1
@@ -80,13 +86,22 @@ function lubNow() {
   const s = new Date().toLocaleString("en-US", { timeZone: "Africa/Lubumbashi" });
   return new Date(s);
 }
+function isPromoTime() {
+  const d = lubNow();
+  const h = d.getHours(), m = d.getMinutes();
+  return h >= PROMO_START_HOUR && (h < PROMO_END_HOUR || (h === PROMO_END_HOUR && m < PROMO_END_MIN));
+}
+function isSundayWindowOpen() {
+  const d = lubNow();
+  return d.getDay() === 0 && d.getHours() >= SUNDAY_WINDOW_START_HOUR && d.getHours() < SUNDAY_WINDOW_END_HOUR;
+}
 function weekStartTs() {
   const d = lubNow();
   const day = d.getDay();
   const diff = day === 0 ? -6 : 1 - day;
   const monday = new Date(d);
   monday.setDate(d.getDate() + diff);
-  monday.setHours(7, 30, 0, 0);
+  monday.setHours(SUNDAY_COUNT_START_HOUR, SUNDAY_COUNT_START_MIN, 0, 0);
   if (d.getTime() < monday.getTime()) monday.setDate(monday.getDate() - 7);
   return Math.floor(monday.getTime() / 1000);
 }
@@ -180,7 +195,6 @@ async function pruneOldSundayHistory(env, householdId) {
   await env.DB.prepare("DELETE FROM sunday_history WHERE household_id = ? AND week_start < ?").bind(householdId, cutoff).run();
 }
 
-// ===== AUTH CLIENT =====
 async function register(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const firstName = String(body.firstName || "").trim(), phone = String(body.phone || "").trim(), password = body.password;
@@ -230,11 +244,22 @@ async function updatePhone(request, env) {
   if (!/^243[0-9]{9}$/.test(phone)) return json({ success: false, message: "Numéro invalide." }, 400);
   const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ? AND id != ? LIMIT 1").bind(phone, user.id).first();
   if (existing) return json({ success: false, message: "Ce numéro est déjà utilisé." }, 409);
-  await env.DB.prepare("UPDATE users SET phone = ?, email = ? WHERE id = ?").bind(phone, `${phone}@gmail.com`, user.id).run();
+  await env.DB.prepare("UPDATE users SET phone = ?, email = ?, phone_changed_at = ? WHERE id = ?").bind(phone, `${phone}@gmail.com`, Math.floor(Date.now() / 1000), user.id).run();
   return json({ success: true, message: "Téléphone modifié." });
 }
+async function updatePassword(request, env) {
+  const user = await getAuthenticatedUser(request, env);
+  if (!user) return json({ success: false, message: "Non authentifié." }, 401);
+  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
+  const oldPassword = String(body.oldPassword || ""), newPassword = String(body.newPassword || "");
+  if (newPassword.length < 8 || newPassword.length > 128) return json({ success: false, message: "Le nouveau mot de passe doit contenir entre 8 et 128 caractères." }, 400);
+  const row = await env.DB.prepare("SELECT password_hash FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
+  if (!row || !row.password_hash || !(await verifyPassword(oldPassword, row.password_hash))) return json({ success: false, message: "Mot de passe actuel incorrect." }, 401);
+  const newHash = await hashPassword(newPassword);
+  await env.DB.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(newHash, user.id).run();
+  return json({ success: true, message: "Mot de passe modifié." });
+}
 
-// ===== PROFILE =====
 async function profile(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -271,14 +296,12 @@ async function profile(request, env) {
   });
 }
 
-// ===== PRODUCTS =====
 async function products(request, env) {
   const rows = await env.DB.prepare('SELECT id, name, price, image, category, stock, unit, "desc" as description FROM product ORDER BY name ASC').all();
   const list = (rows.results || []).map(p => ({ id: p.id, name: p.name, price: Number(p.price) || 0, image: p.image || "", category: p.category || "Alimentation", stock: Number(p.stock) || 0, unit: p.unit || "pièce", desc: p.description || "" }));
   return json({ success: true, products: list });
 }
 
-// ===== ORDERS =====
 function genOrderCode() { const d = new Date(); return `RPD-${String(d.getFullYear()).slice(-2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`; }
 const genDeliveryCode = () => String(Math.floor(1000 + 9000 * Math.random()));
 
@@ -287,7 +310,7 @@ async function createOrder(request, env) {
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const items = Array.isArray(body.items) ? body.items : [];
-  const subtotal = Number(body.subtotal) || 0, delivery = Number(body.delivery) || 0, total = Number(body.total) || 0;
+  const subtotal = Number(body.subtotal) || 0;
   const address = String(body.address || "").trim(), points = Number(body.points) || Math.floor(subtotal / 1000);
   if (!items.length) return json({ success: false, message: "Panier vide." }, 400);
   if (address.length < 5) return json({ success: false, message: "Adresse invalide." }, 400);
@@ -295,17 +318,24 @@ async function createOrder(request, env) {
   const profileRow = await env.DB.prepare("SELECT points, name, phone FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
   const plafond = getTier(profileRow?.points || 0).plafond;
   if (subtotal > plafond) return json({ success: false, message: "Plafond dépassé." }, 400);
+
   let household = await getHouseholdForClient(env, user.id);
   if (household) {
     await resetSundayIfNewWeek(env, household);
     household = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(household.id).first();
   }
-  const useSundayReward = !!body.useSundayReward && body.deliverySlot === "sunday";
-  if (useSundayReward) {
-    if (!household) return json({ success: false, message: "Aucun ménage lié." }, 400);
-    if ((household.sunday_count || 0) < SUNDAY_GOAL) return json({ success: false, message: "Offre du dimanche non débloquée." }, 400);
-    if (household.sunday_reward_used) return json({ success: false, message: "Offre déjà utilisée cette semaine par un membre du ménage." }, 400);
+
+  const sunOpen = isSundayWindowOpen();
+  const sunElig = !!(household && (household.sunday_count || 0) >= SUNDAY_GOAL && !household.sunday_reward_used);
+  const useSundayReward = sunOpen && sunElig && body.deliverySlot === "sunday";
+  if (body.useSundayReward && !useSundayReward) {
+    return json({ success: false, message: "Offre du dimanche non disponible." }, 400);
   }
+  const promo = isPromoTime();
+  const delivery = useSundayReward ? 0 : (promo ? DELIVERY_PROMO : DELIVERY_STD);
+  const sundayGift = useSundayReward ? Math.min(SUNDAY_REWARD, subtotal) : 0;
+  const total = Math.max(0, subtotal - sundayGift) + delivery;
+
   const orderId = crypto.randomUUID(), orderCode = genOrderCode(), deliveryCode = genDeliveryCode(), now = Math.floor(Date.now() / 1000);
   await env.DB.prepare(`
     INSERT INTO orders (id, user_id, user_name, user_phone, order_code, delivery_code, items, subtotal, delivery, total, address, status, points, discount_rate, delivery_promo, delivery_slot, editable_until, created_at, household_id, household_code, delivery_latitude, delivery_longitude, delivery_landmark, sunday_reward_applied)
@@ -313,17 +343,19 @@ async function createOrder(request, env) {
   `).bind(
     orderId, user.id, profileRow?.name || "", profileRow?.phone || "", orderCode, deliveryCode,
     JSON.stringify(items), subtotal, delivery, total, address, points,
-    body.discountRate || 0.02, body.deliveryPromo ? 1 : 0, body.deliverySlot || "standard",
+    body.discountRate || 0.02, promo ? 1 : 0, useSundayReward ? "sunday" : (promo ? "promo" : "standard"),
     now + 600, now,
     household?.id || null, household?.code || null,
     household?.latitude || null, household?.longitude || null, household?.landmark || null,
     useSundayReward ? 1 : 0
   ).run();
+
   if (useSundayReward && household) {
     await env.DB.prepare("UPDATE households SET sunday_reward_used = 1, sunday_used_by = ?, sunday_used_by_name = ? WHERE id = ?")
       .bind(user.id, profileRow?.name || "", household.id).run();
     await recordSundayHistory(env, household.id, household.sunday_week_start || weekStartTs(), household.sunday_count || 0, true, profileRow?.name || "");
   }
+
   const newPoints = (profileRow?.points || 0) + points;
   await env.DB.prepare("UPDATE users SET points = ?, tier = ?, order_count = COALESCE(order_count, 0) + 1 WHERE id = ?").bind(newPoints, getTier(newPoints).id, user.id).run();
   return json({ success: true, message: "Commande enregistrée.", orderId, orderCode, deliveryCode });
@@ -362,7 +394,6 @@ async function cancelOrder(request, env, orderId) {
   return json({ success: true, message: "Commande annulée." });
 }
 
-// ===== WINNER MARKET =====
 async function exchangeWinner(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -398,7 +429,6 @@ async function listWinnerOrders(request, env) {
   return json({ success: true, orders: list });
 }
 
-// ===== STAFF =====
 async function staffMe(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false, authenticated: false }, 401);
@@ -694,7 +724,6 @@ async function staffUpdateWinnerOrder(request, env, id) {
   return json({ success: true, status: next });
 }
 
-// ===== HOUSEHOLDS =====
 async function staffHouseholds(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -838,7 +867,6 @@ async function staffHouseholdLookup(request, env) {
   return json({ success: true, households });
 }
 
-// ===== CLIENTS (STAFF) =====
 async function staffClients(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -963,7 +991,6 @@ async function staffDeletePerson(request, env, personId) {
   return json({ success: true, message: "Personne retirée." });
 }
 
-// ===== ADMIN =====
 async function adminLogin(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const phone = String(body.phone || "").trim(), password = body.password;
@@ -1079,7 +1106,6 @@ async function adminIA(request, env) {
   }
 }
 
-// ===== SETUP ADMIN =====
 async function setupAdmin(request, env) {
   try {
     let body;
@@ -1113,7 +1139,6 @@ async function setupAdmin(request, env) {
   }
 }
 
-// ===== ROUTER =====
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), path = url.pathname, method = request.method;
@@ -1123,6 +1148,7 @@ export default {
       if (method === "GET"  && path === "/api/auth/me") return await me(request, env);
       if (method === "POST" && path === "/api/auth/logout") return await logout(request, env);
       if (method === "PUT"  && path === "/api/auth/phone") return await updatePhone(request, env);
+      if (method === "PUT"  && path === "/api/auth/password") return await updatePassword(request, env);
       if (method === "GET"  && path === "/api/profile") return await profile(request, env);
       if (method === "GET"  && path === "/api/products") return await products(request, env);
       if (method === "GET"  && path === "/api/orders") return await listOrders(request, env);

@@ -1,1181 +1,1638 @@
-const COOKIE_NAME = "rapidofly_session";
-const PBKDF2_ITERATIONS = 100000;
-const COOKIE_MAX_AGE = 34560000;
-const MIN_ORDER = 5000;
-const DELIVERY_STD = 3000;
-const DELIVERY_PROMO = 2500;
-const SUNDAY_GOAL = 6;
-const MAX_CODE_ATTEMPTS = 5;
-const COMMISSION_FOURNISSEUR = 0.10;
-const CAMP_RATE_USD = 1;
-const TIERS = [
-  { id: "nouveau", plafond: 20000,   min: 0   },
-  { id: "ancien",  plafond: 35000,   min: 20  },
-  { id: "fidele",  plafond: 50000,   min: 50  },
-  { id: "pro",     plafond: 100000,  min: 100 }
-];
-const STAFF_ROLES = ["gerant", "approvisionneur", "livreur"];
+const WHATSAPP_SERVICE = "243845048412",
+  MIN_ORDER = 5000,
+  DELIVERY_STD = 3000,
+  DELIVERY_PROMO = 2500,
+  SUNDAY_REWARD = 10000,
+  SUNDAY_GOAL = 6,
+  SUNDAY_WINDOW_START_HOUR = 16,
+  SUNDAY_WINDOW_END_HOUR = 18,
+  SUNDAY_COUNT_START_HOUR = 7,
+  SUNDAY_COUNT_START_MIN = 30,
+  SUNDAY_COUNT_END_HOUR = 18,
+  IA_MAX_LEN = 500,
+  FOOTER_SHOW_DELAY = 2000,
+  ORDER_COLLAPSE_MS = 300000,
+  TIERS = [
+    { id: "nouveau", plafond: 20000, min: 0 },
+    { id: "ancien", plafond: 35000, min: 20 },
+    { id: "fidele", plafond: 50000, min: 50 },
+    { id: "pro", plafond: 100000, min: 100 }
+  ],
+  state = {
+    user: null,
+    profile: null,
+    products: [],
+    orders: [],
+    cart: JSON.parse(localStorage.getItem("cart") || "[]"),
+    cat: "all",
+    search: "",
+    cartStep: 1,
+    visibleCount: 6,
+    loading: true,
+    loadingOrders: true,
+    editing: null,
+    lastAddr: "",
+    expandedOrders: new Set(),
+    householdAddressDirty: false,
+    householdAddress: ""
+  },
+  $ = id => document.getElementById(id),
+  esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
+  fmt = n => new Intl.NumberFormat("fr-FR").format(Math.round(n || 0)),
+  ico = (n, c = "") => `<span class="ico ${c}"><svg><use href="#${n}"/></svg></span>`,
+  fmtPhone = p => {
+    if (!p) return "—";
+    let s = String(p).replace(/\D/g, "");
+    s.startsWith("243") && (s = s.slice(3));
+    s.startsWith("0") && (s = s.slice(1));
+    return "+243 " + s;
+  },
+  cleanUnit = u => {
+    let s = String(u || "pièce").trim();
+    s = s.replace(/^1\s+/i, "");
+    return s || "pièce";
+  };
 
-function json(data, status = 200, headers = {}) {
-  return Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
+const WM_BASE = "https://florygesco.github.io/flyora-im/",
+  PRODUCTS_JSON = WM_BASE + "products.json",
+  CAT_LABELS = {
+    alim: "Alimentation", epic: "Épicerie", fruit: "Fruits & Légumes",
+    bouch: "Boucherie", bois_s: "Boissons sans alcool", bois_l: "Produits laitiers",
+    bois_a: "Boissons alcoolisées", gourm: "Gourmandises", boul: "Boulangerie",
+    bijou: "Bijouterie", pharm: "Pharmacie", habill: "Habillement"
+  };
+
+const IMG_DB_NAME = "rapido_img_db",
+  IMG_STORE = "images",
+  IMG_CACHE_TTL = 24 * 60 * 60 * 1000;
+
+let __imgDB = null;
+const __blobURLs = new Map();
+
+function openImgDB() {
+  return new Promise((resolve, reject) => {
+    if (__imgDB) return resolve(__imgDB);
+    const req = indexedDB.open(IMG_DB_NAME, 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(IMG_STORE)) {
+        const store = db.createObjectStore(IMG_STORE, { keyPath: "url" });
+        store.createIndex("exp", "exp", { unique: false });
+      }
+    };
+    req.onsuccess = e => { __imgDB = e.target.result; resolve(__imgDB); };
+    req.onerror = () => reject(req.error);
+  });
 }
-const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-const randomHex = (bytes = 32) => hex(crypto.getRandomValues(new Uint8Array(bytes)));
-async function sha256(v) {
-  const r = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
-  return hex(r);
-}
-async function hashPassword(password) {
-  const salt = randomHex(16);
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  const derived = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt: new Uint8Array(salt.match(/.{2}/g).map(x => parseInt(x, 16))), iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
-    key, 256
-  );
-  return `pbkdf2$${PBKDF2_ITERATIONS}$${salt}$${hex(derived)}`;
-}
-async function verifyPassword(password, stored) {
+
+async function imgCacheGet(url) {
+  if (!url) return null;
   try {
-    const [alg, iter, salt, expected] = stored.split("$");
-    if (alg !== "pbkdf2") return false;
-    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-    const derived = await crypto.subtle.deriveBits(
-      { name: "PBKDF2", salt: new Uint8Array(salt.match(/.{2}/g).map(x => parseInt(x, 16))), iterations: Number(iter), hash: "SHA-256" },
-      key, 256
-    );
-    return hex(derived) === expected;
-  } catch { return false; }
+    const db = await openImgDB();
+    return await new Promise(resolve => {
+      const tx = db.transaction(IMG_STORE, "readonly");
+      const req = tx.objectStore(IMG_STORE).get(url);
+      req.onsuccess = () => {
+        const rec = req.result;
+        if (rec && rec.exp > Date.now()) { resolve(rec.blob); }
+        else { if (rec) imgCacheDelete(url); resolve(null); }
+      };
+      req.onerror = () => resolve(null);
+    });
+  } catch { return null; }
 }
-const cookieHeader = token => `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${COOKIE_MAX_AGE}`;
-const clearCookie = () => `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
-function getCookie(request) {
-  const cookies = request.headers.get("Cookie") || "";
-  const item = cookies.split(";").map(x => x.trim()).find(x => x.startsWith(`${COOKIE_NAME}=`));
-  return item ? item.substring(COOKIE_NAME.length + 1) : null;
+
+async function imgCacheSet(url, blob) {
+  if (!url || !blob) return;
+  try {
+    const db = await openImgDB();
+    await new Promise(resolve => {
+      const tx = db.transaction(IMG_STORE, "readwrite");
+      tx.objectStore(IMG_STORE).put({ url, blob, exp: Date.now() + IMG_CACHE_TTL, size: blob.size });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {}
 }
-async function createSession(env, userId) {
-  const token = randomHex(32);
-  const tokenHash = await sha256(token);
-  await env.DB.prepare("INSERT INTO sessions (id, user_id, token_hash, expires_at) VALUES (?, ?, ?, 0)")
-    .bind(crypto.randomUUID(), userId, tokenHash).run();
-  return token;
+
+async function imgCacheDelete(url) {
+  try {
+    const db = await openImgDB();
+    await new Promise(resolve => {
+      const tx = db.transaction(IMG_STORE, "readwrite");
+      tx.objectStore(IMG_STORE).delete(url);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {}
 }
-async function getAuthenticatedUser(request, env) {
-  const token = getCookie(request);
-  if (!token) return null;
-  const tokenHash = await sha256(token);
-  return (await env.DB.prepare(`
-    SELECT users.id, users.name, users.first_name, users.phone, users.email
-    FROM sessions JOIN users ON users.id = sessions.user_id
-    WHERE sessions.token_hash = ? AND (sessions.expires_at = 0 OR sessions.expires_at > ?)
-    LIMIT 1
-  `).bind(tokenHash, Math.floor(Date.now() / 1000)).first()) || null;
+
+async function imgCacheCleanup() {
+  try {
+    const db = await openImgDB(), now = Date.now();
+    await new Promise(resolve => {
+      const tx = db.transaction(IMG_STORE, "readwrite"),
+        store = tx.objectStore(IMG_STORE),
+        idx = store.index("exp"),
+        range = IDBKeyRange.upperBound(now),
+        req = idx.openCursor(range);
+      req.onsuccess = e => {
+        const cursor = e.target.result;
+        if (cursor) { cursor.delete(); cursor.continue(); }
+      };
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {}
 }
-function publicUser(user) {
-  return { id: user.id, name: user.name || user.first_name || "", firstName: user.first_name || user.name || "", phone: user.phone, email: user.email };
+
+function getCachedImageURLSync(url) { return __blobURLs.get(url) || null; }
+
+async function fetchAndCacheImage(url) {
+  if (!url) return null;
+  if (__blobURLs.has(url)) return __blobURLs.get(url);
+  const cached = await imgCacheGet(url);
+  if (cached) {
+    const b = URL.createObjectURL(cached);
+    __blobURLs.set(url, b);
+    return b;
+  }
+  try {
+    const r = await fetch(url, { mode: "cors" });
+    if (!r.ok) return null;
+    const blob = await r.blob();
+    await imgCacheSet(url, blob);
+    const b = URL.createObjectURL(blob);
+    __blobURLs.set(url, b);
+    return b;
+  } catch { return null; }
 }
-const getTier = p => { let t = TIERS[0]; for (const x of TIERS) if (p >= x.min) t = x; return t; };
+
+imgCacheCleanup();
+setInterval(imgCacheCleanup, 60 * 60 * 1000);
+
+async function fetchWithRetry(url, opts = {}, cfg = {}) {
+  const timeout = cfg.timeout ?? 4000, retries = cfg.retries ?? 2;
+  for (let i = 0; i <= retries; i++) {
+    try {
+      const c = new AbortController, t = setTimeout(() => c.abort(), timeout);
+      const r = await fetch(url, { ...opts, signal: c.signal });
+      clearTimeout(t);
+      if (!r.ok) throw Error("HTTP " + r.status);
+      return r;
+    } catch (e) {
+      if (i === retries) throw e;
+      await new Promise(r => setTimeout(r, 400 * (i + 1)));
+    }
+  }
+}
+
+function redirectToLogin() {
+  sessionStorage.setItem("rapido_redirect_guard", String(Date.now()));
+  window.location.replace("/login.html");
+}
+
+async function fetchMe() {
+  try {
+    const r = await fetchWithRetry("/api/auth/me", { credentials: "same-origin" }, { timeout: 5000, retries: 1 });
+    if (r.status === 401) return null;
+    if (!r.ok) return undefined;
+    const d = await r.json();
+    return d && d.authenticated ? d.user : null;
+  } catch { return undefined; }
+}
+
+async function logoutUser() {
+  try { await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }); } catch {}
+  window.location.replace("/login.html");
+}
+
+function getDiscountRate() {
+  if (!state.profile) return .02;
+  const base = state.profile.discountRate ?? (state.profile.firstDeliveredAt ? ((Date.now() - new Date(state.profile.firstDeliveredAt).getTime()) / 86400000 >= 30 ? .03 : .02) : .02);
+  const bonusUntil = state.profile.referralBonusExpiresAt ? new Date(state.profile.referralBonusExpiresAt).getTime() : 0;
+  const bonus = bonusUntil > Date.now() ? .03 : 0;
+  return Math.min(.05, base + bonus);
+}
+
+const applyDiscount = (p, r) => { p = Math.max(0, Number(p) || 0); return Math.ceil(p * (1 - r)); },
+  getTier = p => { let t = TIERS[0]; for (const x of TIERS) p >= x.min && (t = x); return t; },
+  getNextTier = p => { const i = TIERS.findIndex(t => t.id === getTier(p).id); return i < TIERS.length - 1 ? TIERS[i + 1] : null; };
+
+let __cartSaveTimer = null;
+const saveCart = () => {
+  clearTimeout(__cartSaveTimer);
+  __cartSaveTimer = setTimeout(() => { localStorage.setItem("cart", JSON.stringify(state.cart)); }, 300);
+};
+window.addEventListener("pagehide", () => {
+  clearTimeout(__cartSaveTimer);
+  localStorage.setItem("cart", JSON.stringify(state.cart));
+});
+
+const cartTotal = () => state.cart.reduce((s, it) => {
+  const p = state.products.find(x => x.id === it.id) || it;
+  const price = it.unitPrice != null ? it.unitPrice : getVariantPrice(p, it.unit);
+  return s + applyDiscount(price, getDiscountRate()) * it.qty;
+}, 0);
 
 function lubNow() {
-  const s = new Date().toLocaleString("en-US", { timeZone: "Africa/Lubumbashi" });
-  return new Date(s);
-}
-function weekStartTs() {
-  const d = lubNow();
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  const monday = new Date(d);
-  monday.setDate(d.getDate() + diff);
-  monday.setHours(7, 30, 0, 0);
-  if (d.getTime() < monday.getTime()) monday.setDate(monday.getDate() - 7);
-  return Math.floor(monday.getTime() / 1000);
-}
-function slugAvenue(avenue) {
-  const clean = String(avenue || "")
-    .replace(/^(avenue|boulevard|route)\s+/i, "")
-    .replace(/[^a-zA-Z]/g, "")
-    .toUpperCase();
-  return clean.slice(0, 3) || "AVE";
-}
-async function generateHouseholdCode(env, avenue, slugUsed, countValue) {
-  let slug = slugAvenue(avenue);
-  let baseSlug = slug;
-  let suffix = 1;
-  while (slugUsed[slug]) {
-    suffix++;
-    slug = baseSlug + suffix;
-  }
-  let row = await env.DB.prepare("SELECT count FROM avenue_counters WHERE slug = ? LIMIT 1").bind(slug).first();
-  let count = (row?.count || 0) + 1;
-  const code = `${slug}-${String(count).padStart(3, "0")}`;
-  await env.DB.prepare("INSERT INTO avenue_counters (slug, count, updated_at) VALUES (?, ?, ?) ON CONFLICT(slug) DO UPDATE SET count = ?, updated_at = ?")
-    .bind(slug, count, Math.floor(Date.now() / 1000), count, Math.floor(Date.now() / 1000)).run();
-  slugUsed[slug] = true;
-  return { slug, code, count };
-}
-async function getHouseholdForClient(env, clientId) {
-  const p = await env.DB.prepare("SELECT household_id FROM persons WHERE client_id = ? LIMIT 1").bind(clientId).first();
-  if (!p || !p.household_id) return null;
-  return await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(p.household_id).first();
-}
-async function getHouseholdFull(env, householdId) {
-  const h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
-  if (!h) return null;
-  const members = await env.DB.prepare("SELECT * FROM persons WHERE household_id = ? ORDER BY role = 'chef' DESC, created_at ASC").bind(householdId).all();
-  const persons = (members.results || []).map(p => ({
-    id: p.id, clientId: p.client_id, name: p.name, phone: p.phone, role: p.role, source: p.source, createdAt: p.created_at ? { seconds: p.created_at } : null
-  }));
-  const hist = await env.DB.prepare("SELECT * FROM sunday_history WHERE household_id = ? AND week_start >= ? ORDER BY week_start DESC LIMIT 20")
-    .bind(householdId, Math.floor(Date.now() / 1000) - 30 * 86400).all();
-  const sundayHistory = (hist.results || []).map(x => ({
-    weekStart: x.week_start, count: x.count, used: !!x.used, usedByName: x.used_by_name || null
-  }));
+  const fmtD = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Africa/Lubumbashi",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+    hour12: false, weekday: "short"
+  });
+  const parts = fmtD.formatToParts(new Date());
+  const o = {}; parts.forEach(p => o[p.type] = p.value);
+  const wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[o.weekday];
   return {
-    id: h.id, code: h.code, avenue: h.avenue, avenueSlug: h.avenue_slug,
-    latitude: h.latitude, longitude: h.longitude, landmark: h.landmark || null,
-    headName: h.head_name, headPhone: h.head_phone, androidCount: h.android_count || 0,
-    prospecteurId: h.prospecteur_id, prospecteurName: h.prospecteur_name,
-    source: h.source, createdAt: h.created_at ? { seconds: h.created_at } : null,
-    updatedAt: h.updated_at ? { seconds: h.updated_at } : null,
-    memberCount: persons.length,
-    sundayCount: h.sunday_count || 0,
-    sundayWeekStart: h.sunday_week_start || 0,
-    sundayRewardUsed: !!h.sunday_reward_used,
-    sundayUsedBy: h.sunday_used_by || null,
-    sundayUsedByName: h.sunday_used_by_name || null,
-    sundayUnlockedAt: h.sunday_unlocked_at || null,
-    sundayHistory,
-    persons
+    day: wd, hour: Number(o.hour), minute: Number(o.minute), second: Number(o.second),
+    year: Number(o.year), month: Number(o.month), date: Number(o.day)
   };
 }
-async function recordSundayHistory(env, householdId, weekStart, count, used, usedByName) {
-  const existing = await env.DB.prepare("SELECT id FROM sunday_history WHERE household_id = ? AND week_start = ? LIMIT 1").bind(householdId, weekStart).first();
-  if (existing) {
-    await env.DB.prepare("UPDATE sunday_history SET count = ?, used = ?, used_by_name = ? WHERE id = ?").bind(count, used ? 1 : 0, usedByName || null, existing.id).run();
-  } else {
-    await env.DB.prepare("INSERT INTO sunday_history (id, household_id, week_start, count, used, used_by_name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), householdId, weekStart, count, used ? 1 : 0, usedByName || null, Math.floor(Date.now() / 1000)).run();
-  }
+
+function isPromoTime() {
+  const d = lubNow();
+  return d.hour >= 6 && (d.hour < 18 || (d.hour === 18 && d.minute < 30));
 }
-async function resetSundayIfNewWeek(env, household) {
-  if (!household) return household;
-  const ws = weekStartTs();
-  if (!household.sunday_week_start || household.sunday_week_start < ws) {
-    if ((household.sunday_count || 0) > 0 && household.sunday_week_start) {
-      await recordSundayHistory(env, household.id, household.sunday_week_start, household.sunday_count || 0, !!household.sunday_reward_used, household.sunday_used_by_name || null);
+
+function isSundayWindowOpen() {
+  const d = lubNow();
+  return d.day === 0 && d.hour >= SUNDAY_WINDOW_START_HOUR && d.hour < SUNDAY_WINDOW_END_HOUR;
+}
+
+function getHousehold() { return state.profile?.household || null; }
+function isHouseholdLinked() { const h = getHousehold(); return !!(h && h.id); }
+function sundayEligible() {
+  const h = getHousehold();
+  if (!h) return false;
+  return (h.sundayCount || 0) >= SUNDAY_GOAL && !h.sundayRewardUsed;
+}
+function sundayUsedByOther() {
+  const h = getHousehold();
+  if (!h) return false;
+  if (!h.sundayRewardUsed) return false;
+  if (!h.sundayUsedBy) return false;
+  if (!state.user?.id) return false;
+  return h.sundayUsedBy !== state.user.id;
+}
+function sundayUsedByMe() {
+  const h = getHousehold();
+  if (!h) return false;
+  if (!h.sundayRewardUsed) return false;
+  if (!state.user?.id) return false;
+  return h.sundayUsedBy === state.user.id;
+}
+function getHouseholdAutoAddress() {
+  const h = getHousehold();
+  if (!h) return "";
+  const parts = [];
+  if (h.code) parts.push(h.code);
+  if (h.avenue) parts.push(h.avenue);
+  if (h.landmark) parts.push(h.landmark);
+  return parts.join(" · ");
+}
+
+function toast(t, m) {
+  const w = $("toastWrap"), e = document.createElement("div");
+  e.className = "lat-toast";
+  e.innerHTML = `<span class="t-ico">${ico("i-check")}</span><div><div style="font-size:10px;font-weight:900;color:var(--p);text-transform:uppercase">${esc(t)}</div><div style="font-size:12px;font-weight:700">${esc(m)}</div></div>`;
+  w.appendChild(e);
+  setTimeout(() => e.remove(), 2400);
+}
+
+const haptic = (ms = 10) => navigator.vibrate?.(ms);
+
+const CAT_COLORS = {
+  alim: ["#7c3aed", "#4c1d95"], epic: ["#b45309", "#78350f"], fruit: ["#16a34a", "#14532d"],
+  bouch: ["#dc2626", "#7f1d1d"], bois_s: ["#0ea5e9", "#0c4a6e"], bois_l: ["#3b82f6", "#1e3a8a"],
+  bois_a: ["#a855f7", "#581c87"], gourm: ["#ec4899", "#831843"], boul: ["#f59e0b", "#78350f"],
+  bijou: ["#eab308", "#713f12"], pharm: ["#14b8a6", "#134e4a"], habill: ["#6366f1", "#312e81"],
+  default: ["#0a214f", "#051332"]
+};
+
+const normalizeProduct = p => {
+  if (p._section) return null;
+  const variants = Array.isArray(p.v) ? p.v : [];
+  const first = variants[0] || {};
+  return {
+    id: p.id, name: p.n || p.name || "Produit",
+    category: p.c || p.category || "autre",
+    image: p.img ? (WM_BASE + p.img) : (p.image || ""),
+    desc: p.d || p.desc || "Produit de qualité, livré rapidement à Lubumbashi.",
+    published: p.p !== false,
+    unit: cleanUnit(first.u || p.unit || "pièce"),
+    price: Number(first.pr) || Number(p.price) || 0,
+    stock: Number(first.s) || Number(p.stock) || 10,
+    variants: variants.map(v => ({
+      unit: cleanUnit(v.u),
+      price: Number(v.pr) || 0,
+      stock: Number(v.s) || 10
+    }))
+  };
+};
+
+const cartKey = (id, unit) => id + "|" + cleanUnit(unit),
+  findVariant = (p, unit) => {
+    if (!p.variants || !p.variants.length) return null;
+    return p.variants.find(v => v.unit === cleanUnit(unit)) || p.variants[0];
+  },
+  getVariantPrice = (p, unit) => { const v = findVariant(p, unit); return v ? v.price : p.price; },
+  getVariantStock = (p, unit) => { const v = findVariant(p, unit); return v ? v.stock : p.stock; };
+
+let __imgObserver = null;
+function getImgObserver() {
+  if (__imgObserver) return __imgObserver;
+  __imgObserver = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const img = e.target;
+      __imgObserver.unobserve(img);
+      const url = img.dataset.src;
+      if (!url) continue;
+      const sync = getCachedImageURLSync(url);
+      if (sync) { img.src = sync; img.removeAttribute("data-src"); continue; }
+      img.src = url; img.removeAttribute("data-src");
+      fetchAndCacheImage(url).then(b => { if (b && img.isConnected) img.src = b; });
     }
-    await env.DB.prepare("UPDATE households SET sunday_count = 0, sunday_week_start = ?, sunday_reward_used = 0, sunday_used_by = NULL, sunday_used_by_name = NULL, sunday_unlocked_at = NULL WHERE id = ?")
-      .bind(ws, household.id).run();
-    household.sunday_count = 0;
-    household.sunday_week_start = ws;
-    household.sunday_reward_used = 0;
-    household.sunday_used_by = null;
-    household.sunday_used_by_name = null;
-    household.sunday_unlocked_at = null;
-  }
-  return household;
+  }, { root: $("mainScroll"), rootMargin: "200px 0px" });
+  return __imgObserver;
 }
-async function pruneOldSundayHistory(env, householdId) {
-  const cutoff = Math.floor(Date.now() / 1000) - 30 * 86400;
-  await env.DB.prepare("DELETE FROM sunday_history WHERE household_id = ? AND week_start < ?").bind(householdId, cutoff).run();
+function observeImages() {
+  const obs = getImgObserver();
+  $("cards").querySelectorAll("img[data-src]").forEach(img => obs.observe(img));
 }
 
-// ===== AUTH CLIENT =====
-async function register(request, env) {
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const firstName = String(body.firstName || "").trim(), phone = String(body.phone || "").trim(), password = body.password;
-  if (!firstName || firstName.length > 60) return json({ success: false, message: "Prénom invalide." }, 400);
-  if (!/^243[0-9]{9}$/.test(phone)) return json({ success: false, message: "Le numéro doit commencer par 243 et contenir 12 chiffres." }, 400);
-  if (typeof password !== "string" || password.length < 8 || password.length > 128) return json({ success: false, message: "Le mot de passe doit contenir entre 8 et 128 caractères." }, 400);
-  const email = `${phone}@gmail.com`;
-  const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(phone).first();
-  if (existing) return json({ success: false, message: "Ce numéro possède déjà un compte." }, 409);
-  const passwordHash = await hashPassword(password);
-  const userId = crypto.randomUUID();
+async function loadProducts() {
   try {
-    await env.DB.prepare(`INSERT INTO users (id, name, first_name, phone, email, password_hash, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, 'nouveau', 0.02, ?, 0, ?)`)
-      .bind(userId, firstName, firstName, phone, email, passwordHash, "FLY" + phone.slice(-4) + Math.random().toString(36).substring(2, 5).toUpperCase(), Math.floor(Date.now() / 1000)).run();
-  } catch (err) {
-    console.error("REGISTER INSERT ERROR:", err);
-    return json({ success: false, message: "REGISTER_ERROR: " + (err.message || String(err)) }, 500);
-  }
-  const token = await createSession(env, userId);
-  return json({ success: true, message: "Compte créé avec succès.", user: { id: userId, firstName, phone, email } }, 201, { "Set-Cookie": cookieHeader(token) });
-}
-async function login(request, env) {
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const phone = String(body.phone || "").trim(), password = body.password;
-  if (!/^243[0-9]{9}$/.test(phone) || typeof password !== "string" || password.length === 0) return json({ success: false, message: "Numéro ou mot de passe incorrect." }, 401);
-  const user = await env.DB.prepare("SELECT id, name, first_name, phone, email, password_hash FROM users WHERE phone = ? LIMIT 1").bind(phone).first();
-  if (!user || !user.password_hash || !(await verifyPassword(password, user.password_hash))) return json({ success: false, message: "Numéro ou mot de passe incorrect." }, 401);
-  const token = await createSession(env, user.id);
-  return json({ success: true, message: "Connexion réussie.", user: publicUser(user) }, 200, { "Set-Cookie": cookieHeader(token) });
-}
-async function me(request, env) {
-  const user = await getAuthenticatedUser(request, env);
-  if (!user) return json({ success: false, authenticated: false, message: "Utilisateur non connecté." }, 401);
-  const token = getCookie(request);
-  return json({ success: true, authenticated: true, user: publicUser(user) }, 200, { "Set-Cookie": cookieHeader(token) });
-}
-async function logout(request, env) {
-  const token = getCookie(request);
-  if (token) { const tokenHash = await sha256(token); await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run(); }
-  return json({ success: true, message: "Déconnexion réussie." }, 200, { "Set-Cookie": clearCookie() });
-}
-async function updatePhone(request, env) {
-  const user = await getAuthenticatedUser(request, env);
-  if (!user) return json({ success: false, message: "Non authentifié." }, 401);
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const phone = String(body.phone || "").trim();
-  if (!/^243[0-9]{9}$/.test(phone)) return json({ success: false, message: "Numéro invalide." }, 400);
-  const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ? AND id != ? LIMIT 1").bind(phone, user.id).first();
-  if (existing) return json({ success: false, message: "Ce numéro est déjà utilisé." }, 409);
-  await env.DB.prepare("UPDATE users SET phone = ?, email = ? WHERE id = ?").bind(phone, `${phone}@gmail.com`, user.id).run();
-  return json({ success: true, message: "Téléphone modifié." });
+    const r = await fetchWithRetry(PRODUCTS_JSON + "?t=" + Date.now(), {}, { timeout: 8000, retries: 2 });
+    const d = await r.json();
+    const list = Array.isArray(d) ? d : (d.products || d.items || []);
+    state.products = list.map(normalizeProduct).filter(Boolean).filter(p => p.published);
+    if (!state.loading) { renderChips(); renderShop(); }
+  } catch { state.products = []; }
 }
 
-// ===== PROFILE =====
-async function profile(request, env) {
-  const user = await getAuthenticatedUser(request, env);
-  if (!user) return json({ success: false, message: "Non authentifié." }, 401);
-  const row = await env.DB.prepare(`
-    SELECT id, name, first_name, phone, email, points, tier, discount_rate, promo_code, order_count,
-           conso_prize, parrain_prize, unlocked_sunday, first_delivered_at, phone_changed_at, referrals, year_reset_at
-    FROM users WHERE id = ? LIMIT 1
-  `).bind(user.id).first();
-  if (!row) return json({ success: false, message: "Profil introuvable." }, 404);
-  let referrals = []; try { referrals = row.referrals ? JSON.parse(row.referrals) : []; } catch {}
-  let household = null;
-  const hRow = await getHouseholdForClient(env, user.id);
-  if (hRow) {
-    await resetSundayIfNewWeek(env, hRow);
-    await pruneOldSundayHistory(env, hRow.id);
-    const hFull = await getHouseholdFull(env, hRow.id);
-    if (hFull) {
-      household = {
-        id: hFull.id, code: hFull.code, avenue: hFull.avenue, landmark: hFull.landmark,
-        memberCount: hFull.memberCount, sundayCount: hFull.sundayCount,
-        sundayWeekStart: hFull.sundayWeekStart, sundayRewardUsed: hFull.sundayRewardUsed,
-        sundayUsedBy: hFull.sundayUsedBy, sundayUsedByName: hFull.sundayUsedByName,
-        sundayHistory: hFull.sundayHistory
+async function loadOrders() {
+  state.loadingOrders = true;
+  try {
+    const r = await fetchWithRetry("/api/orders", { credentials: "same-origin" }, { timeout: 6000, retries: 1 });
+    const d = await r.json();
+    state.orders = (Array.isArray(d) ? d : d.orders || []).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  } catch { state.orders = []; }
+  finally { state.loadingOrders = false; }
+}
+
+async function loadProfile() {
+  try {
+    const r = await fetchWithRetry("/api/profile", { credentials: "same-origin" }, { timeout: 6000, retries: 1 });
+    if (r.ok) {
+      const d = await r.json();
+      state.profile = { ...(state.profile || {}), ...d };
+    }
+  } catch {}
+}
+
+function renderChips() {
+  const c = ["all", ...new Set(state.products.map(p => p.category).filter(Boolean))];
+  $("chips").innerHTML = c.map(x => `<button class="cat-pill ${state.cat === x ? "on" : ""}" data-cat="${esc(x)}">${esc(x === "all" ? "Tous" : (CAT_LABELS[x] || x))}</button>`).join("");
+  $("chips").querySelectorAll(".cat-pill").forEach(e => {
+    e.onclick = () => {
+      state.cat = e.dataset.cat;
+      state.visibleCount = 6;
+      renderChips(); filterShop(); haptic(8);
+    };
+  });
+}
+
+function renderShopSkeleton() {
+  $("cards").innerHTML = Array.from({ length: 6 }).map(() => '<div class="skel" style="height:170px"></div>').join("");
+}
+
+function filterShop() {
+  const q = state.search.toLowerCase().trim(),
+    cards = $("cards").querySelectorAll(".card");
+  let shown = 0;
+  cards.forEach(card => {
+    const p = state.products.find(x => x.id === card.dataset.id);
+    if (!p) return;
+    const matchCat = state.cat === "all" || p.category === state.cat,
+      matchSearch = !q || (p.name || "").toLowerCase().includes(q),
+      show = matchCat && matchSearch && shown < state.visibleCount;
+    card.style.display = show ? "" : "none";
+    if (show) shown++;
+  });
+  $("shopEmpty").classList.toggle("hidden", shown > 0);
+  observeImages();
+}
+
+function isFullyInCart(p) {
+  if (!p.variants || !p.variants.length) return state.cart.some(x => x.id === p.id);
+  return p.variants.every(v => state.cart.some(x => x.key === cartKey(p.id, v.unit)));
+}
+
+function renderShop() {
+  if (state.loading) return renderShopSkeleton();
+  const rate = getDiscountRate(),
+    h = state.products.map(p => {
+      const out = (p.stock || 0) <= 0,
+        inAll = isFullyInCart(p),
+        price = applyDiscount(p.price, rate),
+        old = p.price,
+        unit = cleanUnit(p.unit),
+        cols = CAT_COLORS[p.category] || CAT_COLORS.default,
+        bg = `background:linear-gradient(135deg,${cols[0]},${cols[1]})`;
+      return `<div class="card" data-id="${esc(p.id)}" style="display:none">
+        <div class="card-img" style="${bg}">
+          <img data-src="${esc(p.image)}" decoding="async" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('no-img')">
+        </div>
+        <div class="card-body">
+          <div class="card-name">${esc(p.name)}</div>
+          <div class="card-foot">
+            <div class="card-prices">
+              <div class="card-price">${fmt(price)} FC</div>
+              <div class="card-subline">
+                ${old > price ? `<span class="card-old">${fmt(old)} FC</span><span class="card-sep"></span>` : ""}
+                <span class="card-unit">/ ${esc(unit)}</span>
+              </div>
+            </div>
+            <button class="card-add ${inAll ? "added" : ""}" data-add="${esc(p.id)}" ${out ? "disabled" : ""} aria-label="Ajouter au panier">${ico(out ? "i-x" : inAll ? "i-check" : "i-cart")}</button>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+  $("cards").innerHTML = h;
+  $("cards").querySelectorAll(".card").forEach(e => {
+    e.onclick = t => { t.target.closest("[data-add]") || openProductModal(e.dataset.id); };
+  });
+  $("cards").querySelectorAll("[data-add]").forEach(b => {
+    b.onclick = e => {
+      e.stopPropagation();
+      const p = state.products.find(x => x.id === b.dataset.add);
+      if (!p) return;
+      if (isFullyInCart(p)) { state.cartStep = 1; openCart(); return; }
+      openProductModal(p.id);
+    };
+  });
+  filterShop();
+}
+
+let __savedScroll = 0;
+function openProductModal(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  __savedScroll = $("mainScroll").scrollTop;
+  const sheet = $("sheetProduct"), box = $("productBox");
+  const close = () => {
+    sheet.classList.remove("on");
+    requestAnimationFrame(() => { $("mainScroll").scrollTop = __savedScroll; });
+  };
+  sheet.onclick = e => { if (e.target === sheet) close(); };
+  let selectedUnit = (p.variants?.[0]?.unit) || p.unit || "pièce", q = 1;
+  box.innerHTML = `<div class="pd-sheet">
+    <div class="pd-head"><h3>Détails du produit</h3><button class="pd-close" id="pdClose" type="button" aria-label="Fermer">${ico("i-x")}</button></div>
+    <div class="pd-top">
+      <div class="pd-media" id="pdMedia"></div>
+      <div class="pd-info">
+        <div class="pd-name" id="pdName"></div>
+        <div class="pd-price" id="pdPrice"></div>
+        <div class="pd-old-row" id="pdOldRow"><span class="pd-old" id="pdOld"></span><span class="pd-off" id="pdOff"></span></div>
+        <div class="pd-desc" id="pdDesc"></div>
+        <div class="pd-stock" id="pdStock"></div>
+      </div>
+    </div>
+    <div class="pd-sep"></div>
+    <div class="pd-h">Choisissez votre quantité</div>
+    <div class="pd-sub">Sélectionnez une unité de vente</div>
+    <div class="pd-units" id="pdUnits"></div>
+    <div class="pd-sep"></div>
+    <div class="pd-qty-row">
+      <div class="pd-h">Quantité</div>
+      <div class="pd-stepper">
+        <button id="pdMinus" type="button" aria-label="Moins">${ico("i-minus")}</button>
+        <input id="pdQty" type="number" inputmode="numeric" min="1" value="${q}">
+        <button id="pdPlus" type="button" aria-label="Plus">${ico("i-plus")}</button>
+      </div>
+    </div>
+    <button class="pd-add" id="pdAdd" type="button"></button>
+  </div>`;
+  $("pdClose").onclick = close;
+  (async () => {
+    const media = $("pdMedia");
+    if (!media) return;
+    const sync = getCachedImageURLSync(p.image), src = sync || p.image,
+      img = document.createElement("img");
+    img.alt = p.name; img.decoding = "async";
+    img.onerror = () => { img.remove(); media.classList.add("no-img"); };
+    img.src = src;
+    media.appendChild(img);
+    if (!sync && p.image) {
+      const fresh = await fetchAndCacheImage(p.image);
+      if (fresh && img.isConnected) img.src = fresh;
+    }
+  })();
+  $("pdName").textContent = p.name;
+  $("pdDesc").textContent = p.desc;
+  const renderUnits = () => {
+    const rate = getDiscountRate();
+    $("pdUnits").innerHTML = (p.variants || []).map(v => {
+      const active = v.unit === selectedUnit, off = v.stock <= 0,
+        pr = applyDiscount(v.price, rate),
+        inCart = state.cart.some(x => x.key === cartKey(p.id, v.unit));
+      return `<button type="button" class="pd-unit ${active ? "on" : ""} ${off ? "off" : ""}" data-unit="${esc(v.unit)}" ${off ? "disabled" : ""}><b>${esc(cleanUnit(v.unit))}</b><span>${fmt(pr)} FC</span><span class="pd-check">${inCart ? "✓" : ""}</span></button>`;
+    }).join("");
+    $("pdUnits").querySelectorAll("[data-unit]").forEach(b => {
+      b.onclick = () => {
+        selectedUnit = b.dataset.unit;
+        q = 1; $("pdQty").value = q;
+        renderUnits(); updatePrice(); haptic(8);
+      };
+    });
+  };
+  const updatePrice = () => {
+    const rate = getDiscountRate(),
+      basePrice = getVariantPrice(p, selectedUnit),
+      price = applyDiscount(basePrice, rate),
+      percent = Math.round((1 - price / basePrice) * 100),
+      stock = getVariantStock(p, selectedUnit),
+      key = cartKey(p.id, selectedUnit),
+      already = state.cart.some(x => x.key === key),
+      out = stock <= 0;
+    $("pdPrice").textContent = fmt(price) + " FC";
+    if (percent > 0) {
+      $("pdOldRow").style.display = "";
+      $("pdOld").textContent = fmt(basePrice) + " FC";
+      $("pdOff").textContent = "-" + percent + "%";
+    } else { $("pdOldRow").style.display = "none"; }
+    const st = $("pdStock");
+    st.textContent = stock > 0 ? "En stock" : "Rupture de stock";
+    st.className = "pd-stock" + (stock > 0 ? "" : " out");
+    const add = $("pdAdd");
+    add.classList.toggle("added", already);
+    if (out) {
+      add.disabled = true;
+      add.innerHTML = `${ico("i-x")} Rupture de stock`;
+      add.onclick = null;
+    } else if (already) {
+      add.disabled = false;
+      add.innerHTML = `${ico("i-check")} Déjà dans le panier · Voir le panier`;
+      add.onclick = () => { close(); state.cartStep = 1; openCart(); };
+    } else {
+      add.disabled = false;
+      add.innerHTML = `${ico("i-cart")} Ajouter au panier · ${fmt(price * q)} FC`;
+      add.onclick = () => {
+        if (getVariantStock(p, selectedUnit) <= 0) return;
+        addToCart(p.id, selectedUnit, q);
+        close();
       };
     }
-  }
-  return json({
-    ...publicUser(row), points: row.points || 0, tier: row.tier || "nouveau",
-    discountRate: row.discount_rate || 0.02, promoCode: row.promo_code || "RAPIDO-—",
-    orderCount: row.order_count || 0, consoPrize: row.conso_prize || 0, parrainPrize: row.parrain_prize || 0,
-    unlockedSunday: !!row.unlocked_sunday, firstDeliveredAt: row.first_delivered_at || null,
-    phoneChangedAt: row.phone_changed_at || null, referrals, yearResetAt: row.year_reset_at || new Date().getFullYear(),
-    household
-  });
-}
-
-// ===== PRODUCTS =====
-async function products(request, env) {
-  const rows = await env.DB.prepare('SELECT id, name, price, image, category, stock, unit, "desc" as description FROM product ORDER BY name ASC').all();
-  const list = (rows.results || []).map(p => ({ id: p.id, name: p.name, price: Number(p.price) || 0, image: p.image || "", category: p.category || "Alimentation", stock: Number(p.stock) || 0, unit: p.unit || "pièce", desc: p.description || "" }));
-  return json({ success: true, products: list });
-}
-
-// ===== ORDERS =====
-function genOrderCode() { const d = new Date(); return `RPD-${String(d.getFullYear()).slice(-2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`; }
-const genDeliveryCode = () => String(Math.floor(1000 + 9000 * Math.random()));
-
-async function createOrder(request, env) {
-  const user = await getAuthenticatedUser(request, env);
-  if (!user) return json({ success: false, message: "Non authentifié." }, 401);
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const items = Array.isArray(body.items) ? body.items : [];
-  const subtotal = Number(body.subtotal) || 0, delivery = Number(body.delivery) || 0, total = Number(body.total) || 0;
-  const address = String(body.address || "").trim(), points = Number(body.points) || Math.floor(subtotal / 1000);
-  if (!items.length) return json({ success: false, message: "Panier vide." }, 400);
-  if (address.length < 5) return json({ success: false, message: "Adresse invalide." }, 400);
-  if (subtotal < MIN_ORDER) return json({ success: false, message: "Montant inférieur au minimum." }, 400);
-  const profileRow = await env.DB.prepare("SELECT points, name, phone FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
-  const plafond = getTier(profileRow?.points || 0).plafond;
-  if (subtotal > plafond) return json({ success: false, message: "Plafond dépassé." }, 400);
-  let household = await getHouseholdForClient(env, user.id);
-  if (household) {
-    await resetSundayIfNewWeek(env, household);
-    household = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(household.id).first();
-  }
-  const useSundayReward = !!body.useSundayReward && body.deliverySlot === "sunday";
-  if (useSundayReward) {
-    if (!household) return json({ success: false, message: "Aucun ménage lié." }, 400);
-    if ((household.sunday_count || 0) < SUNDAY_GOAL) return json({ success: false, message: "Offre du dimanche non débloquée." }, 400);
-    if (household.sunday_reward_used) return json({ success: false, message: "Offre déjà utilisée cette semaine par un membre du ménage." }, 400);
-  }
-  const orderId = crypto.randomUUID(), orderCode = genOrderCode(), deliveryCode = genDeliveryCode(), now = Math.floor(Date.now() / 1000);
-  await env.DB.prepare(`
-    INSERT INTO orders (id, user_id, user_name, user_phone, order_code, delivery_code, items, subtotal, delivery, total, address, status, points, discount_rate, delivery_promo, delivery_slot, editable_until, created_at, household_id, household_code, delivery_latitude, delivery_longitude, delivery_landmark, sunday_reward_applied)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ordered', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).bind(
-    orderId, user.id, profileRow?.name || "", profileRow?.phone || "", orderCode, deliveryCode,
-    JSON.stringify(items), subtotal, delivery, total, address, points,
-    body.discountRate || 0.02, body.deliveryPromo ? 1 : 0, body.deliverySlot || "standard",
-    now + 600, now,
-    household?.id || null, household?.code || null,
-    household?.latitude || null, household?.longitude || null, household?.landmark || null,
-    useSundayReward ? 1 : 0
-  ).run();
-  if (useSundayReward && household) {
-    await env.DB.prepare("UPDATE households SET sunday_reward_used = 1, sunday_used_by = ?, sunday_used_by_name = ? WHERE id = ?")
-      .bind(user.id, profileRow?.name || "", household.id).run();
-    await recordSundayHistory(env, household.id, household.sunday_week_start || weekStartTs(), household.sunday_count || 0, true, profileRow?.name || "");
-  }
-  const newPoints = (profileRow?.points || 0) + points;
-  await env.DB.prepare("UPDATE users SET points = ?, tier = ?, order_count = COALESCE(order_count, 0) + 1 WHERE id = ?").bind(newPoints, getTier(newPoints).id, user.id).run();
-  return json({ success: true, message: "Commande enregistrée.", orderId, orderCode, deliveryCode });
-}
-async function listOrders(request, env) {
-  const user = await getAuthenticatedUser(request, env);
-  if (!user) return json({ success: false, message: "Non authentifié." }, 401);
-  const rows = await env.DB.prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
-  const list = (rows.results || []).map(o => {
-    let items = []; try { items = o.items ? JSON.parse(o.items) : []; } catch {}
-    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, editableUntil: o.editable_until ? new Date(o.editable_until * 1000).toISOString() : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, householdLandmark: o.delivery_landmark || null, sundayRewardApplied: !!o.sunday_reward_applied };
-  });
-  return json({ success: true, orders: list });
-}
-async function updateOrder(request, env, orderId) {
-  const user = await getAuthenticatedUser(request, env);
-  if (!user) return json({ success: false, message: "Non authentifié." }, 401);
-  const existing = await env.DB.prepare("SELECT * FROM orders WHERE id = ? AND user_id = ? LIMIT 1").bind(orderId, user.id).first();
-  if (!existing) return json({ success: false, message: "Commande introuvable." }, 404);
-  if (!["ordered","pending","verification","confirmed"].includes(existing.status)) return json({ success: false, message: "Modification impossible à ce stade." }, 400);
-  if (existing.editable_until && existing.editable_until < Math.floor(Date.now() / 1000)) return json({ success: false, message: "Délai dépassé." }, 400);
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const items = Array.isArray(body.items) ? body.items : [], subtotal = Number(body.subtotal) || 0, delivery = Number(body.delivery) || 0, total = Number(body.total) || 0, address = String(body.address || "").trim();
-  if (!items.length) return json({ success: false, message: "Panier vide." }, 400);
-  if (address.length < 5) return json({ success: false, message: "Adresse invalide." }, 400);
-  await env.DB.prepare("UPDATE orders SET items = ?, subtotal = ?, delivery = ?, total = ?, address = ?, updated_at = ? WHERE id = ?").bind(JSON.stringify(items), subtotal, delivery, total, address, Math.floor(Date.now() / 1000), orderId).run();
-  return json({ success: true, message: "Commande modifiée." });
-}
-async function cancelOrder(request, env, orderId) {
-  const user = await getAuthenticatedUser(request, env);
-  if (!user) return json({ success: false, message: "Non authentifié." }, 401);
-  const existing = await env.DB.prepare("SELECT * FROM orders WHERE id = ? AND user_id = ? LIMIT 1").bind(orderId, user.id).first();
-  if (!existing) return json({ success: false, message: "Commande introuvable." }, 404);
-  if (["delivered_paid","cancelled"].includes(existing.status)) return json({ success: false, message: "Commande déjà terminée." }, 400);
-  await env.DB.prepare("UPDATE orders SET status = 'cancelled', updated_at = ? WHERE id = ?").bind(Math.floor(Date.now() / 1000), orderId).run();
-  return json({ success: true, message: "Commande annulée." });
-}
-
-// ===== WINNER MARKET =====
-async function exchangeWinner(request, env) {
-  const user = await getAuthenticatedUser(request, env);
-  if (!user) return json({ success: false, message: "Non authentifié." }, 401);
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const productId = String(body.productId || "").trim();
-  const price = Number(body.price) || 0;
-  const name = String(body.name || "").trim();
-  const image = String(body.image || "").trim();
-  if (!productId) return json({ success: false, message: "Produit invalide." }, 400);
-  if (price <= 0) return json({ success: false, message: "Prix invalide." }, 400);
-  const u = await env.DB.prepare("SELECT conso_prize FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
-  const balance = u?.conso_prize || 0;
-  if (balance < price) return json({ success: false, message: "Solde insuffisant." }, 400);
-  const orderId = crypto.randomUUID();
-  const now = Math.floor(Date.now() / 1000);
-  const code = "WIN-" + String(now).slice(-6) + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
-  await env.DB.prepare("UPDATE users SET conso_prize = conso_prize - ? WHERE id = ?").bind(price, user.id).run();
-  await env.DB.prepare(`
-    INSERT INTO winner_orders (id, user_id, product_id, product_name, product_image, price, status, code, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)
-  `).bind(orderId, user.id, productId, name, image, price, code, now).run();
-  return json({ success: true, message: "Réservation enregistrée.", id: orderId, code, productName: name, price });
-}
-async function listWinnerOrders(request, env) {
-  const user = await getAuthenticatedUser(request, env);
-  if (!user) return json({ success: false, message: "Non authentifié." }, 401);
-  const rows = await env.DB.prepare("SELECT * FROM winner_orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
-  const list = (rows.results || []).map(o => ({
-    id: o.id, productId: o.product_id, productName: o.product_name || "—",
-    productImage: o.product_image || "", price: o.price, status: o.status || "pending",
-    code: o.code || null, createdAt: o.created_at ? { seconds: o.created_at } : null
-  }));
-  return json({ success: true, orders: list });
-}
-
-// ===== STAFF =====
-async function staffMe(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false, authenticated: false }, 401);
-  const row = await env.DB.prepare("SELECT id, name, first_name, phone, email, role, prospection_mode, camp_start FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!row || !STAFF_ROLES.includes(row.role)) return json({ success: false, message: "Réservé au staff." }, 403);
-  return json({ success: true, authenticated: true, user: { id: row.id, name: row.name, firstName: row.first_name, phone: row.phone, email: row.email, role: row.role, prospectionMode: !!row.prospection_mode, campStart: row.camp_start } });
-}
-async function staffLogin(request, env) {
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const phone = String(body.phone || "").trim(), password = body.password;
-  if (!/^\d{9}$/.test(phone) || typeof password !== "string" || password.length === 0) return json({ success: false, message: "Numéro ou mot de passe incorrect." }, 401);
-  const fullPhone = "243" + phone;
-  const user = await env.DB.prepare("SELECT id, name, first_name, phone, email, password_hash, role FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
-  if (!user || !user.password_hash || !(await verifyPassword(password, user.password_hash))) return json({ success: false, message: "Numéro ou mot de passe incorrect." }, 401);
-  if (!STAFF_ROLES.includes(user.role)) return json({ success: false, message: "Cette app est réservée à l'équipe." }, 403);
-  const token = await createSession(env, user.id);
-  return json({ success: true, message: "Connexion réussie.", user: { id: user.id, name: user.name || user.first_name, phone: user.phone, role: user.role } }, 200, { "Set-Cookie": cookieHeader(token) });
-}
-async function staffOrders(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false, message: "Non authentifié." }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
-  let rows;
-  if (profileRow.role === "livreur") rows = await env.DB.prepare("SELECT * FROM orders WHERE status IN ('ready','delivering') ORDER BY created_at DESC LIMIT 100").all();
-  else { const start = new Date(); start.setHours(0, 0, 0, 0); rows = await env.DB.prepare("SELECT * FROM orders WHERE created_at >= ? ORDER BY created_at DESC LIMIT 200").bind(Math.floor(start.getTime() / 1000)).all(); }
-  const list = (rows.results || []).map(o => {
-    let items = []; try { items = o.items ? JSON.parse(o.items) : []; } catch {}
-    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, addressAvenue: o.address_avenue || null, addressNumber: o.address_number || null, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveryCodeAttempts: o.delivery_code_attempts || 0, tourneeId: o.tournee_id, tourneeCode: o.tournee_code, tourneeOrdre: o.tournee_ordre, approvisionneurName: o.approvisionneur_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, deliveryLatitude: o.delivery_latitude || null, deliveryLongitude: o.delivery_longitude || null, deliveryLandmark: o.delivery_landmark || null, sundayRewardApplied: !!o.sunday_reward_applied };
-  });
-  return json({ success: true, orders: list });
-}
-async function staffAdvance(request, env, id) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
-  const existing = await env.DB.prepare("SELECT id, status FROM orders WHERE id = ? LIMIT 1").bind(id).first();
-  if (!existing) return json({ success: false, message: "Introuvable." }, 404);
-  const now = Math.floor(Date.now() / 1000);
-  let fields;
-  if (profileRow.role === "gerant" && ["ordered","pending","verification"].includes(existing.status)) fields = { status: "confirmed", confirmed_at: now, confirmed_by: u.id };
-  else if (profileRow.role === "approvisionneur" && existing.status === "confirmed") fields = { status: "supplying", supplying_at: now, approvisionneur_id: u.id, approvisionneur_name: profileRow.name || "" };
-  else if (profileRow.role === "approvisionneur" && existing.status === "supplying") fields = { status: "ready", ready_at: now, approvisionneur_id: u.id, approvisionneur_name: profileRow.name || "" };
-  else if (profileRow.role === "livreur" && existing.status === "ready") fields = { status: "delivering", delivering_at: now, delivery_user_id: u.id, delivery_user_name: profileRow.name || "" };
-  else return json({ success: false, message: "Transition invalide." }, 400);
-  const keys = Object.keys(fields);
-  await env.DB.prepare(`UPDATE orders SET ${keys.map(k => k + " = ?").join(", ")} WHERE id = ?`).bind(...keys.map(k => fields[k]), id).run();
-  return json({ success: true, status: fields.status });
-}
-async function staffValidateCode(request, env, id) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "livreur") return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { body = {}; }
-  const code = String(body.code || "").trim();
-  if (!/^\d{4}$/.test(code)) return json({ success: false, message: "Code invalide." }, 400);
-  const o = await env.DB.prepare("SELECT * FROM orders WHERE id = ? LIMIT 1").bind(id).first();
-  if (!o) return json({ success: false }, 404);
-  if (o.status !== "delivering") return json({ success: false, message: "Statut incorrect." }, 400);
-  if ((o.delivery_code_attempts || 0) >= MAX_CODE_ATTEMPTS) return json({ success: false, message: "Trop d'essais." }, 403);
-  if (code !== String(o.delivery_code)) {
-    await env.DB.prepare("UPDATE orders SET delivery_code_attempts = ? WHERE id = ?").bind((o.delivery_code_attempts || 0) + 1, id).run();
-    return json({ success: false, message: "Code incorrect.", attempts: (o.delivery_code_attempts || 0) + 1 }, 400);
-  }
-  const now = Math.floor(Date.now() / 1000);
-  let householdId = o.household_id || null;
-  let householdCode = o.household_code || null;
-  let deliveryLatitude = o.delivery_latitude || null;
-  let deliveryLongitude = o.delivery_longitude || null;
-  let deliveryLandmark = o.delivery_landmark || null;
-  if (!householdId && body.newHousehold && typeof body.newHousehold === "object") {
-    const nh = body.newHousehold;
-    const avenue = String(nh.avenue || o.address || "").trim() || "Adresse inconnue";
-    const slugUsed = {};
-    const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
-    householdId = crypto.randomUUID();
-    await env.DB.prepare(`
-      INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, sunday_week_start)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'livraison', ?, ?)
-    `).bind(
-      householdId, codeGen.code, avenue, codeGen.slug,
-      Number(nh.latitude) || null, Number(nh.longitude) || null, String(nh.landmark || "").trim() || null,
-      String(nh.headName || o.user_name || "").trim() || null,
-      String(nh.headPhone || o.user_phone || "").trim() || null,
-      u.id, profileRow.name || "", now, weekStartTs()
-    ).run();
-    householdCode = codeGen.code;
-    deliveryLatitude = Number(nh.latitude) || null;
-    deliveryLongitude = Number(nh.longitude) || null;
-    deliveryLandmark = String(nh.landmark || "").trim() || null;
-    if (o.user_id) {
-      await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, 'chef', 'livraison', ?, ?)")
-        .bind(crypto.randomUUID(), householdId, o.user_id, o.user_name || "", o.user_phone || "", u.id, now).run();
-    }
-  } else if (body.existingHouseholdId) {
-    const h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(body.existingHouseholdId).first();
-    if (h) {
-      householdId = h.id;
-      householdCode = h.code;
-      deliveryLatitude = h.latitude;
-      deliveryLongitude = h.longitude;
-      deliveryLandmark = h.landmark || null;
-      const existingLink = await env.DB.prepare("SELECT id FROM persons WHERE client_id = ? LIMIT 1").bind(o.user_id).first();
-      if (!existingLink) {
-        const isChef = !(h.head_phone && o.user_phone && h.head_phone === o.user_phone);
-        await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, ?, 'livraison', ?, ?)")
-          .bind(crypto.randomUUID(), h.id, o.user_id, o.user_name || "", o.user_phone || "", isChef ? "chef" : "membre", u.id, now).run();
-      }
-    }
-  }
-  await env.DB.prepare(`
-    UPDATE orders SET status = 'delivered_paid', delivered_at = ?, delivered_by = ?, delivery_user_name = ?,
-      delivery_status = 'validated', household_id = ?, household_code = ?,
-      delivery_latitude = ?, delivery_longitude = ?, delivery_landmark = ?
-    WHERE id = ?
-  `).bind(now, u.id, profileRow.name || "", householdId, householdCode, deliveryLatitude, deliveryLongitude, deliveryLandmark, id).run();
-  if (householdId) {
-    let h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
-    if (h) {
-      await resetSundayIfNewWeek(env, h);
-      h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
-      const newCount = (h.sunday_count || 0) + 1;
-      const ws = h.sunday_week_start || weekStartTs();
-      await env.DB.prepare("UPDATE households SET sunday_count = ?, sunday_week_start = ?, sunday_unlocked_at = COALESCE(sunday_unlocked_at, ?) WHERE id = ?")
-        .bind(newCount, ws, newCount >= SUNDAY_GOAL ? now : null, householdId).run();
-      await recordSundayHistory(env, householdId, ws, newCount, !!h.sunday_reward_used, h.sunday_used_by_name || null);
-    }
-  }
-  return json({ success: true, status: "delivered_paid", householdId, householdCode });
-}
-async function staffTournees(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !["gerant","livreur"].includes(profileRow.role)) return json({ success: false }, 403);
-  const start = new Date(); start.setHours(0, 0, 0, 0);
-  const rows = await env.DB.prepare("SELECT * FROM tournees WHERE created_at >= ? ORDER BY created_at DESC LIMIT 100").bind(Math.floor(start.getTime() / 1000)).all();
-  const list = (rows.results || []).map(t => ({ id: t.id, code: t.code, status: t.status, orderIds: JSON.parse(t.order_ids || "[]"), totalEncaissement: t.total_encaissement, totalLivrees: t.total_livrees, quartier: t.quartier, createdBy: t.created_by, startedAt: t.started_at ? { seconds: t.started_at } : null, completedAt: t.completed_at ? { seconds: t.completed_at } : null, createdAt: t.created_at ? { seconds: t.created_at } : null }));
-  return json({ success: true, tournees: list });
-}
-async function staffCreateTournee(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
-  const orderIds = Array.isArray(body.orderIds) ? body.orderIds : [];
-  if (orderIds.length < 2) return json({ success: false, message: "Sélectionnez 2 commandes min." }, 400);
-  const placeholders = orderIds.map(() => "?").join(",");
-  const orders = await env.DB.prepare(`SELECT id, status, total, order_code FROM orders WHERE id IN (${placeholders})`).bind(...orderIds).all();
-  const list = orders.results || [];
-  if (list.length !== orderIds.length) return json({ success: false, message: "Commande introuvable." }, 404);
-  if (list.some(o => o.status !== "ready")) return json({ success: false, message: "Seules les prêtes." }, 400);
-  const total = list.reduce((s, o) => s + (o.total || 0), 0);
-  const start = new Date(); start.setHours(0, 0, 0, 0);
-  const count = await env.DB.prepare("SELECT COUNT(*) as n FROM tournees WHERE created_at >= ?").bind(Math.floor(start.getTime() / 1000)).first();
-  const code = "TRN-" + String((count?.n || 0) + 1).padStart(3, "0");
-  const id = crypto.randomUUID(), now = Math.floor(Date.now() / 1000);
-  await env.DB.prepare("INSERT INTO tournees (id, code, status, created_by, order_ids, total_encaissement, quartier, created_at) VALUES (?, ?, 'en_attente', ?, ?, ?, ?, ?)").bind(id, code, u.id, JSON.stringify(orderIds), total, body.quartier || "", now).run();
-  const sorted = [...list].sort((a, b) => (a.order_code || "").localeCompare(b.order_code || ""));
-  for (let i = 0; i < sorted.length; i++) {
-    await env.DB.prepare("UPDATE orders SET tournee_id = ?, tournee_code = ?, tournee_ordre = ? WHERE id = ?").bind(id, code, i + 1, sorted[i].id).run();
-  }
-  return json({ success: true, id, code, message: "Tournée créée." });
-}
-async function staffStartTournee(request, env, id) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "livreur") return json({ success: false }, 403);
-  const t = await env.DB.prepare("SELECT * FROM tournees WHERE id = ? LIMIT 1").bind(id).first();
-  if (!t) return json({ success: false }, 404);
-  const now = Math.floor(Date.now() / 1000);
-  await env.DB.prepare("UPDATE tournees SET status = 'en_cours', started_at = ?, started_by = ? WHERE id = ?").bind(now, u.id, id).run();
-  const orderIds = JSON.parse(t.order_ids || "[]");
-  for (const oid of orderIds) {
-    await env.DB.prepare("UPDATE orders SET status = 'delivering', delivering_at = ?, delivery_user_id = ?, delivery_user_name = ? WHERE id = ?").bind(now, u.id, profileRow.name || "", oid).run();
-  }
-  return json({ success: true });
-}
-async function staffFinishTournee(request, env, id) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "livreur") return json({ success: false }, 403);
-  await env.DB.prepare("UPDATE tournees SET status = 'terminee', completed_at = ? WHERE id = ?").bind(Math.floor(Date.now() / 1000), id).run();
-  return json({ success: true });
-}
-async function staffProducts(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  const rows = await env.DB.prepare('SELECT id, name, price, image, category, stock, unit, "desc" as description FROM product').all();
-  return json({ success: true, products: rows.results || [] });
-}
-async function staffUpdateProduct(request, env, id) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
-  await env.DB.prepare('UPDATE product SET name = ?, category = ?, price = ?, stock = ?, unit = ?, image = ?, "desc" = ? WHERE id = ?').bind(body.name || "", body.category || "", Number(body.price) || 0, Number(body.stock) || 0, body.unit || "pièce", body.image || "", body.desc || "", id).run();
-  return json({ success: true });
-}
-async function staffTeam(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  const rows = await env.DB.prepare("SELECT id, name, first_name, phone, email, role FROM users WHERE role IN ('gerant','approvisionneur','livreur')").all();
-  return json({ success: true, team: rows.results || [] });
-}
-async function staffInvite(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
-  const name = String(body.name || "").trim(), phone = String(body.phone || "").replace(/\D/g, ""), password = String(body.password || ""), role = String(body.role || "");
-  if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
-  if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide." }, 400);
-  if (password.length < 6) return json({ success: false, message: "Mot de passe min 6 car." }, 400);
-  if (!["approvisionneur","livreur"].includes(role)) return json({ success: false, message: "Rôle invalide." }, 400);
-  const fullPhone = "243" + phone;
-  const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
-  if (existing) return json({ success: false, message: "Compte existant." }, 409);
-  const hash = await hashPassword(password);
-  const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nouveau', 0.02, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@gmail.com", hash, role, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
-  return json({ success: true, id, message: "Compte créé." });
-}
-async function staffProspects(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const since = Math.floor(Date.now() / 1000) - 90 * 86400;
-  const rows = await env.DB.prepare("SELECT * FROM prospects WHERE created_at >= ? ORDER BY created_at DESC LIMIT 300").bind(since).all();
-  const list = (rows.results || []).map(p => ({ id: p.id, headName: p.head_name, phone: p.phone, avenue: p.avenue, parcel: p.parcel, androidCount: p.android_count, accounts: JSON.parse(p.accounts || "[]"), countable: !!p.countable, commissionUsd: p.commission_usd, status: p.status, note: p.note, prospecteurId: p.prospecteur_id, prospecteurName: p.prospecteur_name, prospecteurRole: p.prospecteur_role, createdAt: p.created_at ? { seconds: p.created_at } : null }));
-  return json({ success: true, prospects: list });
-}
-async function staffCreateProspect(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
-  const accounts = Array.isArray(body.accounts) ? body.accounts : [];
-  const countable = accounts.length >= 2 && (Number(body.androidCount) || 0) >= 2;
-  const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO prospects (id, head_name, phone, avenue, parcel, android_count, accounts, countable, commission_usd, status, note, prospecteur_id, prospecteur_name, prospecteur_role, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'validated', ?, ?, ?, ?, ?)").bind(id, body.headName || "", body.phone || "", body.avenue || "", body.parcel || "", Number(body.androidCount) || 0, JSON.stringify(accounts), countable ? 1 : 0, countable ? CAMP_RATE_USD : 0, body.note || "", u.id, profileRow.name || "", profileRow.role, Math.floor(Date.now() / 1000)).run();
-  return json({ success: true, id, countable });
-}
-async function staffCampagneToggle(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
-  if (body.enabled) await env.DB.prepare("UPDATE users SET prospection_mode = 1, camp_start = ? WHERE id = ?").bind(Math.floor(Date.now() / 1000), u.id).run();
-  else await env.DB.prepare("UPDATE users SET prospection_mode = 0 WHERE id = ?").bind(u.id).run();
-  return json({ success: true });
-}
-async function staffWinnerOrders(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
-  const rows = await env.DB.prepare(`
-    SELECT w.*, u.name as user_name, u.phone as user_phone
-    FROM winner_orders w LEFT JOIN users u ON u.id = w.user_id
-    ORDER BY w.created_at DESC LIMIT 200
-  `).all();
-  const list = (rows.results || []).map(o => ({
-    id: o.id, userId: o.user_id, userName: o.user_name || "—", userPhone: o.user_phone || "—",
-    productId: o.product_id, productName: o.product_name || "—", productImage: o.product_image || "",
-    price: o.price, status: o.status || "pending", code: o.code || null,
-    createdAt: o.created_at ? { seconds: o.created_at } : null
-  }));
-  return json({ success: true, winnerOrders: list });
-}
-async function staffUpdateWinnerOrder(request, env, id) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !["gerant","livreur"].includes(profileRow.role)) return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
-  const next = String(body.status || "");
-  if (!["pending","preparing","delivering","delivered","cancelled"].includes(next))
-    return json({ success: false, message: "Statut invalide." }, 400);
-  await env.DB.prepare("UPDATE winner_orders SET status = ? WHERE id = ?").bind(next, id).run();
-  return json({ success: true, status: next });
-}
-
-// ===== HOUSEHOLDS =====
-async function staffHouseholds(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
-  const url = new URL(request.url);
-  const avenue = url.searchParams.get("avenue");
-  let rows;
-  if (avenue) rows = await env.DB.prepare("SELECT * FROM households WHERE avenue = ? ORDER BY created_at DESC LIMIT 500").bind(avenue).all();
-  else rows = await env.DB.prepare("SELECT * FROM households ORDER BY created_at DESC LIMIT 500").all();
-  const list = [];
-  for (const h of (rows.results || [])) {
-    await resetSundayIfNewWeek(env, h);
-    const m = await env.DB.prepare("SELECT COUNT(*) as n FROM persons WHERE household_id = ?").bind(h.id).first();
-    list.push({
-      id: h.id, code: h.code, avenue: h.avenue, avenueSlug: h.avenue_slug,
-      latitude: h.latitude, longitude: h.longitude, landmark: h.landmark || null,
-      headName: h.head_name, headPhone: h.head_phone, androidCount: h.android_count || 0,
-      prospecteurId: h.prospecteur_id, prospecteurName: h.prospecteur_name, source: h.source,
-      memberCount: m?.n || 0,
-      sundayCount: h.sunday_count || 0, sundayRewardUsed: !!h.sunday_reward_used,
-      sundayUsedBy: h.sunday_used_by || null, sundayUsedByName: h.sunday_used_by_name || null,
-      createdAt: h.created_at ? { seconds: h.created_at } : null,
-      updatedAt: h.updated_at ? { seconds: h.updated_at } : null
-    });
-  }
-  return json({ success: true, households: list });
-}
-async function staffCreateHousehold(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const avenue = String(body.avenue || "").trim();
-  if (!avenue) return json({ success: false, message: "Avenue requise." }, 400);
-  const now = Math.floor(Date.now() / 1000);
-  const slugUsed = {};
-  const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
-  const id = crypto.randomUUID();
-  const ws = weekStartTs();
-  await env.DB.prepare(`
-    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, sunday_week_start)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).bind(
-    id, codeGen.code, avenue, codeGen.slug,
-    Number(body.latitude) || null, Number(body.longitude) || null,
-    String(body.landmark || "").trim() || null,
-    String(body.headName || "").trim() || null,
-    String(body.headPhone || "").trim() || null,
-    Number(body.androidCount) || 0,
-    profileRow.id, profileRow.name || "",
-    body.source || (STAFF_ROLES.includes(profileRow.role) && profileRow.role !== "gerant" ? "prospection" : "gerant"),
-    now, ws
-  ).run();
-  const persons = Array.isArray(body.persons) ? body.persons : [];
-  for (const p of persons) {
-    if (!p || (!p.name && !p.phone && !p.clientId)) continue;
-    await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), id, p.clientId || null, String(p.name || "").trim() || null, String(p.phone || "").trim() || null, p.role === "chef" ? "chef" : "membre", "prospection", profileRow.id, now).run();
-  }
-  return json({ success: true, id, code: codeGen.code, message: "Ménage créé." });
-}
-async function staffUpdateHousehold(request, env, id) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
-  const h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(id).first();
-  if (!h) return json({ success: false, message: "Ménage introuvable." }, 404);
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const updates = [], values = [];
-  const set = (col, val) => { updates.push(col + " = ?"); values.push(val); };
-  if (body.avenue !== undefined && String(body.avenue).trim()) set("avenue", String(body.avenue).trim());
-  if (body.latitude !== undefined) set("latitude", body.latitude === null ? null : Number(body.latitude));
-  if (body.longitude !== undefined) set("longitude", body.longitude === null ? null : Number(body.longitude));
-  if (body.landmark !== undefined) set("landmark", String(body.landmark || "").trim() || null);
-  if (body.headName !== undefined) set("head_name", String(body.headName || "").trim() || null);
-  if (body.headPhone !== undefined) set("head_phone", String(body.headPhone || "").trim() || null);
-  if (body.androidCount !== undefined) set("android_count", Number(body.androidCount) || 0);
-  if (!updates.length) return json({ success: false, message: "Rien à modifier." }, 400);
-  set("updated_at", Math.floor(Date.now() / 1000));
-  values.push(id);
-  await env.DB.prepare(`UPDATE households SET ${updates.join(", ")} WHERE id = ?`).bind(...values).run();
-  return json({ success: true, message: "Ménage modifié." });
-}
-async function staffDeleteHousehold(request, env, id) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  const h = await env.DB.prepare("SELECT id FROM households WHERE id = ? LIMIT 1").bind(id).first();
-  if (!h) return json({ success: false, message: "Introuvable." }, 404);
-  await env.DB.prepare("DELETE FROM persons WHERE household_id = ?").bind(id).run();
-  await env.DB.prepare("DELETE FROM sunday_history WHERE household_id = ?").bind(id).run();
-  await env.DB.prepare("DELETE FROM households WHERE id = ?").bind(id).run();
-  return json({ success: true, message: "Ménage supprimé." });
-}
-async function staffHouseholdDetail(request, env, id) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
-  const h = await getHouseholdFull(env, id);
-  if (!h) return json({ success: false, message: "Introuvable." }, 404);
-  const orders = await env.DB.prepare("SELECT id, order_code, total, status, created_at, delivered_at FROM orders WHERE household_id = ? ORDER BY created_at DESC LIMIT 50").bind(id).all();
-  h.orders = (orders.results || []).map(o => ({
-    id: o.id, orderCode: o.order_code, total: o.total, status: o.status,
-    createdAt: o.created_at ? { seconds: o.created_at } : null,
-    deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null
-  }));
-  return json({ success: true, household: h });
-}
-async function staffHouseholdLookup(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
-  const url = new URL(request.url);
-  const phoneRaw = String(url.searchParams.get("phone") || "").replace(/\D/g, "");
-  if (!phoneRaw) return json({ success: false, message: "Téléphone requis." }, 400);
-  const variants = new Set([phoneRaw]);
-  if (phoneRaw.startsWith("243")) variants.add("0" + phoneRaw.slice(3));
-  if (phoneRaw.startsWith("0")) { variants.add("243" + phoneRaw.slice(1)); variants.add(phoneRaw.slice(1)); }
-  if (phoneRaw.length === 9) { variants.add("243" + phoneRaw); variants.add("0" + phoneRaw); }
-  const arr = [...variants];
-  const ph = arr.map(() => "?").join(",");
-  const found = await env.DB.prepare(`SELECT DISTINCT household_id FROM persons WHERE phone IN (${ph}) LIMIT 5`).bind(...arr).all();
-  const households = [];
-  for (const row of (found.results || [])) {
-    const h = await getHouseholdFull(env, row.household_id);
-    if (h) households.push({ id: h.id, code: h.code, avenue: h.avenue, landmark: h.landmark, headName: h.headName, memberCount: h.memberCount });
-  }
-  if (!households.length) {
-    const hDirect = await env.DB.prepare(`SELECT id FROM households WHERE head_phone IN (${ph}) LIMIT 5`).bind(...arr).all();
-    for (const row of (hDirect.results || [])) {
-      const h = await getHouseholdFull(env, row.id);
-      if (h) households.push({ id: h.id, code: h.code, avenue: h.avenue, landmark: h.landmark, headName: h.headName, memberCount: h.memberCount });
-    }
-  }
-  return json({ success: true, households });
-}
-
-// ===== CLIENTS (STAFF) =====
-async function staffClients(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  const url = new URL(request.url);
-  const q = String(url.searchParams.get("q") || "").trim().toLowerCase();
-  const rows = await env.DB.prepare(`
-    SELECT u.id, u.name, u.first_name, u.phone, u.points, u.tier, u.order_count,
-      p.household_id, p.role as household_role, p.name as person_name,
-      h.code as household_code, h.avenue as household_avenue, h.head_name as household_head
-    FROM users u
-    LEFT JOIN persons p ON p.client_id = u.id
-    LEFT JOIN households h ON h.id = p.household_id
-    WHERE (u.role IS NULL OR u.role = '' OR u.role = 'client')
-    ORDER BY u.created_at DESC
-    LIMIT 500
-  `).all();
-  let list = (rows.results || []).map(c => ({
-    id: c.id, name: c.name || c.first_name || "", phone: c.phone,
-    points: c.points || 0, tier: c.tier || "nouveau", orderCount: c.order_count || 0,
-    householdId: c.household_id || null,
-    householdCode: c.household_code || null,
-    householdAvenue: c.household_avenue || null,
-    householdHead: c.household_head || null,
-    householdRole: c.household_role || null
-  }));
-  if (q) list = list.filter(c => (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q) || (c.householdCode || "").toLowerCase().includes(q));
-  return json({ success: true, clients: list });
-}
-async function staffLinkClient(request, env, clientId) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
-  const householdId = String(body.householdId || "").trim();
-  if (!householdId) return json({ success: false, message: "householdId requis." }, 400);
-  const h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
-  if (!h) return json({ success: false, message: "Ménage introuvable." }, 404);
-  const client = await env.DB.prepare("SELECT id, name, first_name, phone FROM users WHERE id = ? LIMIT 1").bind(clientId).first();
-  if (!client) return json({ success: false, message: "Client introuvable." }, 404);
-  const existing = await env.DB.prepare("SELECT id, household_id FROM persons WHERE client_id = ? LIMIT 1").bind(clientId).first();
-  if (existing) {
-    if (existing.household_id === householdId) return json({ success: true, message: "Déjà lié." });
-    await env.DB.prepare("UPDATE persons SET household_id = ?, linked_by = ? WHERE id = ?").bind(householdId, profileRow.id, existing.id).run();
-  } else {
-    const isChef = !h.head_phone || (h.head_phone === client.phone);
-    await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, ?, 'manuel_gerant', ?, ?)")
-      .bind(crypto.randomUUID(), householdId, clientId, client.name || client.first_name || "", client.phone || "", isChef ? "chef" : "membre", profileRow.id, Math.floor(Date.now() / 1000)).run();
-    if (isChef && !h.head_phone) {
-      await env.DB.prepare("UPDATE households SET head_name = COALESCE(head_name, ?), head_phone = COALESCE(head_phone, ?) WHERE id = ?")
-        .bind(client.name || client.first_name || "", client.phone || "", householdId).run();
-    }
-  }
-  return json({ success: true, message: "Client lié au ménage." });
-}
-async function staffUnlinkClient(request, env, clientId) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  const existing = await env.DB.prepare("SELECT id FROM persons WHERE client_id = ? LIMIT 1").bind(clientId).first();
-  if (!existing) return json({ success: true, message: "Déjà non lié." });
-  await env.DB.prepare("DELETE FROM persons WHERE client_id = ?").bind(clientId).run();
-  return json({ success: true, message: "Client délié." });
-}
-async function staffCreateHouseholdFromClient(request, env, clientId) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  const client = await env.DB.prepare("SELECT id, name, first_name, phone FROM users WHERE id = ? LIMIT 1").bind(clientId).first();
-  if (!client) return json({ success: false, message: "Client introuvable." }, 404);
-  let body; try { body = await request.json(); } catch { body = {}; }
-  const avenue = String(body.avenue || "").trim();
-  if (!avenue) return json({ success: false, message: "Avenue requise." }, 400);
-  const now = Math.floor(Date.now() / 1000);
-  const slugUsed = {};
-  const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
-  const id = crypto.randomUUID();
-  await env.DB.prepare(`
-    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, sunday_week_start)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'gerant', ?, ?)
-  `).bind(
-    id, codeGen.code, avenue, codeGen.slug,
-    Number(body.latitude) || null, Number(body.longitude) || null,
-    String(body.landmark || "").trim() || null,
-    client.name || client.first_name || "", client.phone || "",
-    profileRow.id, profileRow.name || "", now, weekStartTs()
-  ).run();
-  await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, 'chef', 'manuel_gerant', ?, ?)")
-    .bind(crypto.randomUUID(), id, clientId, client.name || client.first_name || "", client.phone || "", profileRow.id, now).run();
-  const persons = Array.isArray(body.persons) ? body.persons : [];
-  for (const p of persons) {
-    if (!p || (!p.name && !p.phone)) continue;
-    await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, 'membre', 'manuel_gerant', ?, ?)")
-      .bind(crypto.randomUUID(), id, p.clientId || null, String(p.name || "").trim() || null, String(p.phone || "").trim() || null, profileRow.id, now).run();
-  }
-  return json({ success: true, id, code: codeGen.code, message: "Ménage créé et client lié." });
-}
-async function staffAddPerson(request, env, householdId) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT id, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
-  const h = await env.DB.prepare("SELECT id FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
-  if (!h) return json({ success: false, message: "Ménage introuvable." }, 404);
-  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
-  if (!body.name && !body.phone && !body.clientId) return json({ success: false, message: "Nom ou téléphone requis." }, 400);
-  const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, ?, 'manuel_gerant', ?, ?)")
-    .bind(id, householdId, body.clientId || null, String(body.name || "").trim() || null, String(body.phone || "").trim() || null, body.role === "chef" ? "chef" : "membre", profileRow.id, Math.floor(Date.now() / 1000)).run();
-  return json({ success: true, id, message: "Personne ajoutée." });
-}
-async function staffDeletePerson(request, env, personId) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  await env.DB.prepare("DELETE FROM persons WHERE id = ?").bind(personId).run();
-  return json({ success: true, message: "Personne retirée." });
-}
-
-// ===== ADMIN =====
-async function adminLogin(request, env) {
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const phone = String(body.phone || "").trim(), password = body.password;
-  if (!/^\d{9}$/.test(phone) || typeof password !== "string" || password.length === 0)
-    return json({ success: false, message: "Identifiants incorrects." }, 401);
-  const fullPhone = "243" + phone;
-  const user = await env.DB.prepare("SELECT id, name, phone, password_hash, role FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
-  if (!user || !user.password_hash || !(await verifyPassword(password, user.password_hash)))
-    return json({ success: false, message: "Identifiants incorrects." }, 401);
-  if (user.role !== "admin")
-    return json({ success: false, message: "Accès administrateur requis." }, 403);
-  const token = await createSession(env, user.id);
-  return json({ success: true, user: { id: user.id, name: user.name, phone: user.phone, role: user.role } }, 200, { "Set-Cookie": cookieHeader(token) });
-}
-async function adminMe(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false, authenticated: false }, 401);
-  const row = await env.DB.prepare("SELECT id, name, phone, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!row || row.role !== "admin") return json({ success: false, message: "Accès admin requis." }, 403);
-  return json({ success: true, authenticated: true, user: { id: row.id, name: row.name, phone: row.phone, role: row.role } });
-}
-async function adminCreateStaff(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "admin") return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const name = String(body.name || "").trim(), phone = String(body.phone || "").replace(/\D/g, ""), password = String(body.password || ""), role = String(body.role || "");
-  if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
-  if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide." }, 400);
-  if (password.length < 6) return json({ success: false, message: "Mot de passe min 6 car." }, 400);
-  if (!["gerant","approvisionneur","livreur"].includes(role)) return json({ success: false, message: "Rôle invalide." }, 400);
-  const fullPhone = "243" + phone;
-  const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
-  if (existing) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
-  const hash = await hashPassword(password);
-  const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nouveau', 0.02, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, role, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
-  return json({ success: true, id, message: "Compte créé." });
-}
-async function adminListStaff(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "admin") return json({ success: false }, 403);
-  const rows = await env.DB.prepare("SELECT id, name, first_name, phone, email, role FROM users WHERE role IN ('admin','gerant','approvisionneur','livreur') ORDER BY created_at DESC LIMIT 200").all();
-  return json({ success: true, staff: rows.results || [] });
-}
-async function adminCreateAdmin(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false, message: "Non authentifié." }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "admin") return json({ success: false, message: "Admin requis." }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const name = String(body.name || "").trim();
-  const phone = String(body.phone || "").replace(/\D/g, "");
-  const password = String(body.password || "");
-  if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
-  if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide (9 chiffres)." }, 400);
-  if (password.length < 6) return json({ success: false, message: "Mot de passe : 6 caractères minimum." }, 400);
-  const fullPhone = "243" + phone;
-  const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
-  if (existing) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
-  const hash = await hashPassword(password);
-  const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', 0.02, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
-  return json({ success: true, id, message: "Compte admin créé." });
-}
-async function adminIA(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "admin") return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-  const question = String(body.question || "").trim();
-  if (!question) return json({ success: false, message: "Question vide." }, 400);
-  const today = Math.floor(Date.now() / 1000) - 86400;
-  const stats = await env.DB.prepare(`
-    SELECT COUNT(*) as total_orders,
-      SUM(CASE WHEN status = 'delivered_paid' THEN 1 ELSE 0 END) as delivered,
-      SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled,
-      SUM(CASE WHEN status = 'delivered_paid' THEN total ELSE 0 END) as ca_delivered,
-      SUM(total) as ca_total
-    FROM orders WHERE created_at >= ?
-  `).bind(today).first();
-  const byStatus = await env.DB.prepare("SELECT status, COUNT(*) as n FROM orders WHERE created_at >= ? GROUP BY status").bind(today).all();
-  const topLivreurs = await env.DB.prepare(`
-    SELECT delivery_user_name, COUNT(*) as n, SUM(total) as ca
-    FROM orders WHERE status = 'delivered_paid' AND created_at >= ? AND delivery_user_name IS NOT NULL
-    GROUP BY delivery_user_name ORDER BY n DESC LIMIT 5
-  `).bind(today).all();
-  const context = {
-    date: new Date().toISOString(),
-    commandes_24h: stats?.total_orders || 0,
-    livrees: stats?.delivered || 0,
-    annulees: stats?.cancelled || 0,
-    ca_livre: stats?.ca_delivered || 0,
-    ca_total: stats?.ca_total || 0,
-    par_statut: (byStatus.results || []).map(s => ({ status: s.status, count: s.n })),
-    top_livreurs: (topLivreurs.results || []).map(l => ({ nom: l.delivery_user_name, livraisons: l.n, ca: l.ca }))
   };
+  $("pdMinus").onclick = () => { if (q > 1) { q--; $("pdQty").value = q; updatePrice(); } };
+  $("pdPlus").onclick = () => { q++; $("pdQty").value = q; updatePrice(); };
+  $("pdQty").oninput = e => { const v = parseInt(e.target.value, 10); if (!isNaN(v) && v >= 1) q = v; updatePrice(); };
+  $("pdQty").onblur = e => { const v = parseInt(e.target.value, 10); q = isNaN(v) || v < 1 ? 1 : v; e.target.value = q; updatePrice(); };
+  renderUnits(); updatePrice();
+  sheet.classList.add("on");
+}
+
+function addToCart(id, unit, qty = 1) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  unit = cleanUnit(unit);
+  const unitPrice = getVariantPrice(p, unit),
+    key = cartKey(id, unit),
+    existing = state.cart.find(x => x.key === key);
+  if (existing) { toast("Déjà au panier", p.name + " (" + unit + ")"); return; }
+  state.cart.push({ key, id: p.id, name: p.name, unit, unitPrice, basePrice: unitPrice, image: p.image, qty });
+  saveCart();
+  updateCartPill();
+  const btn = document.querySelector(`[data-add="${id}"]`);
+  if (btn) { btn.classList.add("added"); btn.innerHTML = ico("i-check"); }
+  haptic(15);
+  toast("Panier", qty + "× " + p.name + " (" + unit + ")");
+  try {
+    const bc = new BroadcastChannel("rapidof-cart");
+    bc.postMessage({ type: "cart-updated", cart: state.cart });
+    bc.close();
+  } catch {}
+}
+
+function updateCartPill() {
+  $("cartCount").textContent = state.cart.reduce((s, x) => s + x.qty, 0);
+  $("cartTotal").textContent = fmt(cartTotal()) + " FC";
+}
+
+const closeCart = () => $("cartFull").classList.remove("on");
+function openCart() { $("cartFull").classList.add("on"); renderCart(); }
+
+function updateCartFooter() {
+  const f = $("cartFoot");
+  if (state.cartStep === 1) {
+    f.innerHTML = `<div class="totals"><div class="l"><span class="ic">${ico("i-cart")}</span><span>Sous-total</span></div><b>${fmt(cartTotal())} FC</b></div><button class="primary-btn" id="cartNext"><span class="btn-lbl">Continuer ${ico("i-chevron-right")}</span></button>`;
+    $("cartNext").onclick = () => { state.cartStep = 2; renderCart(); };
+  }
+}
+
+function updateCartPillPrices() {
+  const sub = cartTotal();
+  const tot = $("cartTotal");
+  if (tot) tot.textContent = fmt(sub) + " FC";
+}
+
+function renderCart() {
+  const b = $("cartBody"), f = $("cartFoot"), c = state.cart, rate = getDiscountRate();
+  if (state.cartStep === 1) {
+    $("cartHeadTitle").textContent = "Panier";
+    $("cartStepTag").textContent = "1 / 2";
+    if (!c.length) {
+      b.innerHTML = '<div class="empty-state">Panier vide</div>';
+      f.innerHTML = '<button class="ghost-btn" id="cClose">Fermer</button>';
+      $("cClose").onclick = closeCart;
+      return;
+    }
+    b.innerHTML = c.map(it => {
+      const p = state.products.find(x => x.id === it.id) || it,
+        basePrice = it.unitPrice != null ? it.unitPrice : getVariantPrice(p, it.unit),
+        price = applyDiscount(basePrice, rate),
+        unit = cleanUnit(it.unit),
+        src = getCachedImageURLSync(it.image) || it.image || "";
+      const imgHtml = src
+        ? `<img src="${esc(src)}" onerror="this.style.visibility='hidden'">`
+        : `<div class="no-img">${ico("i-bag")}</div>`;
+      return `<div class="cart-item" data-key="${esc(it.key)}">
+        ${imgHtml}
+        <div class="info">
+          <div class="nm">${esc(it.name)}</div>
+          <div class="unit">${esc(it.qty)} ${esc(unit)}</div>
+          <div class="pr">${fmt(price)} FC × ${esc(it.qty)}</div>
+        </div>
+        <div class="right">
+          <div class="qty-ctrl">
+            <button data-q="-1" data-key="${esc(it.key)}" aria-label="Moins">${ico("i-minus")}</button>
+            <input type="number" min="1" inputmode="numeric" value="${it.qty}" data-qty="${esc(it.key)}" aria-label="Quantité">
+            <button data-q="1" data-key="${esc(it.key)}" aria-label="Plus">${ico("i-plus")}</button>
+          </div>
+          <div class="line-total">${fmt(price * it.qty)} FC</div>
+        </div>
+      </div>`;
+    }).join("");
+    b.querySelectorAll("[data-q]").forEach(btn => {
+      btn.onclick = () => {
+        const x = state.cart.find(z => z.key === btn.dataset.key);
+        if (!x) return;
+        const delta = parseInt(btn.dataset.q, 10);
+        x.qty += delta;
+        const row = b.querySelector(`.cart-item[data-key="${btn.dataset.key}"]`);
+        if (x.qty <= 0) {
+          state.cart = state.cart.filter(z => z.key !== btn.dataset.key);
+          row?.remove();
+          if (!state.cart.length) { renderCart(); return; }
+        } else {
+          const p = state.products.find(z => z.id === x.id) || x,
+            basePrice = x.unitPrice != null ? x.unitPrice : getVariantPrice(p, x.unit),
+            price = applyDiscount(basePrice, getDiscountRate());
+          if (row) {
+            row.querySelector('.unit').textContent = `${x.qty} ${cleanUnit(x.unit)}`;
+            row.querySelector('.pr').textContent = `${fmt(price)} FC × ${x.qty}`;
+            row.querySelector('.line-total').textContent = `${fmt(price * x.qty)} FC`;
+            const inp = row.querySelector('input');
+            if (inp) inp.value = x.qty;
+          }
+        }
+        saveCart();
+        updateCartPill();
+        updateCartFooter();
+        updateCartPillPrices();
+        haptic(8);
+      };
+    });
+    b.querySelectorAll("[data-qty]").forEach(inp => {
+      inp.onblur = () => {
+        const x = state.cart.find(z => z.key === inp.dataset.qty);
+        if (!x) return;
+        const v = parseInt(inp.value, 10);
+        x.qty = isNaN(v) || v < 1 ? 1 : v;
+        saveCart();
+        updateCartPill();
+        updateCartFooter();
+        updateCartPillPrices();
+        renderCart();
+      };
+    });
+    updateCartFooter();
+    return;
+  }
+
+  $("cartHeadTitle").textContent = "Livraison";
+  $("cartStepTag").textContent = "2 / 2";
+  b.innerHTML = "";
+  const sub = cartTotal(),
+    plaf = state.profile ? getTier(state.profile.points || 0).plafond : 20000,
+    promo = isPromoTime(),
+    sunOpen = isSundayWindowOpen(),
+    sunElig = sundayEligible(),
+    sunActive = sunOpen && sunElig,
+    del = sunActive ? 0 : (promo ? DELIVERY_PROMO : DELIVERY_STD),
+    sunGift = sunActive ? Math.min(SUNDAY_REWARD, sub) : 0,
+    total = Math.max(0, sub - sunGift) + del,
+    low = sub < MIN_ORDER, high = sub > plaf,
+    ed = !!state.editing;
+  const autoAddr = getHouseholdAutoAddress();
+  let addr = ed && state.editing.address ? state.editing.address : (state.householdAddressDirty ? state.householdAddress : (autoAddr || state.lastAddr || ""));
+  if (!state.householdAddressDirty && autoAddr) { state.householdAddress = autoAddr; }
+  const addrIsAuto = !state.householdAddressDirty && !!autoAddr && addr === autoAddr;
+  const hasHousehold = isHouseholdLinked();
+
+  let mb;
+  if (low) {
+    const rest = MIN_ORDER - sub, pct = Math.min(100, sub / MIN_ORDER * 100);
+    mb = `<div class="del-min"><div class="top"><b>${ico("i-clock")}Minimum requis</b><span>${fmt(MIN_ORDER)} FC</span></div><div class="bar"><i style="width:${pct}%"></i></div><p>Ajoutez <b>${fmt(rest)} FC</b> pour atteindre le minimum de ${fmt(MIN_ORDER)} FC.</p></div>`;
+  } else if (high) {
+    const over = sub - plaf;
+    mb = `<div class="del-min over"><div class="top"><b>${ico("i-alert")}Plafond dépassé</b><span>${fmt(plaf)} FC</span></div><div class="bar"><i style="width:100%"></i></div><p>Retirez <b>${fmt(over)} FC</b> pour respecter votre plafond.</p></div>`;
+  } else {
+    mb = `<div class="del-min ok"><div class="top"><b>${ico("i-clock")}Minimum atteint</b><span>${fmt(sub)} FC</span></div><div class="bar"><i style="width:100%"></i></div><p><span class="ok-ic">✓</span>Vous pouvez continuer votre commande.</p></div>`;
+  }
+
+  const giftRow = sunGift > 0
+    ? `<div class="r gift"><span class="l">${ico("i-gift")} Offre gratuite du dimanche</span><b>−${fmt(sunGift)} FC</b></div>`
+    : "";
+  const addrTag = addrIsAuto
+    ? `<span class="auto-tag">Auto</span>`
+    : `<span class="auto-tag manual">Manuel</span>`;
+
+  b.innerHTML = `
+    <div class="del-addr">
+      <svg class="del-addr-pin-bg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b162b"/></svg>
+      <div class="del-addr-top">
+        <span class="ic">${ico("i-pin")}</span><b>Adresse de livraison</b>${addrTag}
+      </div>
+      <div class="del-addr-field">
+        <span class="home-ic ico"><svg><use href="#i-home"/></svg></span>
+        <textarea id="addrInput" rows="1" placeholder="Av. Kasavubu, quartier... référence">${esc(addr)}</textarea>
+        <button type="button" class="edit-btn" id="addrEditBtn" aria-label="Modifier adresse">${ico("i-edit")}</button>
+      </div>
+      <small><span class="info-ic">i</span>${hasHousehold ? "Adresse du ménage pré-remplie · modifiable" : "Précisez votre avenue, quartier et référence."}</small>
+    </div>
+    <div class="del-sum">
+      <h4>${ico("i-file")}Résumé de commande</h4>
+      <div class="r"><span class="l">${ico("i-cart")} Sous-total</span><b>${fmt(sub)} FC</b></div>
+      ${giftRow}
+      <div class="r"><span class="l">${ico("i-truck")} Livraison${promo && !sunActive ? '<span class="promo-tag">PROMO</span>' : ""}</span><b>${sunActive ? "Offerte" : fmt(del) + " FC"}</b></div>
+      <div class="total ${total === 0 ? "free" : ""}"><span>${ico("i-wallet")}Total à payer</span><b>${total === 0 ? "0 FC 🎉" : fmt(total) + " FC"}</b></div>
+    </div>
+    ${mb}`;
+
+  const upd = () => {
+    const v = ($("addrInput")?.value || "").trim(),
+      ok = v.length >= 5,
+      can = !low && !high && ok,
+      btn = $("orderBtn");
+    if (!btn) return;
+    btn.disabled = !can;
+    btn.className = "primary-btn " + (!can ? "danger" : (total === 0 ? "free" : ""));
+    $("orderBtnLbl").innerHTML = low
+      ? `${ico("i-bag")}Ajouter des articles · ${fmt(MIN_ORDER - sub)} FC restants`
+      : high
+        ? `${ico("i-alert")}Dépassement · Max ${fmt(plaf)} FC`
+        : !ok
+          ? `${ico("i-alert")}Adresse de livraison requise`
+          : sunActive && total === 0
+            ? `${ico("i-gift")}Commander gratuitement · 0 FC`
+            : `${ico("i-check")}${ed ? "Enregistrer" : "Commander"} · ${fmt(total)} FC`;
+  };
+
+  f.innerHTML = `<button class="primary-btn danger" id="orderBtn" disabled><span class="prog-fill" id="orderProgFill"></span><span class="btn-lbl" id="orderBtnLbl"></span></button><button class="ghost-btn" id="cartBack2">${ico("i-arrow-left")} Retour au panier</button>`;
+  upd();
+
+  $("addrInput").oninput = () => {
+    state.householdAddress = $("addrInput").value;
+    state.householdAddressDirty = true;
+    const tag = b.querySelector(".del-addr-top .auto-tag");
+    if (tag) { tag.className = "auto-tag manual"; tag.textContent = "Manuel"; }
+    upd();
+  };
+  const ae = $("addrEditBtn");
+  ae && (ae.onclick = () => $("addrInput").focus());
+  $("orderBtn").onclick = () => {
+    const a = ($("addrInput").value || "").trim();
+    if (a.length < 5) return toast("Adresse requise", "Renseignez votre adresse complète");
+    state.lastAddr = a;
+    submitOrder(ed);
+  };
+  $("cartBack2").onclick = () => { state.cartStep = 1; renderCart(); };
+}
+
+async function submitOrder(isEdit = false) {
+  if (!state.user || !state.profile) return;
+  const rate = getDiscountRate(),
+    sub = cartTotal(),
+    plaf = getTier(state.profile.points || 0).plafond;
+  if (sub < MIN_ORDER) {
+    toast("Minimum requis", "Ajoutez " + fmt(MIN_ORDER - sub) + " FC pour atteindre " + fmt(MIN_ORDER) + " FC");
+    return;
+  }
+  if (sub > plaf) {
+    toast("Plafond dépassé", "Maximum autorisé : " + fmt(plaf) + " FC");
+    return;
+  }
+  const addr = ($("addrInput").value || "").trim();
+  if (addr.length < 5) return void toast("Adresse requise", "Adresse invalide");
+  const btn = $("orderBtn"), prog = $("orderProgFill"), lbl = $("orderBtnLbl");
+  btn.disabled = true;
+  btn.style.opacity = ".7";
+  lbl.innerHTML = `${ico("i-clock")} Envoi en cours...`;
+  let p = 0;
+  const timer = setInterval(() => { p = Math.min(90, p + 15); prog.style.width = p + "%"; }, 180);
+  const sunOpen = isSundayWindowOpen(),
+    sunElig = sundayEligible(),
+    sunActive = sunOpen && sunElig,
+    del = sunActive ? 0 : (isPromoTime() ? DELIVERY_PROMO : DELIVERY_STD),
+    sunGift = sunActive ? Math.min(SUNDAY_REWARD, sub) : 0,
+    total = Math.max(0, sub - sunGift) + del,
+    points = Math.floor(sub / 1000),
+    household = getHousehold(),
+    items = state.cart.map(it => {
+      const pr = state.products.find(x => x.id === it.id) || it,
+        basePrice = it.unitPrice != null ? it.unitPrice : getVariantPrice(pr, it.unit),
+        unitPrice = applyDiscount(basePrice, rate);
+      return { id: it.id, key: it.key, name: it.name, unit: cleanUnit(it.unit), basePrice, unitPrice, qty: it.qty, lineTotal: unitPrice * it.qty, image: it.image || "" };
+    });
+  try {
+    const payload = {
+      items, subtotal: sub, delivery: del, total, address: addr, points,
+      deliveryPromo: isPromoTime(),
+      deliverySlot: sunActive ? "sunday" : (isPromoTime() ? "promo" : "standard"),
+      useSundayReward: sunActive,
+      householdId: household?.id || null
+    };
+    let res;
+    if (isEdit && state.editing) {
+      res = await fetch(`/api/orders/${state.editing.id}`, {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        credentials: "same-origin", body: JSON.stringify(payload)
+      });
+      state.editing = null;
+    } else {
+      res = await fetch("/api/orders", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        credentials: "same-origin", body: JSON.stringify(payload)
+      });
+    }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw Error(err.message || "Commande impossible");
+    }
+    clearInterval(timer);
+    prog.style.width = "100%";
+    await new Promise(r => setTimeout(r, 250));
+    state.cart = [];
+    state.cartStep = 1;
+    state.householdAddressDirty = false;
+    state.householdAddress = "";
+    saveCart();
+    updateCartPill();
+    renderShop();
+    await loadProfile();
+    await loadOrders();
+    state.expandedOrders.clear();
+    renderOrders();
+    renderAccount();
+    renderSundayBannerSmart();
+    closeCart();
+    haptic(25);
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
+    document.querySelector('.nav-btn[data-tab="orders"]')?.classList.add("on");
+    ["shop", "orders"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== "orders"));
+    $("bottomNav").classList.remove("hide");
+    $("mainScroll").scrollTop = 0;
+  } catch (err) {
+    clearInterval(timer);
+    btn.disabled = false;
+    btn.style.opacity = "";
+    lbl.innerHTML = `${ico("i-check")}${isEdit ? "Enregistrer" : "Commander"}`;
+    toast("Erreur", err.message || "Réessayez");
+    renderCart();
+  }
+}
+
+function getOrderTimeMs(o) {
+  if (o.createdAt?.seconds) return o.createdAt.seconds * 1000;
+  if (o.createdAt?.toDate) return o.createdAt.toDate().getTime();
+  if (o.createdAt) return new Date(o.createdAt).getTime();
+  return 0;
+}
+function isOrderCompact(o) {
+  const t = getOrderTimeMs(o);
+  return t && Date.now() - t > ORDER_COLLAPSE_MS;
+}
+
+function renderOrders() {
+  const l = $("ordersList");
+  if (!l) return;
+  if (state.loadingOrders) {
+    l.innerHTML = Array.from({ length: 3 }).map(() => '<div class="skel" style="height:90px;margin-bottom:12px"></div>').join("");
+    return;
+  }
+  if (!state.orders.length) {
+    l.innerHTML = '<div class="empty-state">Aucune commande</div>';
+    return;
+  }
+  const labels = {
+    ordered: "Commande reçue", pending: "Commande reçue", verification: "Commande reçue",
+    confirmed: "Commande en préparation", supplying: "Commande en préparation", ready: "Commande en préparation",
+    delivering: "Commande en livraison", delivered_paid: "Commande livrée", cancelled: "Commande annulée"
+  };
+  l.innerHTML = state.orders.map(o => {
+    const code = o.orderCode || "RPD-" + String(o.id).slice(-8).toUpperCase();
+    const dateStr = o.createdAt?.seconds
+      ? new Date(o.createdAt.seconds * 1000).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
+      : "";
+    const compact = isOrderCompact(o) && !state.expandedOrders.has(o.id);
+    const cls = ["cancelled", "failed", "returned"].includes(o.status)
+      ? "ko"
+      : ["verification", "confirmed", "supplying", "ready", "delivering"].includes(o.status)
+        ? "prog" : "pending";
+    const totalQty = (o.items || []).reduce((s, x) => s + (x.qty || 0), 0);
+    const created = getOrderTimeMs(o);
+    const canCancel = created && Date.now() - created < 300000 && !["cancelled", "delivered_paid"].includes(o.status);
+    const editableUntil = o.editableUntil?.toDate
+      ? o.editableUntil.toDate().getTime()
+      : o.editableUntil ? new Date(o.editableUntil).getTime() : 0;
+    const canEdit = editableUntil > Date.now() && !["cancelled", "delivered_paid"].includes(o.status);
+    const hasHousehold = !!o.householdId || !!o.householdCode;
+    const householdBadge = hasHousehold
+      ? `<div class="order-household-badge">${ico("i-home")}<div class="hb-txt">${o.householdCode ? `<b>${esc(o.householdCode)}</b>` : "Ménage"}${o.householdLandmark ? " · " + esc(o.householdLandmark) : ""}</div>${o.householdCode && (sundayUsedByOther() && o.deliverySlot === "sunday") ? `<span class="hb-chef">👑 ${esc(getHousehold()?.sundayUsedByName || "Chef")}</span>` : ""}</div>`
+      : "";
+    const bagBg = o.status === "delivered_paid" ? "linear-gradient(135deg,#22c55e,#16a34a)" : "";
+
+    if (compact) {
+      return `<div class="order-card compact" data-card="${esc(o.id)}">
+        <div class="order-banner">
+          <div class="order-bag" style="${bagBg}">${ico(o.status === "delivered_paid" ? "i-check" : "i-bag")}</div>
+          <div class="order-banner-info">
+            <div class="order-banner-code">${esc(code)}</div>
+            <div class="order-banner-meta">
+              <span class="order-status ${cls}" style="padding:3px 8px;font-size:8.5px">${labels[o.status] || o.status}</span>
+              <span>${totalQty} art.</span>
+              ${dateStr ? `<span>${esc(dateStr)}</span>` : ""}
+            </div>
+          </div>
+          <div class="order-banner-total">${fmt(o.total)} FC</div>
+          <div class="order-banner-toggle">${ico("i-chevron-right")}</div>
+        </div>
+      </div>`;
+    }
+
+    const itemsHtml = (o.items || []).map(i => {
+      const src = getCachedImageURLSync(i.image) || i.image || "";
+      const imgHtml = src
+        ? `<img src="${esc(src)}" onerror="this.style.display='none'">`
+        : `<div class="no-img">${ico("i-bag")}</div>`;
+      return `<div class="order-art-row">
+        <div class="p">${imgHtml}<div class="nm">${esc(i.name)}</div></div>
+        <div class="q">${i.qty}</div>
+        <div class="u">${esc(cleanUnit(i.unit || "pièce"))}</div>
+      </div>`;
+    }).join("");
+
+    const digits = String(o.deliveryCode || "").replace(/\D/g, "").slice(0, 4);
+    const deliveryCode = o.deliveryCode && o.status !== "delivered_paid"
+      ? `<div class="order-delivery-code">
+          <div class="dc-head">${ico("i-shield")}<b>Code de livraison</b></div>
+          <div class="dc-row">
+            <div class="dc-digits">${digits.split("").map(d => `<div class="dc-digit">${esc(d)}</div>`).join("")}</div>
+            <button type="button" class="dc-copy" data-copy="${esc(o.deliveryCode)}">${ico("i-copy")}Copier</button>
+          </div>
+          <div class="dc-warn">${ico("i-alert")}<span>Ne communiquez ce code au livreur qu'à la réception de votre commande.</span></div>
+        </div>`
+      : "";
+
+    const thanksBtn = o.status !== "cancelled"
+      ? `<div class="order-thanks"><span class="ic">${ico("i-check")}</span>Merci pour votre commande !</div>`
+      : "";
+
+    const sundayBadge = o.deliverySlot === "sunday"
+      ? `<div style="font-size:11px;font-weight:900;color:#fb923c;margin-bottom:6px">🎁 OFFRE GRATUITE DU DIMANCHE appliquée${o.sundayRewardApplied ? " · utilisée par vous" : (sundayUsedByOther() ? ` · utilisée par ${esc(getHousehold()?.sundayUsedByName || "un membre")}` : "")}</div>`
+      : "";
+
+    return `<div class="order-card ${o.deliverySlot === "sunday" ? "sunday" : ""}" data-card="${esc(o.id)}">
+      <div class="order-details">
+        <div class="order-top">
+          <div class="order-bag" style="${o.status === "delivered_paid" ? "background:linear-gradient(135deg,#22c55e,#16a34a)" : ""}">${ico(o.status === "delivered_paid" ? "i-check" : "i-bag")}</div>
+          <div class="order-ref">
+            <div class="order-ref-row"><b>${esc(code)}</b><button type="button" data-copy="${esc(code)}" aria-label="Copier le code">${ico("i-copy")}</button></div>
+            <div class="order-date">${ico("i-calendar")}<span>${esc(dateStr || "—")}</span></div>
+          </div>
+          <div class="order-top-right">
+            <button type="button" class="order-collapse-btn" data-toggle="${esc(o.id)}" aria-label="Réduire">${ico("i-x")}</button>
+          </div>
+        </div>
+        <div class="order-status ${cls}">${ico("i-truck")}${labels[o.status] || o.status}</div>
+        <div class="order-articles">
+          <div class="order-art-head"><div>Produit</div><div>Quantité</div><div>Unité</div></div>
+          ${itemsHtml}
+        </div>
+        <div class="order-total-row">
+          <div class="l">Total à payer :</div>
+          <div class="order-total-val">${fmt(o.total)} FC</div>
+        </div>
+        <div class="order-eta-card">
+          <div class="eta-ic">${ico("i-clock")}</div>
+          <div class="eta-txt">
+            <div class="lbl">Livraison estimée</div>
+            <div class="val">30 à 45 minutes</div>
+          </div>
+        </div>
+        ${sundayBadge}
+        ${o.deliveryPromo ? `<div style="font-size:10.5px;font-weight:800;color:#4ade80;margin-bottom:6px">✓ Frais de livraison promo ${fmt(DELIVERY_PROMO)} FC appliqués</div>` : ""}
+        ${householdBadge}
+        ${deliveryCode}
+        <div class="order-foot"><span>${esc(o.userName || state.profile?.name || "—")}</span><span class="qty">${ico("i-package")}${totalQty} article${totalQty > 1 ? "s" : ""}</span></div>
+        ${thanksBtn}
+        ${canEdit || canCancel
+          ? `<div style="display:flex;gap:8px;margin-top:8px">
+              ${canEdit ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11.5px;font-weight:900;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff" data-edit="${esc(o.id)}">Modifier</button>` : ""}
+              ${canCancel ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11.5px;font-weight:900;background:var(--sf2);color:var(--ink2)" data-cancel="${esc(o.id)}">Annuler</button>` : ""}
+            </div>`
+          : ""}
+      </div>
+    </div>`;
+  }).join("");
+
+  l.querySelectorAll(".order-card").forEach(card => {
+    card.onclick = t => {
+      if (t.target.closest("[data-copy]") || t.target.closest("[data-edit]") || t.target.closest("[data-cancel]")) return;
+      const id = card.dataset.card;
+      if (!id) return;
+      if (state.expandedOrders.has(id)) state.expandedOrders.delete(id);
+      else state.expandedOrders.add(id);
+      renderOrders();
+      haptic(6);
+    };
+  });
+  l.querySelectorAll("[data-toggle]").forEach(e => {
+    e.onclick = t => {
+      t.stopPropagation();
+      const id = e.dataset.toggle;
+      if (state.expandedOrders.has(id)) state.expandedOrders.delete(id);
+      else state.expandedOrders.add(id);
+      renderOrders();
+      haptic(6);
+    };
+  });
+  l.querySelectorAll("[data-copy]").forEach(e => {
+    e.onclick = t => {
+      t.stopPropagation();
+      navigator.clipboard?.writeText(e.dataset.copy);
+      toast("Code copié", e.dataset.copy);
+    };
+  });
+  l.querySelectorAll("[data-edit]").forEach(e => {
+    e.onclick = t => {
+      t.stopPropagation();
+      const o = state.orders.find(x => x.id === e.dataset.edit);
+      if (!o) return;
+      state.editing = o;
+      state.cart = (o.items || []).map(it => ({
+        key: it.key || cartKey(it.id, it.unit || "pièce"),
+        id: it.id, name: it.name,
+        unit: cleanUnit(it.unit || "pièce"),
+        unitPrice: it.unitPrice || it.price,
+        basePrice: it.basePrice || it.price,
+        image: it.image || "", qty: it.qty
+      }));
+      saveCart();
+      updateCartPill();
+      state.cartStep = 1;
+      openCart();
+    };
+  });
+  l.querySelectorAll("[data-cancel]").forEach(e => {
+    e.onclick = t => {
+      t.stopPropagation();
+      confirmDialog("Annuler la commande ?", "Cette action est irréversible.", async () => {
+        await fetch(`/api/orders/${e.dataset.cancel}/cancel`, { method: "POST", credentials: "same-origin" });
+        await loadOrders();
+        state.expandedOrders.clear();
+        renderOrders();
+      });
+    };
+  });
+}
+
+function renderAccount() {
+  if (!state.profile) return;
+  const p = state.profile,
+    pts = p.points || 0,
+    tier = getTier(pts),
+    next = getNextTier(pts),
+    rate = getDiscountRate();
+  $("accAv").textContent = (p.firstName || p.name || "?").charAt(0).toUpperCase();
+  $("accName").textContent = p.firstName || p.name || "—";
+  $("accPhone").textContent = fmtPhone(p.phone);
+  $("accTierTxt").textContent = tier.id.toUpperCase();
+  $("accDisc").textContent = "-" + Math.round(100 * rate) + " %";
+  const h = getHousehold(),
+    hhBadge = $("accHouseholdBadge"), hhCode = $("accHouseholdCode"), hhCard = $("accHouseholdCard");
+  if (h && h.id) {
+    hhBadge.classList.remove("hidden");
+    hhCode.textContent = h.code || "Ménage";
+    const sc = Math.min(SUNDAY_GOAL, h.sundayCount || 0),
+      used = h.sundayRewardUsed,
+      sundayStatus = used
+        ? `<span class="s-badge" style="background:rgba(148,163,184,.2);color:#94a3b8;border-color:rgba(148,163,184,.4)">Utilisée${h.sundayUsedByName ? " par " + esc(h.sundayUsedByName) : ""}</span>`
+        : sc >= SUNDAY_GOAL
+          ? `<span class="s-badge">Prête</span>`
+          : `<span class="s-badge" style="background:rgba(251,191,36,.2);color:#fbbf24;border-color:rgba(251,191,36,.5)">${sc}/${SUNDAY_GOAL}</span>`;
+    hhCard.innerHTML = `<div class="household-card">
+      <div class="household-card-head">${ico("i-home")}<b>Mon ménage</b><span class="household-card-code">${esc(h.code || "—")}</span></div>
+      <div class="household-card-meta">${h.avenue ? `<b>${esc(h.avenue)}</b>` : "Adresse non définie"}${h.landmark ? ` · ${esc(h.landmark)}` : ""}${h.memberCount ? ` · ${h.memberCount} membre${h.memberCount > 1 ? "s" : ""}` : ""}</div>
+      <div class="household-card-sunday">
+        <div class="s-ic">${ico("i-gift")}</div>
+        <div class="s-txt">Offre dimanche : <b>${sc}/${SUNDAY_GOAL}</b>${used ? "" : " · encore " + Math.max(0, SUNDAY_GOAL - sc) + " commande" + (SUNDAY_GOAL - sc > 1 ? "s" : "")}</div>
+        ${sundayStatus}
+      </div>
+    </div>`;
+  } else {
+    hhBadge.classList.add("hidden");
+    hhCard.innerHTML = `<div class="household-card" style="background:linear-gradient(160deg,#2a1e08,#151009);border-color:rgba(245,158,11,.45)">
+      <div class="household-card-head">${ico("i-alert")}<b style="color:#fbbf24">Aucun ménage lié</b></div>
+      <div class="household-card-meta">Contactez-nous pour lier votre compte à votre maison et débloquer l'offre du dimanche.</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <a href="tel:+${WHATSAPP_SERVICE}" style="flex:1;padding:9px;border-radius:11px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#34d399;font-size:11.5px;font-weight:900;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">${ico("i-phone")}Appeler</a>
+        <a href="https://wa.me/${WHATSAPP_SERVICE}" target="_blank" style="flex:1;padding:9px;border-radius:11px;background:rgba(37,211,102,.15);border:1px solid rgba(37,211,102,.4);color:#25d366;font-size:11.5px;font-weight:900;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">${ico("i-whatsapp")}WhatsApp</a>
+      </div>
+    </div>`;
+  }
+  if (next) {
+    const pr = Math.min(100, (pts - tier.min) / (next.min - tier.min) * 100);
+    $("accBar").style.width = pr + "%";
+    $("accNextPts").textContent = (next.min - pts) + " PTS";
+  } else {
+    $("accBar").style.width = "100%";
+    $("accNextPts").textContent = "MAX";
+  }
+  $("accPlafond").textContent = fmt(tier.plafond) + " FC";
+  const bp = $("accBarPlaf");
+  if (bp) {
+    const maxPts = TIERS[TIERS.length - 1].min;
+    bp.style.width = Math.min(100, pts / maxPts * 100) + "%";
+  }
+}
+
+function openAccount() { renderAccount(); $("sheetAccount").classList.add("on"); }
+
+function openSundayPopup() {
+  const noLink = $("sundayPopNoLink");
+  if (noLink) noLink.classList.toggle("hidden", isHouseholdLinked());
+  renderSundayPopHousehold();
+  renderSundayPopHistory();
+  $("sheetSunday").classList.add("on");
+}
+
+function renderSundayPopHousehold() {
+  const box = $("sundayPopHousehold"), txt = $("sundayPopHouseholdTxt"), code = $("sundayPopHouseholdCode");
+  const h = getHousehold();
+  if (!h || !h.id) { box.style.display = "none"; return; }
+  box.style.display = "";
+  code.textContent = h.code || "—";
+  txt.innerHTML = `Offre valable pour <b>${esc(h.avenue || "votre ménage")}</b>${h.landmark ? ` · ${esc(h.landmark)}` : ""} · ${h.memberCount || 1} membre${(h.memberCount || 1) > 1 ? "s" : ""}`;
+}
+
+function renderSundayPopHistory() {
+  const box = $("sundayPopHistory"), body = $("sundayPopHistoryBody");
+  const h = getHousehold();
+  if (!h || !h.sundayHistory || !h.sundayHistory.length) { box.style.display = "none"; return; }
+  box.style.display = "";
+  const now = Math.floor(Date.now() / 1000), cutoff = now - 30 * 86400;
+  const list = (h.sundayHistory || [])
+    .filter(x => x.weekStart && x.weekStart >= cutoff)
+    .sort((a, b) => (b.weekStart || 0) - (a.weekStart || 0))
+    .slice(0, 10);
+  if (!list.length) { box.style.display = "none"; return; }
+  body.innerHTML = list.map(x => {
+    const ts = x.weekStart > 1e12 ? x.weekStart / 1000 : x.weekStart;
+    const d = new Date((ts || 0) * 1000).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
+    let dot = "pending", info = "", amount = "";
+    if (x.used) { dot = "ok"; info = `Utilisée${x.usedByName ? " par " + esc(x.usedByName) : ""}`; amount = "-10 000 FC"; }
+    else if (x.count >= SUNDAY_GOAL) { dot = "ok"; info = "Débloquée non utilisée"; }
+    else { dot = "fail"; info = `${x.count || 0}/${SUNDAY_GOAL} commandes`; }
+    return `<div class="sunday-hist-row"><span class="sh-dot ${dot}"></span><span class="sh-date">Dim ${esc(d)}</span><span class="sh-info">${info}</span>${amount ? `<span class="sh-amount">${amount}</span>` : ""}</div>`;
+  }).join("");
+}
+
+let __lastSundayRender = "";
+function renderSundayBannerSmart() {
+  const d = lubNow(), key = d.year + "-" + d.month + "-" + d.date + "-" + d.hour;
+  if (key === __lastSundayRender) return;
+  __lastSundayRender = key;
+  renderSundayBanner();
+}
+
+function renderSundayBanner() {
+  const banner = $("sundayBanner"), title = $("sundayTitle"), pill = $("sundayPill"),
+    txt = $("sundayTxt"), amt = $("sundayAmount"), bar = $("sundayBar");
+  if (!state.profile) return;
+  banner.classList.remove("ready", "open", "off", "alert", "household-ready", "household-used");
+  const h = getHousehold(), linked = isHouseholdLinked();
+  if (!linked) {
+    banner.classList.add("alert");
+    title.textContent = "OFFRE GRATUITE DU DIMANCHE";
+    pill.textContent = "—";
+    txt.textContent = "Non lié · appuyez pour détails";
+    amt.textContent = "10 000 FC";
+    bar.style.width = "0%";
+    return;
+  }
+  const sc = Math.min(SUNDAY_GOAL, h.sundayCount || 0);
+  const d = lubNow(), day = d.day, hr = d.hour, m = d.minute;
+  const code = h.code || "Ménage";
+  pill.textContent = sc + "/" + SUNDAY_GOAL;
+  bar.style.width = (sc / SUNDAY_GOAL * 100) + "%";
+  const used = h.sundayRewardUsed;
+  if (used) {
+    banner.classList.add("household-used");
+    title.textContent = "OFFRE DIMANCHE · " + code;
+    txt.textContent = "Utilisée" + (h.sundayUsedByName ? " par " + h.sundayUsedByName : "") + " ce dimanche";
+    amt.textContent = "";
+    bar.style.width = "100%";
+    return;
+  }
+  if (day === 0 && hr >= SUNDAY_WINDOW_START_HOUR && hr < SUNDAY_WINDOW_END_HOUR) {
+    if (sc >= SUNDAY_GOAL) {
+      banner.classList.add("open");
+      title.textContent = "OFFRE GRATUITE · " + code;
+      txt.textContent = "Commandez maintenant";
+      amt.textContent = "10 000 FC + livraison 0 FC";
+    } else {
+      banner.classList.add("off");
+      title.textContent = "OFFRE GRATUITE · " + code;
+      txt.textContent = "Encore " + (SUNDAY_GOAL - sc) + " pour gagner";
+      amt.textContent = "10 000 FC";
+    }
+    return;
+  }
+  if (day === 0 && hr >= SUNDAY_WINDOW_END_HOUR) {
+    banner.classList.add("off");
+    title.textContent = "Dimanche terminé";
+    txt.textContent = "Reprise lundi 7h30";
+    amt.textContent = "";
+    return;
+  }
+  if (day === 0 && hr < SUNDAY_WINDOW_START_HOUR) {
+    if (sc >= SUNDAY_GOAL) {
+      const mins = (SUNDAY_WINDOW_START_HOUR - hr) * 60 - m;
+      banner.classList.add("ready");
+      title.textContent = "Prêt pour dimanche · " + code;
+      txt.textContent = "Ouverture dans " + Math.floor(mins / 60) + "h" + String(mins % 60).padStart(2, "0");
+      amt.textContent = "";
+    } else {
+      banner.classList.add("off");
+      title.textContent = "OFFRE GRATUITE · " + code;
+      txt.textContent = "Encore " + (SUNDAY_GOAL - sc) + " avant 16h";
+      amt.textContent = "10 000 FC";
+    }
+    return;
+  }
+  if (day === 6 && (hr > SUNDAY_COUNT_END_HOUR || (hr === SUNDAY_COUNT_END_HOUR && m > 0))) {
+    if (sc >= SUNDAY_GOAL) {
+      banner.classList.add("ready");
+      title.textContent = "Prêt pour dimanche · " + code;
+      txt.textContent = "Ouverture dimanche 16h–18h";
+    } else {
+      banner.classList.add("off");
+      title.textContent = "Trop tard cette semaine";
+      txt.textContent = "Reprenez lundi 7h30";
+    }
+    amt.textContent = "";
+    return;
+  }
+  if (sc >= SUNDAY_GOAL) {
+    banner.classList.add("household-ready");
+    title.textContent = "Prêt pour dimanche · " + code;
+    txt.textContent = "Ouverture dimanche 16h–18h";
+    amt.textContent = "";
+  } else if (sc === SUNDAY_GOAL - 1) {
+    banner.classList.add("alert");
+    title.textContent = "Plus qu'UNE commande · " + code;
+    txt.textContent = "Pour débloquer 10 000 FC dimanche";
+    amt.textContent = "10 000 FC";
+  } else {
+    title.textContent = "OFFRE GRATUITE · " + code;
+    txt.textContent = "Encore " + (SUNDAY_GOAL - sc) + " pour gagner";
+    amt.textContent = "10 000 FC";
+  }
+}
+
+let pendingConfirm = null;
+function confirmDialog(t, m, a) {
+  $("confirmTitle").textContent = t;
+  $("confirmMsg").textContent = m;
+  pendingConfirm = a;
+  $("modalConfirm").classList.add("on");
+}
+$("modalConfirm").onclick = e => { if (e.target.id === "modalConfirm") { $("modalConfirm").classList.remove("on"); pendingConfirm = null; } };
+$("confirmCancel").onclick = () => { $("modalConfirm").classList.remove("on"); pendingConfirm = null; };
+$("confirmOk").onclick = async () => {
+  const f = pendingConfirm;
+  $("modalConfirm").classList.remove("on");
+  f && await f();
+};
+
+document.querySelectorAll(".nav-btn[data-tab]").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll(".nav-btn[data-tab]").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    ["shop", "orders"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== b.dataset.tab));
+    if (b.dataset.tab === "shop") renderSundayBannerSmart();
+    if (b.dataset.tab === "orders") { state.expandedOrders.clear(); renderOrders(); }
+    $("bottomNav").classList.remove("hide");
+    $("mainScroll").scrollTop = 0;
+    haptic(8);
+  };
+});
+
+$("profileBtn").onclick = () => { openAccount(); haptic(8); };
+$("accClose").onclick = () => $("sheetAccount").classList.remove("on");
+$("sheetAccount").onclick = e => { if (e.target.id === "sheetAccount") $("sheetAccount").classList.remove("on"); };
+$("accEditPhone").onclick = () => {
+  $("inNewPhone").value = (state.profile?.phone || "").replace(/^0/, "").replace(/^243/, "");
+  $("phErr").textContent = "";
+  $("sheetPhone").classList.add("on");
+};
+$("accSunday").onclick = () => { $("sheetAccount").classList.remove("on"); setTimeout(openSundayPopup, 300); };
+$("accIa").onclick = () => { $("sheetAccount").classList.remove("on"); ia.navBtn.click(); };
+$("accLogout").onclick = () => confirmDialog("Se déconnecter ?", "Votre session sera fermée.", logoutUser);
+$("phClose").onclick = $("phCancel").onclick = () => $("sheetPhone").classList.remove("on");
+$("sheetPhone").onclick = e => { if (e.target.id === "sheetPhone") $("sheetPhone").classList.remove("on"); };
+$("phSave").onclick = async () => {
+  const phone = ($("inNewPhone").value || "").replace(/\D/g, "");
+  if (!/^\d{9}$/.test(phone)) return void ($("phErr").textContent = "Numéro invalide (9 chiffres)");
+  try {
+    const r = await fetch("/api/auth/phone", {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      credentials: "same-origin", body: JSON.stringify({ phone: "243" + phone })
+    }), d = await r.json();
+    if (!r.ok || !d.success) throw Error(d.message || "Erreur");
+    state.profile.phone = "243" + phone;
+    renderAccount();
+    $("sheetPhone").classList.remove("on");
+    toast("Téléphone modifié", "Prochaine modification dans 7 jours");
+  } catch (e) { $("phErr").textContent = e.message || "Erreur"; }
+};
+$("sundayBanner").onclick = openSundayPopup;
+$("sundayPopOk").onclick = () => $("sheetSunday").classList.remove("on");
+$("sheetSunday").onclick = e => { if (e.target.id === "sheetSunday") $("sheetSunday").classList.remove("on"); };
+$("cartPill").onclick = () => {
+  state.cartStep = 1; state.editing = null;
+  state.householdAddressDirty = false; state.householdAddress = "";
+  openCart();
+};
+$("cartBackBtn").onclick = () => {
+  if (state.cartStep === 2 && !state.editing) { state.cartStep = 1; renderCart(); }
+  else closeCart();
+};
+$("search").oninput = e => { state.search = e.target.value; state.visibleCount = 6; filterShop(); };
+$("searchAiBtn").onclick = () => { ia.navBtn.click(); };
+document.querySelector('.nav-btn[data-tab="orders"]').addEventListener("touchstart", () => { if (!state.orders.length && !state.loadingOrders) loadOrders(); }, { once: true, passive: true });
+document.querySelector('.head-profile').addEventListener("touchstart", () => { if (!state.profile) loadProfile(); }, { once: true, passive: true });
+
+let __scrollLock = false, __footerTimer = null, __scrollThrottle = null;
+$("mainScroll").addEventListener("scroll", () => {
+  if (__scrollThrottle) return;
+  __scrollThrottle = setTimeout(() => {
+    __scrollThrottle = null;
+    const shopVisible = !$("viewShop").classList.contains("hidden");
+    if (shopVisible) {
+      $("bottomNav").classList.add("hide");
+      if (__footerTimer) clearTimeout(__footerTimer);
+      __footerTimer = setTimeout(() => { $("bottomNav").classList.remove("hide"); __footerTimer = null; }, FOOTER_SHOW_DELAY);
+    }
+    if (state.loading || __scrollLock) return;
+    const el = $("mainScroll");
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 200) {
+      __scrollLock = true;
+      state.visibleCount += 6;
+      filterShop();
+      setTimeout(() => { __scrollLock = false; }, 250);
+    }
+  }, 60);
+}, { passive: true });
+
+const IA_STORAGE = "rapido_ia_history",
+  ia = {
+    full: $("iaFull"), scroll: $("iaScroll"), msgs: $("iaMsgs"), input: $("iaInput"),
+    send: $("iaSend"), clear: $("iaClear"), close: $("iaClose"), quit: $("iaQuit"),
+    status: $("iaStatus"), navBtn: $("iaNavBtn"), dot: $("iaNavDot2"),
+    head: $("iaHead"), grab: $("iaGrab"), nav: $("bottomNav")
+  };
+
+let iaHistory = [];
+try { iaHistory = JSON.parse(localStorage.getItem(IA_STORAGE) || "[]"); } catch { iaHistory = []; }
+const iaSave = () => { try { localStorage.setItem(IA_STORAGE, JSON.stringify(iaHistory.slice(-80))); } catch {} };
+
+function iaSetStatus(t, l) {
+  ia.status.textContent = "Assistant IA · " + l;
+  ia.dot.className = "ia-online-dot" + (t === "error" ? " err" : t === "load" ? " load" : "");
+}
+
+function iaPush(m, persist = true) {
+  const row = document.createElement("div");
+  row.className = "ia-msg " + m.role;
+  const avatar = document.createElement("div");
+  avatar.className = "ia-avatar";
+  if (m.role === "ai") avatar.innerHTML = `<img src="/favicon.ico" alt="RAPIDOF">`;
+  else avatar.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`;
+  const time = m.time || new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+    tick = m.role === "user" ? `<span class="tick">✓✓</span>` : "";
+  const bubble = document.createElement("div");
+  bubble.className = "ia-bubble" + (m.type === "error" ? " err" : "");
+  bubble.innerHTML = `${esc(m.text)}<div class="ia-meta"><span>${time}</span>${tick}</div>`;
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  ia.msgs.appendChild(row);
+  ia.scroll.scrollTop = ia.scroll.scrollHeight;
+  if (persist) { iaHistory.push({ ...m, time }); iaSave(); }
+}
+
+const iaRemoveTyping = () => $("iaTyping")?.remove(),
+  iaResize = () => { ia.input.style.height = "auto"; ia.input.style.height = Math.min(ia.input.scrollHeight, 100) + "px"; };
+const iaCounter = $("iaCounter");
+const iaUpdateCounter = () => {
+  const len = ia.input.value.length;
+  iaCounter.textContent = len + " / " + IA_MAX_LEN;
+  iaCounter.style.color = len >= IA_MAX_LEN ? "#f87171" : "#94a3b8";
+  if (len > IA_MAX_LEN) ia.input.value = ia.input.value.slice(0, IA_MAX_LEN);
+};
+ia.input.addEventListener("input", () => { iaUpdateCounter(); iaResize(); });
+iaUpdateCounter();
+
+function iaWelcome() {
+  const firstName = state.profile?.firstName || state.profile?.name || "";
+  iaPush({ role: "ai", text: `Allô${firstName ? " " + firstName : ""}, je suis l'assistant RAPIDOF. Posez votre question sur les produits, la livraison, votre commande ou l’offre gratuite du dimanche.` }, false);
+}
+
+let __iaAbort = null;
+async function iaSend() {
+  const q = ia.input.value.trim();
+  if (!q) return;
+  if (q.length > IA_MAX_LEN) { toast("Message trop long", "Maximum " + IA_MAX_LEN + " caractères"); return; }
+  if (ia.send.disabled) return;
+  __iaAbort?.abort();
+  __iaAbort = new AbortController();
+  const timeoutId = setTimeout(() => __iaAbort.abort(), 30000);
+  iaPush({ role: "user", text: q });
+  ia.input.value = "";
+  iaResize();
+  iaUpdateCounter();
+  ia.send.disabled = true;
+  const ty = document.createElement("div");
+  ty.className = "ia-msg ai"; ty.id = "iaTyping";
+  ty.innerHTML = `<div class="ia-avatar"><img src="/favicon.ico" alt="RAPIDOF"></div><div class="ia-bubble" style="padding:12px 14px"><div class="ia-typing"><span></span><span></span><span></span></div></div>`;
+  ia.msgs.appendChild(ty);
+  ia.scroll.scrollTop = ia.scroll.scrollHeight;
+  iaSetStatus("load", "Écrit...");
+  const body = { question: q };
+  state.profile?.firstName && (body.userName = state.profile.firstName);
+  const phone = String(state.profile?.phone || "").replace(/\D/g, "").replace(/^0/, "");
+  phone && (body.userPhone = phone);
+  const FALLBACK_SERVER_MSG = "Allô, je suis momentanément indisponible. J’ai redirigé votre message à l’assistant humain. Si c’est urgent, veuillez le joindre à ce numéro : +243 845 048 412.",
+    FALLBACK_NETWORK_MSG = "Vous avez un problème de connexion. Veuillez le vérifier puis réessayer.";
   try {
     const r = await fetch("https://parent.netube-a97.workers.dev/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, userName: "Admin RAPIDOFLY", context, mode: "admin" })
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body), signal: __iaAbort.signal
     });
-    if (!r.ok) return json({ success: false, message: "Erreur IA (" + r.status + ")." }, 502);
-    const data = await r.json();
-    return json({ success: true, answer: data.answer || "(réponse vide)" });
+    clearTimeout(timeoutId);
+    iaRemoveTyping();
+    if (!r.ok) { iaSetStatus("error", "Indisponible"); return iaPush({ role: "ai", type: "error", text: FALLBACK_SERVER_MSG }); }
+    const d = await r.json(), answer = (d.answer || "").trim();
+    if (!answer) { iaSetStatus("error", "Indisponible"); return iaPush({ role: "ai", type: "error", text: FALLBACK_SERVER_MSG }); }
+    iaSetStatus("ok", "En ligne");
+    iaPush({ role: "ai", text: answer, type: d.type || "ia" });
   } catch (e) {
-    return json({ success: false, message: "IA indisponible : " + e.message }, 502);
-  }
-}
-
-// ===== SETUP ADMIN =====
-async function setupAdmin(request, env) {
-  try {
-    let body;
-    try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-
-    const existing = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
-    if (existing) return json({ success: false, message: "Un administrateur existe déjà. Cette route est désactivée." }, 403);
-
-    const name = String(body.name || "").trim();
-    const phone = String(body.phone || "").replace(/\D/g, "");
-    const password = String(body.password || "");
-    if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
-    if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide (9 chiffres)." }, 400);
-    if (password.length < 6) return json({ success: false, message: "Mot de passe : 6 caractères minimum." }, 400);
-
-    const fullPhone = "243" + phone;
-    const dup = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
-    if (dup) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
-
-    const hash = await hashPassword(password);
-    const id = crypto.randomUUID();
-    await env.DB.prepare(`
-      INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', 0.02, ?, 0, ?)
-    `).bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
-
-    return json({ success: true, id, message: "Compte admin créé.", user: { id, name, phone: fullPhone, role: "admin" } });
-  } catch (err) {
-    console.error("SETUP_ERROR:", err);
-    return json({ success: false, message: "SETUP_ERROR: " + (err.message || String(err)), stack: String(err.stack || "").slice(0, 500) }, 500);
-  }
-}
-
-// ===== ROUTER =====
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url), path = url.pathname, method = request.method;
-    try {
-      if (method === "POST" && path === "/api/auth/register") return await register(request, env);
-      if (method === "POST" && path === "/api/auth/login") return await login(request, env);
-      if (method === "GET"  && path === "/api/auth/me") return await me(request, env);
-      if (method === "POST" && path === "/api/auth/logout") return await logout(request, env);
-      if (method === "PUT"  && path === "/api/auth/phone") return await updatePhone(request, env);
-      if (method === "GET"  && path === "/api/profile") return await profile(request, env);
-      if (method === "GET"  && path === "/api/products") return await products(request, env);
-      if (method === "GET"  && path === "/api/orders") return await listOrders(request, env);
-      if (method === "POST" && path === "/api/orders") return await createOrder(request, env);
-      if (method === "PUT"  && path.startsWith("/api/orders/")) return await updateOrder(request, env, path.split("/")[3]);
-      if (method === "POST" && path.startsWith("/api/orders/") && path.endsWith("/cancel")) return await cancelOrder(request, env, path.split("/")[3]);
-      if (method === "POST" && path === "/api/winners/exchange") return await exchangeWinner(request, env);
-      if (method === "GET"  && path === "/api/winners/orders") return await listWinnerOrders(request, env);
-      if (method === "POST" && path === "/api/staff/login") return await staffLogin(request, env);
-      if (method === "GET"  && path === "/api/staff/me") return await staffMe(request, env);
-      if (method === "GET"  && path === "/api/staff/orders") return await staffOrders(request, env);
-      if (method === "POST" && path.startsWith("/api/staff/orders/") && path.endsWith("/advance")) return await staffAdvance(request, env, path.split("/")[4]);
-      if (method === "POST" && path.startsWith("/api/staff/orders/") && path.endsWith("/validate")) return await staffValidateCode(request, env, path.split("/")[4]);
-      if (method === "GET"  && path === "/api/staff/tournees") return await staffTournees(request, env);
-      if (method === "POST" && path === "/api/staff/tournees") return await staffCreateTournee(request, env);
-      if (method === "POST" && path.startsWith("/api/staff/tournees/") && path.endsWith("/start")) return await staffStartTournee(request, env, path.split("/")[4]);
-      if (method === "POST" && path.startsWith("/api/staff/tournees/") && path.endsWith("/finish")) return await staffFinishTournee(request, env, path.split("/")[4]);
-      if (method === "GET"  && path === "/api/staff/products") return await staffProducts(request, env);
-      if (method === "PUT"  && path.startsWith("/api/staff/products/")) return await staffUpdateProduct(request, env, path.split("/")[4]);
-      if (method === "GET"  && path === "/api/staff/team") return await staffTeam(request, env);
-      if (method === "POST" && path === "/api/staff/invite") return await staffInvite(request, env);
-      if (method === "GET"  && path === "/api/staff/prospects") return await staffProspects(request, env);
-      if (method === "POST" && path === "/api/staff/prospects") return await staffCreateProspect(request, env);
-      if (method === "POST" && path === "/api/staff/campagne/toggle") return await staffCampagneToggle(request, env);
-      if (method === "GET"  && path === "/api/staff/winner-orders") return await staffWinnerOrders(request, env);
-      if (method === "PUT"  && path.startsWith("/api/staff/winner-orders/")) return await staffUpdateWinnerOrder(request, env, path.split("/")[4]);
-      if (method === "GET"  && path === "/api/staff/households") return await staffHouseholds(request, env);
-      if (method === "POST" && path === "/api/staff/households") return await staffCreateHousehold(request, env);
-      if (method === "GET"  && path === "/api/staff/households/lookup") return await staffHouseholdLookup(request, env);
-      if (method === "GET"  && path.startsWith("/api/staff/households/") && !path.endsWith("/lookup")) {
-        const parts = path.split("/");
-        if (parts.length === 5 && parts[4]) return await staffHouseholdDetail(request, env, parts[4]);
-      }
-      if (method === "PATCH" && path.startsWith("/api/staff/households/")) return await staffUpdateHousehold(request, env, path.split("/")[4]);
-      if (method === "DELETE" && path.startsWith("/api/staff/households/")) return await staffDeleteHousehold(request, env, path.split("/")[4]);
-      if (method === "POST" && path.startsWith("/api/staff/households/") && path.endsWith("/persons")) return await staffAddPerson(request, env, path.split("/")[4]);
-      if (method === "DELETE" && path.startsWith("/api/staff/persons/")) return await staffDeletePerson(request, env, path.split("/")[4]);
-      if (method === "GET"  && path === "/api/staff/clients") return await staffClients(request, env);
-      if (method === "POST" && path.startsWith("/api/staff/clients/") && path.endsWith("/link")) return await staffLinkClient(request, env, path.split("/")[4]);
-      if (method === "DELETE" && path.startsWith("/api/staff/clients/") && path.endsWith("/link")) return await staffUnlinkClient(request, env, path.split("/")[4]);
-      if (method === "POST" && path.startsWith("/api/staff/clients/") && path.endsWith("/household")) return await staffCreateHouseholdFromClient(request, env, path.split("/")[4]);
-      if (method === "POST" && path === "/api/admin/login") return await adminLogin(request, env);
-      if (method === "GET"  && path === "/api/admin/me") return await adminMe(request, env);
-      if (method === "POST" && path === "/api/admin/staff") return await adminCreateStaff(request, env);
-      if (method === "GET"  && path === "/api/admin/staff") return await adminListStaff(request, env);
-      if (method === "POST" && path === "/api/admin/create-admin") return await adminCreateAdmin(request, env);
-      if (method === "POST" && path === "/api/admin/ia") return await adminIA(request, env);
-      if (method === "POST" && path === "/api/setup/admin") return await setupAdmin(request, env);
-      if (path.startsWith("/api/")) return json({ success: false, message: "Route API introuvable." }, 404);
-      return env.ASSETS.fetch(request);
-    } catch (error) {
-      console.error("Worker error:", error);
-      return json({ success: false, message: "Erreur interne du serveur.", error: String(error.message || error) }, 500);
+    clearTimeout(timeoutId);
+    iaRemoveTyping();
+    if (e.name === "AbortError") {
+      iaSetStatus("error", "Délai dépassé");
+      iaPush({ role: "ai", type: "error", text: FALLBACK_SERVER_MSG });
+      return;
     }
+    const isNetworkError = !navigator.onLine || e.name === "TypeError" || /network|failed|fetch/i.test(e.message || "");
+    if (isNetworkError) {
+      iaSetStatus("error", "Hors ligne");
+      iaPush({ role: "ai", type: "error", text: FALLBACK_NETWORK_MSG });
+    } else {
+      iaSetStatus("error", "Indisponible");
+      iaPush({ role: "ai", type: "error", text: FALLBACK_SERVER_MSG });
+    }
+  } finally {
+    ia.send.disabled = false;
+    ia.input.focus();
   }
+}
+
+const iaClose = () => { __iaAbort?.abort(); ia.full.classList.remove("on"); ia.nav.classList.remove("hide"); };
+let iaDrag = { active: false, startY: 0, curY: 0 };
+function iaDragStart(y) { if (!ia.full.classList.contains("on")) return; iaDrag = { active: true, startY: y, curY: 0 }; ia.full.classList.add("dragging"); }
+function iaDragMove(y) { if (!iaDrag.active) return; const d = y - iaDrag.startY; d > 0 && (iaDrag.curY = d, ia.full.style.transform = `translateY(${d}px)`); }
+function iaDragEnd() { if (!iaDrag.active) return; iaDrag.active = false; ia.full.classList.remove("dragging"); ia.full.style.transform = ""; iaDrag.curY < -window.innerHeight * .18 && iaClose(); }
+[ia.head, ia.grab].forEach(e => {
+  e && (
+    e.addEventListener("touchstart", e => iaDragStart(e.touches[0].clientY), { passive: true }),
+    e.addEventListener("touchmove", e => iaDragMove(e.touches[0].clientY), { passive: true }),
+    e.addEventListener("touchend", iaDragEnd, { passive: true }),
+    e.addEventListener("mousedown", e => { iaDragStart(e.clientY); e.preventDefault(); })
+  );
+});
+window.addEventListener("mousemove", e => { iaDrag.active && iaDragMove(e.clientY); });
+window.addEventListener("mouseup", iaDragEnd);
+ia.navBtn.onclick = () => {
+  ia.msgs.innerHTML = "";
+  iaHistory.length ? iaHistory.forEach(m => iaPush(m, false)) : iaWelcome();
+  ia.nav.classList.add("hide");
+  requestAnimationFrame(() => ia.full.classList.add("on"));
+  setTimeout(() => ia.input.focus(), 280);
+  haptic(8);
 };
+document.addEventListener("click", e => {
+  if (e.target.closest("#iaClose")) iaClose();
+  if (e.target.closest("#iaQuit")) iaClose();
+  if (e.target.closest("#iaClear")) { iaHistory = []; iaSave(); ia.msgs.innerHTML = ""; iaWelcome(); }
+  if (e.target.closest("#iaSend")) iaSend();
+});
+ia.input.addEventListener("keydown", e => { e.key === "Enter" && !e.shiftKey && (e.preventDefault(), iaSend()); });
+
+const updateOfflineBar = () => $("offlineBar").classList.toggle("on", !navigator.onLine);
+window.addEventListener("offline", () => { updateOfflineBar(); iaSetStatus("error", "Hors ligne"); toast("Hors ligne", "Vérifiez votre connexion Internet"); });
+window.addEventListener("online", () => {
+  updateOfflineBar();
+  iaSetStatus("ok", "En ligne");
+  toast("En ligne", "Connexion rétablie");
+  if (state.loading && !state.products.length) loadProducts();
+  if (state.loadingOrders) loadOrders();
+  if (!state.profile) loadProfile();
+});
+updateOfflineBar();
+document.addEventListener("visibilitychange", () => {
+  document.body.classList.toggle("app-hidden", document.hidden);
+  if (!document.hidden) renderSundayBannerSmart();
+});
+window.addEventListener("focus", renderSundayBannerSmart);
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
+document.addEventListener("selectstart", e => { /INPUT|TEXTAREA/.test(e.target.tagName) || e.preventDefault(); });
+const blockZoom = e => { if (e.touches && e.touches.length > 1) e.preventDefault(); };
+document.addEventListener("touchstart", blockZoom, { passive: false });
+document.addEventListener("touchmove", blockZoom, { passive: false });
+let __lastTouchEnd = 0;
+document.addEventListener("touchend", e => { const now = Date.now(); if (now - __lastTouchEnd <= 300) e.preventDefault(); __lastTouchEnd = now; }, { passive: false });
+document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+document.addEventListener("gesturechange", e => e.preventDefault(), { passive: false });
+document.addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+setInterval(() => { if (document.hidden) return; renderSundayBannerSmart(); }, 60000);
+try {
+  const bc = new BroadcastChannel("rapidof-cart");
+  bc.onmessage = e => {
+    if (e.data?.type === "cart-updated") {
+      state.cart = e.data.cart;
+      updateCartPill();
+      if ($("cartFull").classList.contains("on")) renderCart();
+    }
+  };
+} catch {}
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(() => {}); }
+const safeRender = fn => { try { return fn(); } catch (e) { console.error(e); setTimeout(() => location.reload(), 1500); } };
+const idle = fn => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 1));
+window.__rapidoReady = true;
+(async function init() {
+  try {
+    const lastGuard = Number(sessionStorage.getItem("rapido_redirect_guard") || 0);
+    if (Date.now() - lastGuard < 3000) sessionStorage.removeItem("rapido_redirect_guard");
+    const user = await fetchMe();
+    if (user === null) { redirectToLogin(); return; }
+    if (user === undefined) {
+      state.user = null; state.loading = false;
+      updateOfflineBar(); renderShop(); return;
+    }
+    state.user = user;
+    state.profile = null;
+    state.loading = true;
+    renderShop();
+    await loadProfile();
+    state.profile = { ...user, ...(state.profile || {}) };
+    const loadAll = Promise.all([loadProducts(), loadOrders()]),
+      timeout = new Promise(r => setTimeout(() => r("timeout"), 20000));
+    await Promise.race([loadAll, timeout]);
+    state.loading = false;
+    updateCartPill();
+    renderChips();
+    safeRender(() => { renderShop(); renderOrders(); });
+    idle(() => { renderAccount(); renderSundayBannerSmart(); });
+  } catch {
+    state.loading = false;
+    renderChips();
+    renderShop();
+  }
+})();

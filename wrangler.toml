@@ -14,7 +14,7 @@ class_name = "RapidoSync"
 
 [[migrations]]
 tag = "v1"
-new_classes = ["RapidoSync"]
+new_sqlite_classes = ["RapidoSync"]
 
 [assets]
 directory = "./public"

@@ -1,3 +1,4 @@
+import { DurableObject } from "cloudflare:workers";
 import CONFIG from "./config.json";
 
 const COOKIE_NAME = CONFIG.cookie_name;
@@ -21,6 +22,47 @@ const SUNDAY_COUNT_END_HOUR = 18;
 const PROMO_START_HOUR = 6;
 const PROMO_END_HOUR = 18;
 const PROMO_END_MIN = 30;
+
+export class RapidoSync extends DurableObject {
+  async fetch(request) {
+    if (request.headers.get("Upgrade") !== "websocket") {
+      return new Response("Expected WebSocket", { status: 400 });
+    }
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ sessionId: crypto.randomUUID() });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  async webSocketMessage(ws, message) {
+    const all = this.ctx.getWebSockets();
+    for (const client of all) {
+      if (client !== ws) {
+        try { client.send(message); } catch (e) {}
+      }
+    }
+  }
+  async webSocketClose(ws, code, reason) {
+    try { ws.close(code, reason); } catch (e) {}
+  }
+  async webSocketError(ws) {}
+  broadcast(payload) {
+    const msg = JSON.stringify(payload);
+    for (const client of this.ctx.getWebSockets()) {
+      try { client.send(msg); } catch (e) {}
+    }
+  }
+}
+
+async function syncBroadcast(env, payload) {
+  try {
+    const id = env.RAPIDO_SYNC.idFromName("rapido");
+    const stub = env.RAPIDO_SYNC.get(id);
+    await stub.broadcast(payload);
+  } catch (e) {
+    console.error("Sync broadcast error:", e);
+  }
+}
 
 function json(data, status = 200, headers = {}) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
@@ -358,6 +400,17 @@ async function createOrder(request, env) {
 
   const newPoints = (profileRow?.points || 0) + points;
   await env.DB.prepare("UPDATE users SET points = ?, tier = ?, order_count = COALESCE(order_count, 0) + 1 WHERE id = ?").bind(newPoints, getTier(newPoints).id, user.id).run();
+
+  await syncBroadcast(env, {
+    type: "order_created",
+    orderId,
+    orderCode,
+    status: "ordered",
+    total,
+    userName: profileRow?.name || "",
+    createdAt: now
+  });
+
   return json({ success: true, message: "Commande enregistrée.", orderId, orderCode, deliveryCode });
 }
 async function listOrders(request, env) {
@@ -382,6 +435,14 @@ async function updateOrder(request, env, orderId) {
   if (!items.length) return json({ success: false, message: "Panier vide." }, 400);
   if (address.length < 5) return json({ success: false, message: "Adresse invalide." }, 400);
   await env.DB.prepare("UPDATE orders SET items = ?, subtotal = ?, delivery = ?, total = ?, address = ?, updated_at = ? WHERE id = ?").bind(JSON.stringify(items), subtotal, delivery, total, address, Math.floor(Date.now() / 1000), orderId).run();
+
+  await syncBroadcast(env, {
+    type: "order_updated",
+    orderId,
+    status: existing.status,
+    updatedAt: Math.floor(Date.now() / 1000)
+  });
+
   return json({ success: true, message: "Commande modifiée." });
 }
 async function cancelOrder(request, env, orderId) {
@@ -391,6 +452,13 @@ async function cancelOrder(request, env, orderId) {
   if (!existing) return json({ success: false, message: "Commande introuvable." }, 404);
   if (["delivered_paid","cancelled"].includes(existing.status)) return json({ success: false, message: "Commande déjà terminée." }, 400);
   await env.DB.prepare("UPDATE orders SET status = 'cancelled', updated_at = ? WHERE id = ?").bind(Math.floor(Date.now() / 1000), orderId).run();
+
+  await syncBroadcast(env, {
+    type: "order_cancelled",
+    orderId,
+    status: "cancelled"
+  });
+
   return json({ success: true, message: "Commande annulée." });
 }
 
@@ -477,6 +545,13 @@ async function staffAdvance(request, env, id) {
   else return json({ success: false, message: "Transition invalide." }, 400);
   const keys = Object.keys(fields);
   await env.DB.prepare(`UPDATE orders SET ${keys.map(k => k + " = ?").join(", ")} WHERE id = ?`).bind(...keys.map(k => fields[k]), id).run();
+
+  await syncBroadcast(env, {
+    type: "order_status",
+    orderId: id,
+    status: fields.status
+  });
+
   return json({ success: true, status: fields.status });
 }
 async function staffValidateCode(request, env, id) {
@@ -559,6 +634,15 @@ async function staffValidateCode(request, env, id) {
       await recordSundayHistory(env, householdId, ws, newCount, !!h.sunday_reward_used, h.sunday_used_by_name || null);
     }
   }
+
+  await syncBroadcast(env, {
+    type: "order_delivered",
+    orderId: id,
+    status: "delivered_paid",
+    householdId,
+    householdCode
+  });
+
   return json({ success: true, status: "delivered_paid", householdId, householdCode });
 }
 async function staffTournees(request, env) {
@@ -594,6 +678,14 @@ async function staffCreateTournee(request, env) {
   for (let i = 0; i < sorted.length; i++) {
     await env.DB.prepare("UPDATE orders SET tournee_id = ?, tournee_code = ?, tournee_ordre = ? WHERE id = ?").bind(id, code, i + 1, sorted[i].id).run();
   }
+
+  await syncBroadcast(env, {
+    type: "tournee_created",
+    tourneeId: id,
+    code,
+    orderIds
+  });
+
   return json({ success: true, id, code, message: "Tournée créée." });
 }
 async function staffStartTournee(request, env, id) {
@@ -609,6 +701,14 @@ async function staffStartTournee(request, env, id) {
   for (const oid of orderIds) {
     await env.DB.prepare("UPDATE orders SET status = 'delivering', delivering_at = ?, delivery_user_id = ?, delivery_user_name = ? WHERE id = ?").bind(now, u.id, profileRow.name || "", oid).run();
   }
+
+  await syncBroadcast(env, {
+    type: "tournee_started",
+    tourneeId: id,
+    code: t.code,
+    orderIds
+  });
+
   return json({ success: true });
 }
 async function staffFinishTournee(request, env, id) {
@@ -617,6 +717,12 @@ async function staffFinishTournee(request, env, id) {
   const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
   if (!profileRow || profileRow.role !== "livreur") return json({ success: false }, 403);
   await env.DB.prepare("UPDATE tournees SET status = 'terminee', completed_at = ? WHERE id = ?").bind(Math.floor(Date.now() / 1000), id).run();
+
+  await syncBroadcast(env, {
+    type: "tournee_finished",
+    tourneeId: id
+  });
+
   return json({ success: true });
 }
 async function staffProducts(request, env) {
@@ -1143,6 +1249,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url), path = url.pathname, method = request.method;
     try {
+      if (path === "/ws/sync") {
+        const id = env.RAPIDO_SYNC.idFromName("rapido");
+        const stub = env.RAPIDO_SYNC.get(id);
+        return stub.fetch(request);
+      }
       if (method === "POST" && path === "/api/auth/register") return await register(request, env);
       if (method === "POST" && path === "/api/auth/login") return await login(request, env);
       if (method === "GET"  && path === "/api/auth/me") return await me(request, env);

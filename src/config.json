@@ -1,0 +1,32 @@
+{
+  "cookie_name": "rapidof_session",
+  "cookie_max_age": 2592000,
+  "pbkdf2_iterations": 100000,
+  "min_order": 5000,
+  "delivery_std": 3000,
+  "delivery_promo": 2500,
+  "sunday_goal": 6,
+  "sunday_reward": 10000,
+  "max_code_attempts": 3,
+  "commission_fournisseur": 0,
+  "camp_rate_usd": 5,
+  "promo_start_hour": 6,
+  "promo_end_hour": 18,
+  "promo_end_min": 30,
+  "sunday_window_start_hour": 16,
+  "sunday_window_end_hour": 18,
+  "sunday_count_start_hour": 7,
+  "sunday_count_start_min": 30,
+  "sunday_count_end_hour": 18,
+  "whatsapp_service": "243845048412",
+  "ia_max_len": 500,
+  "order_collapse_ms": 300000,
+  "footer_show_delay": 2000,
+  "tiers": [
+    { "id": "nouveau", "min": 0,    "plafond": 20000 },
+    { "id": "ancien",  "min": 500,  "plafond": 50000 },
+    { "id": "fidele",  "min": 2000, "plafond": 100000 },
+    { "id": "pro",     "min": 5000, "plafond": 300000 }
+  ],
+  "staff_roles": ["admin", "gerant", "approvisionneur", "livreur"]
+}

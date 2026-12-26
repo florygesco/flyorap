@@ -4,6 +4,7 @@ const COOKIE_MAX_AGE = 34560000;
 const MIN_ORDER = 5000;
 const DELIVERY_STD = 3000;
 const DELIVERY_PROMO = 2500;
+const SUNDAY_GOAL = 6;
 const MAX_CODE_ATTEMPTS = 5;
 const COMMISSION_FOURNISSEUR = 0.10;
 const CAMP_RATE_USD = 1;
@@ -75,6 +76,110 @@ function publicUser(user) {
 }
 const getTier = p => { let t = TIERS[0]; for (const x of TIERS) if (p >= x.min) t = x; return t; };
 
+function lubNow() {
+  const s = new Date().toLocaleString("en-US", { timeZone: "Africa/Lubumbashi" });
+  return new Date(s);
+}
+function weekStartTs() {
+  const d = lubNow();
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  const monday = new Date(d);
+  monday.setDate(d.getDate() + diff);
+  monday.setHours(7, 30, 0, 0);
+  if (d.getTime() < monday.getTime()) monday.setDate(monday.getDate() - 7);
+  return Math.floor(monday.getTime() / 1000);
+}
+function slugAvenue(avenue) {
+  const clean = String(avenue || "")
+    .replace(/^(avenue|boulevard|route)\s+/i, "")
+    .replace(/[^a-zA-Z]/g, "")
+    .toUpperCase();
+  return clean.slice(0, 3) || "AVE";
+}
+async function generateHouseholdCode(env, avenue, slugUsed, countValue) {
+  let slug = slugAvenue(avenue);
+  let baseSlug = slug;
+  let suffix = 1;
+  while (slugUsed[slug]) {
+    suffix++;
+    slug = baseSlug + suffix;
+  }
+  let row = await env.DB.prepare("SELECT count FROM avenue_counters WHERE slug = ? LIMIT 1").bind(slug).first();
+  let count = (row?.count || 0) + 1;
+  const code = `${slug}-${String(count).padStart(3, "0")}`;
+  await env.DB.prepare("INSERT INTO avenue_counters (slug, count, updated_at) VALUES (?, ?, ?) ON CONFLICT(slug) DO UPDATE SET count = ?, updated_at = ?")
+    .bind(slug, count, Math.floor(Date.now() / 1000), count, Math.floor(Date.now() / 1000)).run();
+  slugUsed[slug] = true;
+  return { slug, code, count };
+}
+async function getHouseholdForClient(env, clientId) {
+  const p = await env.DB.prepare("SELECT household_id FROM persons WHERE client_id = ? LIMIT 1").bind(clientId).first();
+  if (!p || !p.household_id) return null;
+  return await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(p.household_id).first();
+}
+async function getHouseholdFull(env, householdId) {
+  const h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
+  if (!h) return null;
+  const members = await env.DB.prepare("SELECT * FROM persons WHERE household_id = ? ORDER BY role = 'chef' DESC, created_at ASC").bind(householdId).all();
+  const persons = (members.results || []).map(p => ({
+    id: p.id, clientId: p.client_id, name: p.name, phone: p.phone, role: p.role, source: p.source, createdAt: p.created_at ? { seconds: p.created_at } : null
+  }));
+  const hist = await env.DB.prepare("SELECT * FROM sunday_history WHERE household_id = ? AND week_start >= ? ORDER BY week_start DESC LIMIT 20")
+    .bind(householdId, Math.floor(Date.now() / 1000) - 30 * 86400).all();
+  const sundayHistory = (hist.results || []).map(x => ({
+    weekStart: x.week_start, count: x.count, used: !!x.used, usedByName: x.used_by_name || null
+  }));
+  return {
+    id: h.id, code: h.code, avenue: h.avenue, avenueSlug: h.avenue_slug,
+    latitude: h.latitude, longitude: h.longitude, landmark: h.landmark || null,
+    headName: h.head_name, headPhone: h.head_phone, androidCount: h.android_count || 0,
+    prospecteurId: h.prospecteur_id, prospecteurName: h.prospecteur_name,
+    source: h.source, createdAt: h.created_at ? { seconds: h.created_at } : null,
+    updatedAt: h.updated_at ? { seconds: h.updated_at } : null,
+    memberCount: persons.length,
+    sundayCount: h.sunday_count || 0,
+    sundayWeekStart: h.sunday_week_start || 0,
+    sundayRewardUsed: !!h.sunday_reward_used,
+    sundayUsedBy: h.sunday_used_by || null,
+    sundayUsedByName: h.sunday_used_by_name || null,
+    sundayUnlockedAt: h.sunday_unlocked_at || null,
+    sundayHistory,
+    persons
+  };
+}
+async function recordSundayHistory(env, householdId, weekStart, count, used, usedByName) {
+  const existing = await env.DB.prepare("SELECT id FROM sunday_history WHERE household_id = ? AND week_start = ? LIMIT 1").bind(householdId, weekStart).first();
+  if (existing) {
+    await env.DB.prepare("UPDATE sunday_history SET count = ?, used = ?, used_by_name = ? WHERE id = ?").bind(count, used ? 1 : 0, usedByName || null, existing.id).run();
+  } else {
+    await env.DB.prepare("INSERT INTO sunday_history (id, household_id, week_start, count, used, used_by_name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind(crypto.randomUUID(), householdId, weekStart, count, used ? 1 : 0, usedByName || null, Math.floor(Date.now() / 1000)).run();
+  }
+}
+async function resetSundayIfNewWeek(env, household) {
+  if (!household) return household;
+  const ws = weekStartTs();
+  if (!household.sunday_week_start || household.sunday_week_start < ws) {
+    if ((household.sunday_count || 0) > 0 && household.sunday_week_start) {
+      await recordSundayHistory(env, household.id, household.sunday_week_start, household.sunday_count || 0, !!household.sunday_reward_used, household.sunday_used_by_name || null);
+    }
+    await env.DB.prepare("UPDATE households SET sunday_count = 0, sunday_week_start = ?, sunday_reward_used = 0, sunday_used_by = NULL, sunday_used_by_name = NULL, sunday_unlocked_at = NULL WHERE id = ?")
+      .bind(ws, household.id).run();
+    household.sunday_count = 0;
+    household.sunday_week_start = ws;
+    household.sunday_reward_used = 0;
+    household.sunday_used_by = null;
+    household.sunday_used_by_name = null;
+    household.sunday_unlocked_at = null;
+  }
+  return household;
+}
+async function pruneOldSundayHistory(env, householdId) {
+  const cutoff = Math.floor(Date.now() / 1000) - 30 * 86400;
+  await env.DB.prepare("DELETE FROM sunday_history WHERE household_id = ? AND week_start < ?").bind(householdId, cutoff).run();
+}
+
 // ===== AUTH CLIENT =====
 async function register(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
@@ -140,12 +245,29 @@ async function profile(request, env) {
   `).bind(user.id).first();
   if (!row) return json({ success: false, message: "Profil introuvable." }, 404);
   let referrals = []; try { referrals = row.referrals ? JSON.parse(row.referrals) : []; } catch {}
+  let household = null;
+  const hRow = await getHouseholdForClient(env, user.id);
+  if (hRow) {
+    await resetSundayIfNewWeek(env, hRow);
+    await pruneOldSundayHistory(env, hRow.id);
+    const hFull = await getHouseholdFull(env, hRow.id);
+    if (hFull) {
+      household = {
+        id: hFull.id, code: hFull.code, avenue: hFull.avenue, landmark: hFull.landmark,
+        memberCount: hFull.memberCount, sundayCount: hFull.sundayCount,
+        sundayWeekStart: hFull.sundayWeekStart, sundayRewardUsed: hFull.sundayRewardUsed,
+        sundayUsedBy: hFull.sundayUsedBy, sundayUsedByName: hFull.sundayUsedByName,
+        sundayHistory: hFull.sundayHistory
+      };
+    }
+  }
   return json({
     ...publicUser(row), points: row.points || 0, tier: row.tier || "nouveau",
     discountRate: row.discount_rate || 0.02, promoCode: row.promo_code || "RAPIDO-—",
     orderCount: row.order_count || 0, consoPrize: row.conso_prize || 0, parrainPrize: row.parrain_prize || 0,
     unlockedSunday: !!row.unlocked_sunday, firstDeliveredAt: row.first_delivered_at || null,
-    phoneChangedAt: row.phone_changed_at || null, referrals, yearResetAt: row.year_reset_at || new Date().getFullYear()
+    phoneChangedAt: row.phone_changed_at || null, referrals, yearResetAt: row.year_reset_at || new Date().getFullYear(),
+    household
   });
 }
 
@@ -173,11 +295,35 @@ async function createOrder(request, env) {
   const profileRow = await env.DB.prepare("SELECT points, name, phone FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
   const plafond = getTier(profileRow?.points || 0).plafond;
   if (subtotal > plafond) return json({ success: false, message: "Plafond dépassé." }, 400);
+  let household = await getHouseholdForClient(env, user.id);
+  if (household) {
+    await resetSundayIfNewWeek(env, household);
+    household = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(household.id).first();
+  }
+  const useSundayReward = !!body.useSundayReward && body.deliverySlot === "sunday";
+  if (useSundayReward) {
+    if (!household) return json({ success: false, message: "Aucun ménage lié." }, 400);
+    if ((household.sunday_count || 0) < SUNDAY_GOAL) return json({ success: false, message: "Offre du dimanche non débloquée." }, 400);
+    if (household.sunday_reward_used) return json({ success: false, message: "Offre déjà utilisée cette semaine par un membre du ménage." }, 400);
+  }
   const orderId = crypto.randomUUID(), orderCode = genOrderCode(), deliveryCode = genDeliveryCode(), now = Math.floor(Date.now() / 1000);
   await env.DB.prepare(`
-    INSERT INTO orders (id, user_id, user_name, user_phone, order_code, delivery_code, items, subtotal, delivery, total, address, status, points, discount_rate, delivery_promo, delivery_slot, editable_until, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ordered', ?, ?, ?, ?, ?, ?)
-  `).bind(orderId, user.id, profileRow?.name || "", profileRow?.phone || "", orderCode, deliveryCode, JSON.stringify(items), subtotal, delivery, total, address, points, body.discountRate || 0.02, body.deliveryPromo ? 1 : 0, body.deliverySlot || "standard", now + 600, now).run();
+    INSERT INTO orders (id, user_id, user_name, user_phone, order_code, delivery_code, items, subtotal, delivery, total, address, status, points, discount_rate, delivery_promo, delivery_slot, editable_until, created_at, household_id, household_code, delivery_latitude, delivery_longitude, delivery_landmark, sunday_reward_applied)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ordered', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    orderId, user.id, profileRow?.name || "", profileRow?.phone || "", orderCode, deliveryCode,
+    JSON.stringify(items), subtotal, delivery, total, address, points,
+    body.discountRate || 0.02, body.deliveryPromo ? 1 : 0, body.deliverySlot || "standard",
+    now + 600, now,
+    household?.id || null, household?.code || null,
+    household?.latitude || null, household?.longitude || null, household?.landmark || null,
+    useSundayReward ? 1 : 0
+  ).run();
+  if (useSundayReward && household) {
+    await env.DB.prepare("UPDATE households SET sunday_reward_used = 1, sunday_used_by = ?, sunday_used_by_name = ? WHERE id = ?")
+      .bind(user.id, profileRow?.name || "", household.id).run();
+    await recordSundayHistory(env, household.id, household.sunday_week_start || weekStartTs(), household.sunday_count || 0, true, profileRow?.name || "");
+  }
   const newPoints = (profileRow?.points || 0) + points;
   await env.DB.prepare("UPDATE users SET points = ?, tier = ?, order_count = COALESCE(order_count, 0) + 1 WHERE id = ?").bind(newPoints, getTier(newPoints).id, user.id).run();
   return json({ success: true, message: "Commande enregistrée.", orderId, orderCode, deliveryCode });
@@ -188,7 +334,7 @@ async function listOrders(request, env) {
   const rows = await env.DB.prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
   const list = (rows.results || []).map(o => {
     let items = []; try { items = o.items ? JSON.parse(o.items) : []; } catch {}
-    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, editableUntil: o.editable_until ? new Date(o.editable_until * 1000).toISOString() : null, createdAt: o.created_at ? { seconds: o.created_at } : null };
+    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, editableUntil: o.editable_until ? new Date(o.editable_until * 1000).toISOString() : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, householdLandmark: o.delivery_landmark || null, sundayRewardApplied: !!o.sunday_reward_applied };
   });
   return json({ success: true, orders: list });
 }
@@ -281,7 +427,7 @@ async function staffOrders(request, env) {
   else { const start = new Date(); start.setHours(0, 0, 0, 0); rows = await env.DB.prepare("SELECT * FROM orders WHERE created_at >= ? ORDER BY created_at DESC LIMIT 200").bind(Math.floor(start.getTime() / 1000)).all(); }
   const list = (rows.results || []).map(o => {
     let items = []; try { items = o.items ? JSON.parse(o.items) : []; } catch {}
-    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, addressAvenue: o.address_avenue || null, addressNumber: o.address_number || null, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveryCodeAttempts: o.delivery_code_attempts || 0, tourneeId: o.tournee_id, tourneeCode: o.tournee_code, tourneeOrdre: o.tournee_ordre, approvisionneurName: o.approvisionneur_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, createdAt: o.created_at ? { seconds: o.created_at } : null };
+    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, addressAvenue: o.address_avenue || null, addressNumber: o.address_number || null, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveryCodeAttempts: o.delivery_code_attempts || 0, tourneeId: o.tournee_id, tourneeCode: o.tournee_code, tourneeOrdre: o.tournee_ordre, approvisionneurName: o.approvisionneur_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, deliveryLatitude: o.delivery_latitude || null, deliveryLongitude: o.delivery_longitude || null, deliveryLandmark: o.delivery_landmark || null, sundayRewardApplied: !!o.sunday_reward_applied };
   });
   return json({ success: true, orders: list });
 }
@@ -308,10 +454,10 @@ async function staffValidateCode(request, env, id) {
   if (!u) return json({ success: false }, 401);
   const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
   if (!profileRow || profileRow.role !== "livreur") return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
+  let body; try { body = await request.json(); } catch { body = {}; }
   const code = String(body.code || "").trim();
   if (!/^\d{4}$/.test(code)) return json({ success: false, message: "Code invalide." }, 400);
-  const o = await env.DB.prepare("SELECT id, status, delivery_code, delivery_code_attempts FROM orders WHERE id = ? LIMIT 1").bind(id).first();
+  const o = await env.DB.prepare("SELECT * FROM orders WHERE id = ? LIMIT 1").bind(id).first();
   if (!o) return json({ success: false }, 404);
   if (o.status !== "delivering") return json({ success: false, message: "Statut incorrect." }, 400);
   if ((o.delivery_code_attempts || 0) >= MAX_CODE_ATTEMPTS) return json({ success: false, message: "Trop d'essais." }, 403);
@@ -320,8 +466,70 @@ async function staffValidateCode(request, env, id) {
     return json({ success: false, message: "Code incorrect.", attempts: (o.delivery_code_attempts || 0) + 1 }, 400);
   }
   const now = Math.floor(Date.now() / 1000);
-  await env.DB.prepare("UPDATE orders SET status = 'delivered_paid', delivered_at = ?, delivered_by = ?, delivery_user_name = ?, delivery_status = 'validated' WHERE id = ?").bind(now, u.id, profileRow.name || "", id).run();
-  return json({ success: true, status: "delivered_paid" });
+  let householdId = o.household_id || null;
+  let householdCode = o.household_code || null;
+  let deliveryLatitude = o.delivery_latitude || null;
+  let deliveryLongitude = o.delivery_longitude || null;
+  let deliveryLandmark = o.delivery_landmark || null;
+  if (!householdId && body.newHousehold && typeof body.newHousehold === "object") {
+    const nh = body.newHousehold;
+    const avenue = String(nh.avenue || o.address || "").trim() || "Adresse inconnue";
+    const slugUsed = {};
+    const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
+    householdId = crypto.randomUUID();
+    await env.DB.prepare(`
+      INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, sunday_week_start)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'livraison', ?, ?)
+    `).bind(
+      householdId, codeGen.code, avenue, codeGen.slug,
+      Number(nh.latitude) || null, Number(nh.longitude) || null, String(nh.landmark || "").trim() || null,
+      String(nh.headName || o.user_name || "").trim() || null,
+      String(nh.headPhone || o.user_phone || "").trim() || null,
+      u.id, profileRow.name || "", now, weekStartTs()
+    ).run();
+    householdCode = codeGen.code;
+    deliveryLatitude = Number(nh.latitude) || null;
+    deliveryLongitude = Number(nh.longitude) || null;
+    deliveryLandmark = String(nh.landmark || "").trim() || null;
+    if (o.user_id) {
+      await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, 'chef', 'livraison', ?, ?)")
+        .bind(crypto.randomUUID(), householdId, o.user_id, o.user_name || "", o.user_phone || "", u.id, now).run();
+    }
+  } else if (body.existingHouseholdId) {
+    const h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(body.existingHouseholdId).first();
+    if (h) {
+      householdId = h.id;
+      householdCode = h.code;
+      deliveryLatitude = h.latitude;
+      deliveryLongitude = h.longitude;
+      deliveryLandmark = h.landmark || null;
+      const existingLink = await env.DB.prepare("SELECT id FROM persons WHERE client_id = ? LIMIT 1").bind(o.user_id).first();
+      if (!existingLink) {
+        const isChef = !(h.head_phone && o.user_phone && h.head_phone === o.user_phone);
+        await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, ?, 'livraison', ?, ?)")
+          .bind(crypto.randomUUID(), h.id, o.user_id, o.user_name || "", o.user_phone || "", isChef ? "chef" : "membre", u.id, now).run();
+      }
+    }
+  }
+  await env.DB.prepare(`
+    UPDATE orders SET status = 'delivered_paid', delivered_at = ?, delivered_by = ?, delivery_user_name = ?,
+      delivery_status = 'validated', household_id = ?, household_code = ?,
+      delivery_latitude = ?, delivery_longitude = ?, delivery_landmark = ?
+    WHERE id = ?
+  `).bind(now, u.id, profileRow.name || "", householdId, householdCode, deliveryLatitude, deliveryLongitude, deliveryLandmark, id).run();
+  if (householdId) {
+    let h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
+    if (h) {
+      await resetSundayIfNewWeek(env, h);
+      h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
+      const newCount = (h.sunday_count || 0) + 1;
+      const ws = h.sunday_week_start || weekStartTs();
+      await env.DB.prepare("UPDATE households SET sunday_count = ?, sunday_week_start = ?, sunday_unlocked_at = COALESCE(sunday_unlocked_at, ?) WHERE id = ?")
+        .bind(newCount, ws, newCount >= SUNDAY_GOAL ? now : null, householdId).run();
+      await recordSundayHistory(env, householdId, ws, newCount, !!h.sunday_reward_used, h.sunday_used_by_name || null);
+    }
+  }
+  return json({ success: true, status: "delivered_paid", householdId, householdCode });
 }
 async function staffTournees(request, env) {
   const u = await getAuthenticatedUser(request, env);
@@ -486,6 +694,275 @@ async function staffUpdateWinnerOrder(request, env, id) {
   return json({ success: true, status: next });
 }
 
+// ===== HOUSEHOLDS =====
+async function staffHouseholds(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
+  const url = new URL(request.url);
+  const avenue = url.searchParams.get("avenue");
+  let rows;
+  if (avenue) rows = await env.DB.prepare("SELECT * FROM households WHERE avenue = ? ORDER BY created_at DESC LIMIT 500").bind(avenue).all();
+  else rows = await env.DB.prepare("SELECT * FROM households ORDER BY created_at DESC LIMIT 500").all();
+  const list = [];
+  for (const h of (rows.results || [])) {
+    await resetSundayIfNewWeek(env, h);
+    const m = await env.DB.prepare("SELECT COUNT(*) as n FROM persons WHERE household_id = ?").bind(h.id).first();
+    list.push({
+      id: h.id, code: h.code, avenue: h.avenue, avenueSlug: h.avenue_slug,
+      latitude: h.latitude, longitude: h.longitude, landmark: h.landmark || null,
+      headName: h.head_name, headPhone: h.head_phone, androidCount: h.android_count || 0,
+      prospecteurId: h.prospecteur_id, prospecteurName: h.prospecteur_name, source: h.source,
+      memberCount: m?.n || 0,
+      sundayCount: h.sunday_count || 0, sundayRewardUsed: !!h.sunday_reward_used,
+      sundayUsedBy: h.sunday_used_by || null, sundayUsedByName: h.sunday_used_by_name || null,
+      createdAt: h.created_at ? { seconds: h.created_at } : null,
+      updatedAt: h.updated_at ? { seconds: h.updated_at } : null
+    });
+  }
+  return json({ success: true, households: list });
+}
+async function staffCreateHousehold(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
+  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
+  const avenue = String(body.avenue || "").trim();
+  if (!avenue) return json({ success: false, message: "Avenue requise." }, 400);
+  const now = Math.floor(Date.now() / 1000);
+  const slugUsed = {};
+  const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
+  const id = crypto.randomUUID();
+  const ws = weekStartTs();
+  await env.DB.prepare(`
+    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, sunday_week_start)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    id, codeGen.code, avenue, codeGen.slug,
+    Number(body.latitude) || null, Number(body.longitude) || null,
+    String(body.landmark || "").trim() || null,
+    String(body.headName || "").trim() || null,
+    String(body.headPhone || "").trim() || null,
+    Number(body.androidCount) || 0,
+    profileRow.id, profileRow.name || "",
+    body.source || (STAFF_ROLES.includes(profileRow.role) && profileRow.role !== "gerant" ? "prospection" : "gerant"),
+    now, ws
+  ).run();
+  const persons = Array.isArray(body.persons) ? body.persons : [];
+  for (const p of persons) {
+    if (!p || (!p.name && !p.phone && !p.clientId)) continue;
+    await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(crypto.randomUUID(), id, p.clientId || null, String(p.name || "").trim() || null, String(p.phone || "").trim() || null, p.role === "chef" ? "chef" : "membre", "prospection", profileRow.id, now).run();
+  }
+  return json({ success: true, id, code: codeGen.code, message: "Ménage créé." });
+}
+async function staffUpdateHousehold(request, env, id) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
+  const h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(id).first();
+  if (!h) return json({ success: false, message: "Ménage introuvable." }, 404);
+  let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
+  const updates = [], values = [];
+  const set = (col, val) => { updates.push(col + " = ?"); values.push(val); };
+  if (body.avenue !== undefined && String(body.avenue).trim()) set("avenue", String(body.avenue).trim());
+  if (body.latitude !== undefined) set("latitude", body.latitude === null ? null : Number(body.latitude));
+  if (body.longitude !== undefined) set("longitude", body.longitude === null ? null : Number(body.longitude));
+  if (body.landmark !== undefined) set("landmark", String(body.landmark || "").trim() || null);
+  if (body.headName !== undefined) set("head_name", String(body.headName || "").trim() || null);
+  if (body.headPhone !== undefined) set("head_phone", String(body.headPhone || "").trim() || null);
+  if (body.androidCount !== undefined) set("android_count", Number(body.androidCount) || 0);
+  if (!updates.length) return json({ success: false, message: "Rien à modifier." }, 400);
+  set("updated_at", Math.floor(Date.now() / 1000));
+  values.push(id);
+  await env.DB.prepare(`UPDATE households SET ${updates.join(", ")} WHERE id = ?`).bind(...values).run();
+  return json({ success: true, message: "Ménage modifié." });
+}
+async function staffDeleteHousehold(request, env, id) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
+  const h = await env.DB.prepare("SELECT id FROM households WHERE id = ? LIMIT 1").bind(id).first();
+  if (!h) return json({ success: false, message: "Introuvable." }, 404);
+  await env.DB.prepare("DELETE FROM persons WHERE household_id = ?").bind(id).run();
+  await env.DB.prepare("DELETE FROM sunday_history WHERE household_id = ?").bind(id).run();
+  await env.DB.prepare("DELETE FROM households WHERE id = ?").bind(id).run();
+  return json({ success: true, message: "Ménage supprimé." });
+}
+async function staffHouseholdDetail(request, env, id) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
+  const h = await getHouseholdFull(env, id);
+  if (!h) return json({ success: false, message: "Introuvable." }, 404);
+  const orders = await env.DB.prepare("SELECT id, order_code, total, status, created_at, delivered_at FROM orders WHERE household_id = ? ORDER BY created_at DESC LIMIT 50").bind(id).all();
+  h.orders = (orders.results || []).map(o => ({
+    id: o.id, orderCode: o.order_code, total: o.total, status: o.status,
+    createdAt: o.created_at ? { seconds: o.created_at } : null,
+    deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null
+  }));
+  return json({ success: true, household: h });
+}
+async function staffHouseholdLookup(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
+  const url = new URL(request.url);
+  const phoneRaw = String(url.searchParams.get("phone") || "").replace(/\D/g, "");
+  if (!phoneRaw) return json({ success: false, message: "Téléphone requis." }, 400);
+  const variants = new Set([phoneRaw]);
+  if (phoneRaw.startsWith("243")) variants.add("0" + phoneRaw.slice(3));
+  if (phoneRaw.startsWith("0")) { variants.add("243" + phoneRaw.slice(1)); variants.add(phoneRaw.slice(1)); }
+  if (phoneRaw.length === 9) { variants.add("243" + phoneRaw); variants.add("0" + phoneRaw); }
+  const arr = [...variants];
+  const ph = arr.map(() => "?").join(",");
+  const found = await env.DB.prepare(`SELECT DISTINCT household_id FROM persons WHERE phone IN (${ph}) LIMIT 5`).bind(...arr).all();
+  const households = [];
+  for (const row of (found.results || [])) {
+    const h = await getHouseholdFull(env, row.household_id);
+    if (h) households.push({ id: h.id, code: h.code, avenue: h.avenue, landmark: h.landmark, headName: h.headName, memberCount: h.memberCount });
+  }
+  if (!households.length) {
+    const hDirect = await env.DB.prepare(`SELECT id FROM households WHERE head_phone IN (${ph}) LIMIT 5`).bind(...arr).all();
+    for (const row of (hDirect.results || [])) {
+      const h = await getHouseholdFull(env, row.id);
+      if (h) households.push({ id: h.id, code: h.code, avenue: h.avenue, landmark: h.landmark, headName: h.headName, memberCount: h.memberCount });
+    }
+  }
+  return json({ success: true, households });
+}
+
+// ===== CLIENTS (STAFF) =====
+async function staffClients(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
+  const url = new URL(request.url);
+  const q = String(url.searchParams.get("q") || "").trim().toLowerCase();
+  const rows = await env.DB.prepare(`
+    SELECT u.id, u.name, u.first_name, u.phone, u.points, u.tier, u.order_count,
+      p.household_id, p.role as household_role, p.name as person_name,
+      h.code as household_code, h.avenue as household_avenue, h.head_name as household_head
+    FROM users u
+    LEFT JOIN persons p ON p.client_id = u.id
+    LEFT JOIN households h ON h.id = p.household_id
+    WHERE (u.role IS NULL OR u.role = '' OR u.role = 'client')
+    ORDER BY u.created_at DESC
+    LIMIT 500
+  `).all();
+  let list = (rows.results || []).map(c => ({
+    id: c.id, name: c.name || c.first_name || "", phone: c.phone,
+    points: c.points || 0, tier: c.tier || "nouveau", orderCount: c.order_count || 0,
+    householdId: c.household_id || null,
+    householdCode: c.household_code || null,
+    householdAvenue: c.household_avenue || null,
+    householdHead: c.household_head || null,
+    householdRole: c.household_role || null
+  }));
+  if (q) list = list.filter(c => (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q) || (c.householdCode || "").toLowerCase().includes(q));
+  return json({ success: true, clients: list });
+}
+async function staffLinkClient(request, env, clientId) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
+  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
+  const householdId = String(body.householdId || "").trim();
+  if (!householdId) return json({ success: false, message: "householdId requis." }, 400);
+  const h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
+  if (!h) return json({ success: false, message: "Ménage introuvable." }, 404);
+  const client = await env.DB.prepare("SELECT id, name, first_name, phone FROM users WHERE id = ? LIMIT 1").bind(clientId).first();
+  if (!client) return json({ success: false, message: "Client introuvable." }, 404);
+  const existing = await env.DB.prepare("SELECT id, household_id FROM persons WHERE client_id = ? LIMIT 1").bind(clientId).first();
+  if (existing) {
+    if (existing.household_id === householdId) return json({ success: true, message: "Déjà lié." });
+    await env.DB.prepare("UPDATE persons SET household_id = ?, linked_by = ? WHERE id = ?").bind(householdId, profileRow.id, existing.id).run();
+  } else {
+    const isChef = !h.head_phone || (h.head_phone === client.phone);
+    await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, ?, 'manuel_gerant', ?, ?)")
+      .bind(crypto.randomUUID(), householdId, clientId, client.name || client.first_name || "", client.phone || "", isChef ? "chef" : "membre", profileRow.id, Math.floor(Date.now() / 1000)).run();
+    if (isChef && !h.head_phone) {
+      await env.DB.prepare("UPDATE households SET head_name = COALESCE(head_name, ?), head_phone = COALESCE(head_phone, ?) WHERE id = ?")
+        .bind(client.name || client.first_name || "", client.phone || "", householdId).run();
+    }
+  }
+  return json({ success: true, message: "Client lié au ménage." });
+}
+async function staffUnlinkClient(request, env, clientId) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
+  const existing = await env.DB.prepare("SELECT id FROM persons WHERE client_id = ? LIMIT 1").bind(clientId).first();
+  if (!existing) return json({ success: true, message: "Déjà non lié." });
+  await env.DB.prepare("DELETE FROM persons WHERE client_id = ?").bind(clientId).run();
+  return json({ success: true, message: "Client délié." });
+}
+async function staffCreateHouseholdFromClient(request, env, clientId) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT id, name, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
+  const client = await env.DB.prepare("SELECT id, name, first_name, phone FROM users WHERE id = ? LIMIT 1").bind(clientId).first();
+  if (!client) return json({ success: false, message: "Client introuvable." }, 404);
+  let body; try { body = await request.json(); } catch { body = {}; }
+  const avenue = String(body.avenue || "").trim();
+  if (!avenue) return json({ success: false, message: "Avenue requise." }, 400);
+  const now = Math.floor(Date.now() / 1000);
+  const slugUsed = {};
+  const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
+  const id = crypto.randomUUID();
+  await env.DB.prepare(`
+    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, sunday_week_start)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'gerant', ?, ?)
+  `).bind(
+    id, codeGen.code, avenue, codeGen.slug,
+    Number(body.latitude) || null, Number(body.longitude) || null,
+    String(body.landmark || "").trim() || null,
+    client.name || client.first_name || "", client.phone || "",
+    profileRow.id, profileRow.name || "", now, weekStartTs()
+  ).run();
+  await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, 'chef', 'manuel_gerant', ?, ?)")
+    .bind(crypto.randomUUID(), id, clientId, client.name || client.first_name || "", client.phone || "", profileRow.id, now).run();
+  const persons = Array.isArray(body.persons) ? body.persons : [];
+  for (const p of persons) {
+    if (!p || (!p.name && !p.phone)) continue;
+    await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, 'membre', 'manuel_gerant', ?, ?)")
+      .bind(crypto.randomUUID(), id, p.clientId || null, String(p.name || "").trim() || null, String(p.phone || "").trim() || null, profileRow.id, now).run();
+  }
+  return json({ success: true, id, code: codeGen.code, message: "Ménage créé et client lié." });
+}
+async function staffAddPerson(request, env, householdId) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT id, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
+  const h = await env.DB.prepare("SELECT id FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
+  if (!h) return json({ success: false, message: "Ménage introuvable." }, 404);
+  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
+  if (!body.name && !body.phone && !body.clientId) return json({ success: false, message: "Nom ou téléphone requis." }, 400);
+  const id = crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, ?, 'manuel_gerant', ?, ?)")
+    .bind(id, householdId, body.clientId || null, String(body.name || "").trim() || null, String(body.phone || "").trim() || null, body.role === "chef" ? "chef" : "membre", profileRow.id, Math.floor(Date.now() / 1000)).run();
+  return json({ success: true, id, message: "Personne ajoutée." });
+}
+async function staffDeletePerson(request, env, personId) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
+  await env.DB.prepare("DELETE FROM persons WHERE id = ?").bind(personId).run();
+  return json({ success: true, message: "Personne retirée." });
+}
+
 // ===== ADMIN =====
 async function adminLogin(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
@@ -602,7 +1079,7 @@ async function adminIA(request, env) {
   }
 }
 
-// ===== SETUP ADMIN (une seule fois) — AVEC try/catch pour retourner l'erreur réelle =====
+// ===== SETUP ADMIN =====
 async function setupAdmin(request, env) {
   try {
     let body;
@@ -641,25 +1118,19 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url), path = url.pathname, method = request.method;
     try {
-      // AUTH
       if (method === "POST" && path === "/api/auth/register") return await register(request, env);
       if (method === "POST" && path === "/api/auth/login") return await login(request, env);
       if (method === "GET"  && path === "/api/auth/me") return await me(request, env);
       if (method === "POST" && path === "/api/auth/logout") return await logout(request, env);
       if (method === "PUT"  && path === "/api/auth/phone") return await updatePhone(request, env);
-      // PROFILE
       if (method === "GET"  && path === "/api/profile") return await profile(request, env);
-      // PRODUCTS
       if (method === "GET"  && path === "/api/products") return await products(request, env);
-      // ORDERS
       if (method === "GET"  && path === "/api/orders") return await listOrders(request, env);
       if (method === "POST" && path === "/api/orders") return await createOrder(request, env);
       if (method === "PUT"  && path.startsWith("/api/orders/")) return await updateOrder(request, env, path.split("/")[3]);
       if (method === "POST" && path.startsWith("/api/orders/") && path.endsWith("/cancel")) return await cancelOrder(request, env, path.split("/")[3]);
-      // WINNERS
       if (method === "POST" && path === "/api/winners/exchange") return await exchangeWinner(request, env);
       if (method === "GET"  && path === "/api/winners/orders") return await listWinnerOrders(request, env);
-      // STAFF
       if (method === "POST" && path === "/api/staff/login") return await staffLogin(request, env);
       if (method === "GET"  && path === "/api/staff/me") return await staffMe(request, env);
       if (method === "GET"  && path === "/api/staff/orders") return await staffOrders(request, env);
@@ -678,18 +1149,29 @@ export default {
       if (method === "POST" && path === "/api/staff/campagne/toggle") return await staffCampagneToggle(request, env);
       if (method === "GET"  && path === "/api/staff/winner-orders") return await staffWinnerOrders(request, env);
       if (method === "PUT"  && path.startsWith("/api/staff/winner-orders/")) return await staffUpdateWinnerOrder(request, env, path.split("/")[4]);
-      // ADMIN
+      if (method === "GET"  && path === "/api/staff/households") return await staffHouseholds(request, env);
+      if (method === "POST" && path === "/api/staff/households") return await staffCreateHousehold(request, env);
+      if (method === "GET"  && path === "/api/staff/households/lookup") return await staffHouseholdLookup(request, env);
+      if (method === "GET"  && path.startsWith("/api/staff/households/") && !path.endsWith("/lookup")) {
+        const parts = path.split("/");
+        if (parts.length === 5 && parts[4]) return await staffHouseholdDetail(request, env, parts[4]);
+      }
+      if (method === "PATCH" && path.startsWith("/api/staff/households/")) return await staffUpdateHousehold(request, env, path.split("/")[4]);
+      if (method === "DELETE" && path.startsWith("/api/staff/households/")) return await staffDeleteHousehold(request, env, path.split("/")[4]);
+      if (method === "POST" && path.startsWith("/api/staff/households/") && path.endsWith("/persons")) return await staffAddPerson(request, env, path.split("/")[4]);
+      if (method === "DELETE" && path.startsWith("/api/staff/persons/")) return await staffDeletePerson(request, env, path.split("/")[4]);
+      if (method === "GET"  && path === "/api/staff/clients") return await staffClients(request, env);
+      if (method === "POST" && path.startsWith("/api/staff/clients/") && path.endsWith("/link")) return await staffLinkClient(request, env, path.split("/")[4]);
+      if (method === "DELETE" && path.startsWith("/api/staff/clients/") && path.endsWith("/link")) return await staffUnlinkClient(request, env, path.split("/")[4]);
+      if (method === "POST" && path.startsWith("/api/staff/clients/") && path.endsWith("/household")) return await staffCreateHouseholdFromClient(request, env, path.split("/")[4]);
       if (method === "POST" && path === "/api/admin/login") return await adminLogin(request, env);
       if (method === "GET"  && path === "/api/admin/me") return await adminMe(request, env);
       if (method === "POST" && path === "/api/admin/staff") return await adminCreateStaff(request, env);
       if (method === "GET"  && path === "/api/admin/staff") return await adminListStaff(request, env);
       if (method === "POST" && path === "/api/admin/create-admin") return await adminCreateAdmin(request, env);
       if (method === "POST" && path === "/api/admin/ia") return await adminIA(request, env);
-      // SETUP (usage unique)
       if (method === "POST" && path === "/api/setup/admin") return await setupAdmin(request, env);
-      // 404 API
       if (path.startsWith("/api/")) return json({ success: false, message: "Route API introuvable." }, 404);
-      // Assets
       return env.ASSETS.fetch(request);
     } catch (error) {
       console.error("Worker error:", error);

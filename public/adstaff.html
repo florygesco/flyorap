@@ -1,25 +1,530 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#060b17"><title>RAPIDO — Admin</title><link rel="icon" href="https://www.netubex.com/rapfavicon.ico"><style>:root{--p:#f59e0b;--bg:#060b17;--sf:#0e1628;--sf2:#152036;--ln:#1b2538;--ink:#f8fafc;--ink2:#cbd5e1;--mut:#94a3b8}*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:Inter,system-ui,sans-serif}body{background:radial-gradient(circle at 20% 15%,rgba(245,158,11,.2),transparent 45%),var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden;font-size:15px}button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}input{width:100%;padding:14px;border:1.5px solid rgba(148,163,184,.22);border-radius:13px;background:rgba(6,11,23,.8);color:#f8fafc;font-size:15px;-webkit-user-select:text;user-select:text}input:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px rgba(245,158,11,.15)}.hidden{display:none!important}.ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex-shrink:0}.ico svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#loginBox{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0)) 16px calc(24px + env(safe-area-inset-bottom,0))}.wrap{width:100%;max-width:460px;margin:0 auto}.brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:26px}.brand img{width:54px;height:54px;border-radius:14px}.brand h1{font-size:22px;font-weight:900}.brand h1 span{color:var(--p)}h2{font-size:20px;font-weight:900;text-align:center;margin-bottom:4px}.sub{font-size:12.5px;color:var(--mut);text-align:center;margin-bottom:22px}.field{margin-bottom:12px}.field label{font-size:10px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.9px;display:block;margin-bottom:6px}.phone-wrap{display:flex;align-items:center;background:rgba(6,11,23,.8);border:1.5px solid rgba(148,163,184,.22);border-radius:13px}.phone-wrap:focus-within{border-color:var(--p);box-shadow:0 0 0 4px rgba(245,158,11,.15)}.pfx{padding:0 12px;font-size:14px;font-weight:900;color:var(--p);border-right:1px solid rgba(148,163,184,.22);line-height:50px;background:rgba(245,158,11,.06)}.phone-wrap input{border:0;background:transparent;border-radius:0;box-shadow:none!important}.role-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.role-btn{padding:12px 6px;border-radius:13px;border:1.5px solid rgba(148,163,184,.22);background:rgba(6,11,23,.6);color:var(--ink2);font-weight:900;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:6px}.role-btn .dot{width:12px;height:12px;border-radius:50%}.role-btn.on{border-color:var(--p);background:rgba(245,158,11,.12);color:#fff}.btn{width:100%;padding:16px;border-radius:13px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 10px 26px rgba(234,88,12,.45);margin-top:8px}.btn:disabled{opacity:.55}.btn.green{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 10px 26px rgba(22,163,74,.4)}.msg{margin-top:14px;padding:12px 14px;border-radius:13px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.4;display:none}.msg.ok{display:block;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#4ade80}.msg.err{display:block;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#f87171}#appBox{display:flex;flex-direction:column;height:100vh;overflow:hidden}.top-bar{position:sticky;top:0;z-index:50;padding-top:env(safe-area-inset-top,0);background:rgba(6,11,23,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--ln);flex-shrink:0}.top-inner{padding:10px 14px;display:flex;align-items:center;gap:10px}.top-inner .brand{flex:1;justify-content:flex-start;margin:0;gap:10px}.top-inner .brand img{width:36px;height:36px}.top-inner .brand h1{font-size:15px}.top-inner .brand h1 span{color:var(--p)}.content{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}.scroll-pad{padding:16px 14px calc(28px + env(safe-area-inset-bottom,0));max-width:520px;margin:0 auto;width:100%;overflow-y:auto;flex:1}.user-info{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:14px;display:flex;align-items:center;gap:10px}.user-info .av{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#fbbf24,#ea580c);display:grid;place-items:center;font-weight:900;color:#1c1405;font-size:16px}.user-info b{display:block;font-size:13px;font-weight:900}.user-info span{font-size:11px;color:var(--mut);font-weight:700}.list-title{font-size:11px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin:18px 0 8px}.member{display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--ln);border-radius:13px;padding:11px;margin-bottom:7px;cursor:pointer}.member:active{background:var(--sf2)}.member .av{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#fbbf24,#ea580c);display:grid;place-items:center;font-weight:900;color:#1c1405;font-size:14px;flex-shrink:0}.member .mi{flex:1;min-width:0}.member .mi b{display:block;font-size:12.5px;font-weight:900}.member .mi span{font-size:10.5px;color:var(--mut);font-weight:700}.member .mr{padding:3px 8px;border-radius:99px;font-size:9px;font-weight:900;text-transform:uppercase;flex-shrink:0}.member .mr.gerant{background:rgba(59,130,246,.2);color:#60a5fa}.member .mr.approvisionneur{background:rgba(168,85,247,.2);color:#c084fc}.member .mr.livreur{background:rgba(34,197,94,.2);color:#4ade80}.staff-form{display:flex;flex-direction:column;gap:12px}#modal{position:fixed;inset:0;z-index:200;background:rgba(2,6,15,.86);display:none;align-items:center;justify-content:center;padding:22px}#modal.on{display:flex}.modal-box{background:#0b1326;border:1px solid rgba(148,163,184,.25);border-radius:20px;padding:22px;width:100%;max-width:360px}.modal-box h3{font-size:15px;font-weight:900;margin-bottom:14px;text-align:center}.modal-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(148,163,184,.15);font-size:13px}.modal-row:last-of-type{border-bottom:0}.modal-row .lbl{color:var(--mut);font-weight:700}.modal-row .val{color:#f8fafc;font-weight:900;text-align:right;max-width:60%;word-break:break-word}.modal-row .val.code{font-family:ui-monospace,monospace;color:#fbbf24;font-size:15px;letter-spacing:1px}.modal-close{width:100%;padding:13px;border-radius:12px;font-weight:900;font-size:14px;background:#152036;color:#cbd5e1;margin-top:14px}.logout{margin-top:16px;text-align:center;font-size:12px;color:var(--mut);font-weight:700;cursor:pointer;text-decoration:underline}</style></head><body>
-<svg width="0" height="0" style="position:absolute"><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol></svg>
-<div id="loginBox"><div class="wrap"><div class="brand"><img src="https://www.netubex.com/rapfavicon.ico" alt="R"><h1>RAPIDO<span>ADMIN</span></h1></div><h2>Connexion administrateur</h2><div class="sub">Accès réservé</div><div class="field"><label>Téléphone admin</label><div class="phone-wrap"><span class="pfx">+243</span><input id="inPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="970000000" autocomplete="username"></div></div><div class="field"><label>Mot de passe</label><input id="inPass" type="password" placeholder="••••••" autocomplete="current-password"></div><button class="btn" id="loginBtn">Se connecter</button><div class="msg" id="loginMsg"></div></div></div>
-<div id="appBox" class="hidden"><div class="top-bar"><div class="top-inner"><div class="brand"><img src="https://www.netubex.com/rapfavicon.ico" alt="R"><div><h1>RAPIDO<span>ADMIN</span></h1></div></div></div></div>
-<div class="content"><div class="scroll-pad"><div class="user-info"><div class="av" id="adminAv">A</div><div><b id="adminName">Administrateur</b><span id="adminPhone">—</span></div></div><h2>Créer un compte staff</h2><div class="sub">Gérant · Approvisionneur · Livreur</div><div class="role-row" id="roleRow"><button class="role-btn on" data-role="gerant"><span class="dot" style="background:#3b82f6"></span>Gérant</button><button class="role-btn" data-role="approvisionneur"><span class="dot" style="background:#a855f7"></span>Approvisionneur</button><button class="role-btn" data-role="livreur"><span class="dot" style="background:#22c55e"></span>Livreur</button></div><div class="staff-form"><div class="field"><label>Nom complet</label><input id="stName" placeholder="Paul K."></div><div class="field"><label>Téléphone</label><div class="phone-wrap"><span class="pfx">+243</span><input id="stPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="970000000"></div></div><div class="field"><label>Mot de passe temporaire</label><input id="stPass" type="text" placeholder="6 caractères minimum"></div></div><button class="btn green" id="createBtn">Créer le compte</button><div class="msg" id="createMsg"></div><div class="list-title">Comptes staff existants</div><div id="staffList"></div><button class="btn" id="logoutBtn" style="background:#152036;color:#cbd5e1;box-shadow:none;margin-top:18px"><span class="ico" style="vertical-align:middle;margin-right:6px"><svg><use href="#i-logout"/></svg></span>Se déconnecter</button></div></div></div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#060b17">
+<title>RAPIDO — Admin</title>
+<link rel="icon" href="https://www.netubex.com/rapfavicon.ico">
+<style>
+:root{
+  --p:#f59e0b;--a:#ea580c;--bg:#060b17;--sf:#0e1628;--sf2:#152036;--ln:#1b2538;
+  --ink:#f8fafc;--ink2:#cbd5e1;--mut:#94a3b8;
+  --grn:#16a34a;--grn-soft:rgba(22,163,74,.16);
+  --blu:#3b82f6;--blu-soft:rgba(59,130,246,.16);
+  --pur:#a855f7;--pur-soft:rgba(168,85,247,.16);
+  --red:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:Inter,system-ui,sans-serif}
+body{
+  background:
+    radial-gradient(120% 70% at 85% 8%,rgba(245,158,11,.18) 0%,transparent 55%),
+    radial-gradient(90% 60% at 10% 100%,rgba(59,130,246,.18) 0%,transparent 60%),
+    var(--bg);
+  color:var(--ink);min-height:100vh;overflow-x:hidden;font-size:15px;
+}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit;transition:transform .1s,opacity .15s}
+button:active{transform:scale(.98)}
+input{width:100%;padding:14px;border:1.5px solid rgba(148,163,184,.22);border-radius:13px;background:rgba(6,11,23,.8);color:#f8fafc;font-size:15px;-webkit-user-select:text;user-select:text}
+input:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px rgba(245,158,11,.15)}
+.hidden{display:none!important}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex-shrink:0}
+.ico svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+#loginBox{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0)) 16px calc(24px + env(safe-area-inset-bottom,0))}
+.wrap{width:100%;max-width:460px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:26px}
+.brand img{width:54px;height:54px;border-radius:14px}
+.brand h1{font-size:22px;font-weight:900}
+.brand h1 span{color:var(--p)}
+h2{font-size:20px;font-weight:900;text-align:center;margin-bottom:4px}
+.sub{font-size:12.5px;color:var(--mut);text-align:center;margin-bottom:22px}
+.field{margin-bottom:12px}
+.field label{font-size:10px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.9px;display:block;margin-bottom:6px}
+.phone-wrap{display:flex;align-items:center;background:rgba(6,11,23,.8);border:1.5px solid rgba(148,163,184,.22);border-radius:13px}
+.phone-wrap:focus-within{border-color:var(--p);box-shadow:0 0 0 4px rgba(245,158,11,.15)}
+.pfx{padding:0 12px;font-size:14px;font-weight:900;color:var(--p);border-right:1px solid rgba(148,163,184,.22);line-height:50px;background:rgba(245,158,11,.06)}
+.phone-wrap input{border:0;background:transparent;border-radius:0;box-shadow:none!important}
+.role-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.role-btn{padding:12px 6px;border-radius:13px;border:1.5px solid rgba(148,163,184,.22);background:rgba(6,11,23,.6);color:var(--ink2);font-weight:900;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.role-btn .dot{width:12px;height:12px;border-radius:50%}
+.role-btn.on{border-color:var(--p);background:rgba(245,158,11,.12);color:#fff}
+.btn{width:100%;padding:16px;border-radius:13px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 10px 26px rgba(234,88,12,.45);margin-top:8px}
+.btn:disabled{opacity:.55}
+.btn.green{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 10px 26px rgba(22,163,74,.4)}
+.msg{margin-top:14px;padding:12px 14px;border-radius:13px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.4;display:none}
+.msg.ok{display:block;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#4ade80}
+.msg.err{display:block;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#f87171}
+
+#appBox{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.top-bar{position:sticky;top:0;z-index:50;padding-top:env(safe-area-inset-top,0);background:rgba(6,11,23,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--ln);flex-shrink:0}
+.top-inner{padding:10px 14px;display:flex;align-items:center;gap:10px}
+.top-inner .brand{flex:1;justify-content:flex-start;margin:0;gap:10px}
+.top-inner .brand img{width:36px;height:36px}
+.top-inner .brand h1{font-size:15px}
+.top-inner .brand h1 span{color:var(--p)}
+
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 10px}
+.mode-btn{padding:11px 8px;border-radius:13px;background:var(--sf2);color:var(--ink2);font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid transparent}
+.mode-btn.on{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 4px 14px rgba(234,88,12,.35)}
+.mode-btn .ico{width:18px;height:18px}
+
+.content{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.scroll-pad{padding:16px 14px calc(28px + env(safe-area-inset-bottom,0));max-width:520px;margin:0 auto;width:100%;overflow-y:auto;flex:1}
+.user-info{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.user-info .av{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#fbbf24,#ea580c);display:grid;place-items:center;font-weight:900;color:#1c1405;font-size:16px}
+.user-info b{display:block;font-size:13px;font-weight:900}
+.user-info span{font-size:11px;color:var(--mut);font-weight:700}
+.list-title{font-size:11px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin:18px 0 8px}
+.member{display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--ln);border-radius:13px;padding:11px;margin-bottom:7px;cursor:pointer}
+.member:active{background:var(--sf2)}
+.member .av{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#fbbf24,#ea580c);display:grid;place-items:center;font-weight:900;color:#1c1405;font-size:14px;flex-shrink:0}
+.member .mi{flex:1;min-width:0}
+.member .mi b{display:block;font-size:12.5px;font-weight:900}
+.member .mi span{font-size:10.5px;color:var(--mut);font-weight:700}
+.member .mr{padding:3px 8px;border-radius:99px;font-size:9px;font-weight:900;text-transform:uppercase;flex-shrink:0}
+.member .mr.gerant{background:rgba(59,130,246,.2);color:#60a5fa}
+.member .mr.approvisionneur{background:rgba(168,85,247,.2);color:#c084fc}
+.member .mr.livreur{background:rgba(34,197,94,.2);color:#4ade80}
+.staff-form{display:flex;flex-direction:column;gap:12px}
+
+.meeting-wrap{flex:1;min-height:0;display:flex;flex-direction:column;background:#0b141a}
+.meeting-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#075e54;color:#fff;flex-shrink:0}
+.meeting-head .av{width:40px;height:40px;border-radius:50%;background:#128c7e;display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;overflow:hidden;flex-shrink:0}
+.meeting-head .av img{width:100%;height:100%;object-fit:cover}
+.meeting-head .info{flex:1;min-width:0}
+.meeting-head .info b{display:block;font-size:15px;font-weight:900;line-height:1.1}
+.meeting-head .info small{display:block;font-size:11px;opacity:.85;font-weight:600;margin-top:1px}
+.meeting-head-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.meeting-scroll{flex:1;min-height:0;overflow-y:auto;padding:14px 10px 12px;background:linear-gradient(180deg,#0b141a 0%,#111b21 100%)}
+#waMsgs{display:flex;flex-direction:column;gap:3px;padding-bottom:6px}
+.wa-day{align-self:center;background:#182229;color:#8696a0;font-size:11px;font-weight:800;padding:4px 11px;border-radius:9px;margin:8px 0}
+.wa-msg{display:flex;width:100%;margin-bottom:2px}
+.wa-msg.mine{justify-content:flex-end}
+.wa-msg.other{justify-content:flex-start}
+.wa-bubble{position:relative;max-width:78%;padding:7px 9px 6px;border-radius:9px;font-size:14px;line-height:1.35;font-weight:500;color:#e9edef;box-shadow:0 1px 1px rgba(0,0,0,.3);word-wrap:break-word;white-space:pre-wrap}
+.wa-msg.other .wa-bubble{background:#202c33;border-top-left-radius:2px}
+.wa-msg.mine .wa-bubble{background:#005c4b;border-top-right-radius:2px}
+.wa-bubble .wa-sender{font-size:12px;font-weight:900;margin-bottom:2px;display:block}
+.wa-msg.other .wa-bubble .wa-sender.admin{color:#fbbf24}
+.wa-msg.other .wa-bubble .wa-sender.ger{color:#53bdeb}
+.wa-msg.other .wa-bubble .wa-sender.app{color:#fbbf24}
+.wa-msg.other .wa-bubble .wa-sender.liv{color:#c084fc}
+.wa-bubble .wa-time{font-size:10.5px;font-weight:700;color:#8696a0;float:right;margin-left:7px;margin-top:5px;line-height:1}
+.wa-bubble .wa-tick{display:inline-block;margin-left:3px;color:#53bdeb;font-size:11px;font-weight:900}
+.wa-msg.analyst .wa-bubble{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.45);border-top-left-radius:2px;color:#fde68a}
+.wa-msg.analyst .wa-bubble .wa-sender{color:#fbbf24;display:flex;align-items:center;gap:5px}
+.wa-msg.analyst .wa-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#78350f;display:grid;place-items:center;flex-shrink:0;margin-right:6px}
+.meeting-foot{flex-shrink:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0));background:#111b21;display:flex;gap:6px;align-items:flex-end;border-top:1px solid #222d34}
+.meeting-input{flex:1;display:flex;align-items:center;background:#202c33;border-radius:24px;padding:2px 4px 2px 14px;min-height:42px}
+.meeting-input textarea{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;padding:9px 0;resize:none;max-height:90px;font-size:14.5px;line-height:1.4;color:#e9edef}
+.meeting-input textarea::placeholder{color:#8696a0}
+.meeting-send{width:46px;height:46px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;flex-shrink:0;box-shadow:0 3px 10px rgba(37,211,102,.4)}
+.meeting-send .ico{width:20px;height:20px}
+
+#modal{position:fixed;inset:0;z-index:200;background:rgba(2,6,15,.86);display:none;align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(4px)}
+#modal.on{display:flex}
+.modal-box{background:#0b1326;border:1px solid rgba(148,163,184,.25);border-radius:20px;padding:22px;width:100%;max-width:360px}
+.modal-box h3{font-size:15px;font-weight:900;margin-bottom:14px;text-align:center}
+.modal-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(148,163,184,.15);font-size:13px}
+.modal-row:last-of-type{border-bottom:0}
+.modal-row .lbl{color:var(--mut);font-weight:700}
+.modal-row .val{color:#f8fafc;font-weight:900;text-align:right;max-width:60%;word-break:break-word}
+.modal-row .val.code{font-family:ui-monospace,monospace;color:#fbbf24;font-size:15px;letter-spacing:1px}
+.modal-close{width:100%;padding:13px;border-radius:12px;font-weight:900;font-size:14px;background:#152036;color:#cbd5e1;margin-top:14px}
+.modal-action{width:100%;padding:13px;border-radius:12px;font-weight:900;font-size:14px;background:var(--red);color:#fff;margin-top:9px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-crown" viewBox="0 0 24 24"><path d="M2 18h20l-2-10-5 5-3-7-3 7-5-5z"/><path d="M2 18v3h20v-3"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+</svg>
+
+<div id="loginBox">
+  <div class="wrap">
+    <div class="brand">
+      <img src="https://www.netubex.com/rapfavicon.ico" alt="R">
+      <h1>RAPIDO<span>ADMIN</span></h1>
+    </div>
+    <h2>Connexion administrateur</h2>
+    <div class="sub">Accès réservé</div>
+    <div class="field">
+      <label>Téléphone admin</label>
+      <div class="phone-wrap">
+        <span class="pfx">+243</span>
+        <input id="inPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="970000000" autocomplete="username">
+      </div>
+    </div>
+    <div class="field">
+      <label>Mot de passe</label>
+      <input id="inPass" type="password" placeholder="••••••" autocomplete="current-password">
+    </div>
+    <button class="btn" id="loginBtn">Se connecter</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+</div>
+
+<div id="appBox" class="hidden">
+  <div class="top-bar">
+    <div class="top-inner">
+      <div class="brand">
+        <img src="https://www.netubex.com/rapfavicon.ico" alt="R">
+        <div><h1>RAPIDO<span>ADMIN</span></h1></div>
+      </div>
+    </div>
+    <div class="mode-switch">
+      <button class="mode-btn on" id="btnAdmin" data-mode="admin"><span class="ico"><svg><use href="#i-users"/></svg></span>Admin</button>
+      <button class="mode-btn" id="btnMeeting" data-mode="meeting"><span class="ico"><svg><use href="#i-chat"/></svg></span>Meeting</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="scroll-pad" id="adminScroll">
+      <div class="user-info">
+        <div class="av" id="adminAv">A</div>
+        <div>
+          <b id="adminName">Administrateur</b>
+          <span id="adminPhone">—</span>
+        </div>
+      </div>
+      <h2>Créer un compte staff</h2>
+      <div class="sub">Gérant · Approvisionneur · Livreur</div>
+      <div class="role-row" id="roleRow">
+        <button class="role-btn on" data-role="gerant"><span class="dot" style="background:#3b82f6"></span>Gérant</button>
+        <button class="role-btn" data-role="approvisionneur"><span class="dot" style="background:#a855f7"></span>Approvisionneur</button>
+        <button class="role-btn" data-role="livreur"><span class="dot" style="background:#22c55e"></span>Livreur</button>
+      </div>
+      <div class="staff-form">
+        <div class="field"><label>Nom complet</label><input id="stName" placeholder="Paul K."></div>
+        <div class="field"><label>Téléphone</label>
+          <div class="phone-wrap"><span class="pfx">+243</span><input id="stPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="970000000"></div>
+        </div>
+        <div class="field"><label>Mot de passe temporaire</label><input id="stPass" type="text" placeholder="6 caractères minimum"></div>
+      </div>
+      <button class="btn green" id="createBtn">Créer le compte</button>
+      <div class="msg" id="createMsg"></div>
+      <div class="list-title">Comptes staff existants</div>
+      <div id="staffList"></div>
+      <button class="btn" id="logoutBtn" style="background:#152036;color:#cbd5e1;box-shadow:none;margin-top:18px">
+        <span class="ico" style="vertical-align:middle;margin-right:6px"><svg><use href="#i-logout"/></svg></span>Se déconnecter
+      </button>
+    </div>
+
+    <div class="meeting-wrap hidden" id="meetingWrap">
+      <div class="meeting-head">
+        <div class="av"><img src="https://www.netubex.com/rapfavicon.ico" alt="R"></div>
+        <div class="info">
+          <b>Équipe RAPIDOF</b>
+          <small>Admin · Gérante · Approvisionneuse · Livreur</small>
+        </div>
+        <button class="meeting-head-btn" id="waMore" type="button" aria-label="Menu">
+          <span class="ico"><svg><use href="#i-more"/></svg></span>
+        </button>
+      </div>
+      <div class="meeting-scroll" id="waScroll"><div id="waMsgs"></div></div>
+      <div class="meeting-foot">
+        <div class="meeting-input"><textarea id="waInput" rows="1" maxlength="500" placeholder="Taper un message"></textarea></div>
+        <button class="meeting-send" id="waSend" type="button" aria-label="Envoyer">
+          <span class="ico"><svg><use href="#i-send"/></svg></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="modal"><div class="modal-box"><h3 id="modalTitle">Identifiants</h3><div id="modalRows"></div><button class="modal-close" id="modalClose">Fermer</button></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script type="module">
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ROLE_LABEL={gerant:'Gérant',approvisionneur:'Approvisionneur',livreur:'Livreur'};
-let staffCache=[],selectedRole='gerant',adminUser=null;
+const ROLE_LABEL={gerant:'Gérant',approvisionneur:'Approvisionneur',livreur:'Livreur',admin:'Admin'};
+let staffCache=[],selectedRole='gerant',adminUser=null,currentTab='admin';
+
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyDX430AIfzzgfq3o8tXHwQfIptgWOZ-K8c",
+  authDomain:"gesco-67c43.firebaseapp.com",
+  projectId:"gesco-67c43",
+  storageBucket:"gesco-67c43.firebasestorage.app",
+  messagingSenderId:"333004443566",
+  appId:"1:333004443566:web:76082c319083db10e9023f",
+  measurementId:"G-92L76S4V7H"
+};
+let fb={app:null,auth:null,db:null};
+function initFirebase(){
+  try{
+    if(!firebase.apps.length)fb.app=firebase.initializeApp(FIREBASE_CONFIG);
+    else fb.app=firebase.app();
+    fb.auth=firebase.auth();
+    fb.db=firebase.firestore();
+    try{fb.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch{}
+  }catch(e){console.error('Firebase init:',e);}
+}
+function adminEmail(phone){
+  const clean=String(phone||'').replace(/\D/g,'').replace(/^243/,'').replace(/^0/,'');
+  return `${clean}@rapidof-admin.app`;
+}
+async function firebaseAdminSignIn(phone,password){
+  if(!fb.auth)return {ok:false,error:'Firebase non prêt'};
+  const email=adminEmail(phone);
+  try{await fb.auth.signInWithEmailAndPassword(email,password);return {ok:true};}
+  catch(e){
+    if(e.code==='auth/user-not-found'){
+      try{await fb.auth.createUserWithEmailAndPassword(email,password);return {ok:true};}
+      catch(e2){return {ok:false,error:e2.message||'Création Firebase impossible'};}
+    }
+    if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'){
+      try{await fb.auth.createUserWithEmailAndPassword(email,password);return {ok:true};}
+      catch(e2){return {ok:false,error:'Mot de passe Firebase incorrect'};}
+    }
+    return {ok:false,error:e.message||'Firebase auth échouée'};
+  }
+}
+async function firebaseSignOut(){try{if(fb.auth)await fb.auth.signOut();}catch{}}
+
+let meetingMsgs=[],msgUnsub=null;
+function subscribeMeetingMsgs(){
+  if(!fb.db)return;
+  try{
+    if(msgUnsub){msgUnsub();msgUnsub=null;}
+    msgUnsub=fb.db.collection('rapidof_meeting').orderBy('createdAt','asc').limit(200).onSnapshot(snap=>{
+      meetingMsgs=snap.docs.map(d=>({id:d.id,...d.data()}));
+      if(currentTab==='meeting')renderMeeting();
+    },err=>{console.warn('meeting sub error',err);});
+  }catch(e){console.warn('subscribeMeetingMsgs',e);}
+}
+
 function msg(el,txt,cls='info'){el.textContent=txt;el.className='msg '+(txt?cls:'');}
 function show(id){['loginBox','appBox'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
-async function api(path,method='GET',body=null){const opt={method,credentials:'same-origin',headers:{}};if(body){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body)}const r=await fetch(path,opt);const d=await r.json().catch(()=>({success:false,message:'Erreur serveur'}));if(!r.ok||!d.success)throw Error(d.message||'Erreur');return d}
-function openModal(u){$('modalTitle').textContent=u.name||'Identifiants';$('modalRows').innerHTML=`<div class="modal-row"><span class="lbl">Rôle</span><span class="val">${ROLE_LABEL[u.role]||u.role}</span></div><div class="modal-row"><span class="lbl">Téléphone</span><span class="val">+243 ${(u.phone||'').replace(/^0/,'')||'—'}</span></div><div class="modal-row"><span class="lbl">Mot de passe</span><span class="val code">${u.tempPass||'—'}</span></div>`;$('modal').classList.add('on')}
-$('modalClose').onclick=()=>$('modal').classList.remove('on');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('on')};
-$('loginBtn').onclick=async()=>{const err=$('loginMsg'),phone=($('inPhone').value||'').replace(/\D/g,''),pass=$('inPass').value;if(!/^\d{9}$/.test(phone)){msg(err,'Numéro invalide (9 chiffres)','err');return}if(pass.length<6){msg(err,'Mot de passe : 6 caractères minimum','err');return}try{$('loginBtn').disabled=true;$('loginBtn').textContent='Connexion...';await api('/api/admin/login','POST',{phone,password:pass});$('inPass').value='';msg(err,'','');await bootAdmin()}catch(e){msg(err,e.message||'Identifiants incorrects','err')}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Se connecter'}};
-$('roleRow').querySelectorAll('.role-btn').forEach(b=>b.onclick=()=>{selectedRole=b.dataset.role;$('roleRow').querySelectorAll('.role-btn').forEach(x=>x.classList.toggle('on',x===b))});
-$('createBtn').onclick=async()=>{msg($('createMsg'),'','');const name=$('stName').value.trim(),phone=$('stPhone').value.replace(/\D/g,''),pass=$('stPass').value;if(name.length<3){msg($('createMsg'),'Nom complet requis','err');return}if(!/^\d{9}$/.test(phone)){msg($('createMsg'),'Téléphone invalide (9 chiffres après +243)','err');return}if(pass.length<6){msg($('createMsg'),'Mot de passe : 6 caractères minimum','err');return}try{$('createBtn').disabled=true;$('createBtn').textContent='Création...';await api('/api/admin/staff','POST',{name,phone,password:pass,role:selectedRole});openModal({name,phone:'0'+phone,role:selectedRole,tempPass:pass});$('stName').value='';$('stPhone').value='';$('stPass').value='';await loadStaff()}catch(e){msg($('createMsg'),e.message||'Erreur','err')}finally{$('createBtn').disabled=false;$('createBtn').textContent='Créer le compte'}};
-$('logoutBtn').onclick=()=>{if(confirm('Se déconnecter ?'))doLogout()};
-async function doLogout(){try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'})}catch{}adminUser=null;staffCache=[];selectedRole='gerant';show('loginBox');$('inPhone').value='';$('inPass').value='';$('loginMsg').className='msg';$('createMsg').className='msg';$('staffList').innerHTML='';if(bootAdmin._interval){clearInterval(bootAdmin._interval);bootAdmin._interval=null}}
-async function loadStaff(){try{const d=await api('/api/admin/staff');staffCache=d.staff||[];const box=$('staffList');if(!staffCache.length){box.innerHTML='<div style="text-align:center;padding:14px;font-size:12px;color:var(--mut);font-weight:700">Aucun membre</div>';return}box.innerHTML=staffCache.map(u=>`<div class="member" data-uid="${esc(u.id)}"><div class="av">${esc((u.name||'?').charAt(0).toUpperCase())}</div><div class="mi"><b>${esc(u.name||'—')}</b><span>+243 ${esc((u.phone||'').replace(/^0/,''))}</span></div><span class="mr ${esc(u.role)}">${ROLE_LABEL[u.role]||u.role}</span></div>`).join('');box.querySelectorAll('.member').forEach(el=>el.onclick=()=>{const u=staffCache.find(x=>x.id===el.dataset.uid);if(u)openModal({...u,tempPass:u.tempPass||'—'})})}catch(e){$('staffList').innerHTML='<div style="text-align:center;padding:14px;font-size:12px;color:#f87171;font-weight:700">Erreur chargement</div>'}}
-async function bootAdmin(){try{const d=await api('/api/admin/me');if(!d.authenticated||!d.user)throw Error('Non authentifié');adminUser=d.user;const phone=(d.user.phone||'').replace(/^0/,'').slice(-9);$('adminPhone').textContent='+243 '+phone;$('adminName').textContent=d.user.name||'Administrateur';$('adminAv').textContent=(d.user.name||'A').charAt(0).toUpperCase();show('appBox');await loadStaff();if(bootAdmin._interval)clearInterval(bootAdmin._interval);bootAdmin._interval=setInterval(()=>{if(!document.hidden&&adminUser)loadStaff().catch(()=>{})},15000)}catch(e){adminUser=null;show('loginBox');if(bootAdmin._interval){clearInterval(bootAdmin._interval);bootAdmin._interval=null}}}
+
+async function api(path,method='GET',body=null){
+  const opt={method,credentials:'same-origin',headers:{}};
+  if(body){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body);}
+  const r=await fetch(path,opt);
+  const d=await r.json().catch(()=>({success:false,message:'Erreur serveur'}));
+  if(!r.ok||!d.success)throw Error(d.message||'Erreur');
+  return d;
+}
+
+function openModal(u){
+  $('modalTitle').textContent=u.name||'Identifiants';
+  $('modalRows').innerHTML=`
+    <div class="modal-row"><span class="lbl">Rôle</span><span class="val">${ROLE_LABEL[u.role]||u.role}</span></div>
+    <div class="modal-row"><span class="lbl">Téléphone</span><span class="val">+243 ${(u.phone||'').replace(/^0/,'')||'—'}</span></div>
+    <div class="modal-row"><span class="lbl">Mot de passe</span><span class="val code">${u.tempPass||'—'}</span></div>
+  `;
+  $('modal').classList.add('on');
+}
+$('modalClose').onclick=()=>$('modal').classList.remove('on');
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('on');};
+
+$('loginBtn').onclick=async()=>{
+  const err=$('loginMsg'),phone=($('inPhone').value||'').replace(/\D/g,''),pass=$('inPass').value;
+  if(!/^\d{9}$/.test(phone)){msg(err,'Numéro invalide (9 chiffres)','err');return;}
+  if(pass.length<6){msg(err,'Mot de passe : 6 caractères minimum','err');return;}
+  try{
+    $('loginBtn').disabled=true;$('loginBtn').textContent='Connexion...';
+    await api('/api/admin/login','POST',{phone,password:pass});
+    $('inPass').value='';msg(err,'','');
+    initFirebase();
+    const fbRes=await firebaseAdminSignIn(phone,pass);
+    if(!fbRes.ok){msg(err,fbRes.error,'err');return;}
+    await bootAdmin();
+  }catch(e){msg(err,e.message||'Identifiants incorrects','err');}
+  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Se connecter';}
+};
+
+$('roleRow').querySelectorAll('.role-btn').forEach(b=>b.onclick=()=>{
+  selectedRole=b.dataset.role;
+  $('roleRow').querySelectorAll('.role-btn').forEach(x=>x.classList.toggle('on',x===b));
+});
+
+$('createBtn').onclick=async()=>{
+  msg($('createMsg'),'','');
+  const name=$('stName').value.trim(),phone=$('stPhone').value.replace(/\D/g,''),pass=$('stPass').value;
+  if(name.length<3){msg($('createMsg'),'Nom complet requis','err');return;}
+  if(!/^\d{9}$/.test(phone)){msg($('createMsg'),'Téléphone invalide (9 chiffres après +243)','err');return;}
+  if(pass.length<6){msg($('createMsg'),'Mot de passe : 6 caractères minimum','err');return;}
+  try{
+    $('createBtn').disabled=true;$('createBtn').textContent='Création...';
+    await api('/api/admin/staff','POST',{name,phone,password:pass,role:selectedRole});
+    openModal({name,phone:'0'+phone,role:selectedRole,tempPass:pass});
+    $('stName').value='';$('stPhone').value='';$('stPass').value='';
+    await loadStaff();
+  }catch(e){msg($('createMsg'),e.message||'Erreur','err');}
+  finally{$('createBtn').disabled=false;$('createBtn').textContent='Créer le compte';}
+};
+
+$('logoutBtn').onclick=()=>{if(confirm('Se déconnecter ?'))doLogout();};
+
+async function doLogout(){
+  try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});}catch{}
+  await firebaseSignOut();
+  if(msgUnsub){msgUnsub();msgUnsub=null;}
+  adminUser=null;staffCache=[];meetingMsgs=[];selectedRole='gerant';
+  show('loginBox');
+  $('inPhone').value='';$('inPass').value='';
+  $('loginMsg').className='msg';$('createMsg').className='msg';
+  $('staffList').innerHTML='';
+  if(bootAdmin._interval){clearInterval(bootAdmin._interval);bootAdmin._interval=null;}
+}
+
+async function loadStaff(){
+  try{
+    const d=await api('/api/admin/staff');
+    staffCache=d.staff||[];
+    const box=$('staffList');
+    if(!staffCache.length){
+      box.innerHTML='<div style="text-align:center;padding:14px;font-size:12px;color:var(--mut);font-weight:700">Aucun membre</div>';
+      return;
+    }
+    box.innerHTML=staffCache.map(u=>`
+      <div class="member" data-uid="${esc(u.id)}">
+        <div class="av">${esc((u.name||'?').charAt(0).toUpperCase())}</div>
+        <div class="mi"><b>${esc(u.name||'—')}</b><span>+243 ${esc((u.phone||'').replace(/^0/,''))}</span></div>
+        <span class="mr ${esc(u.role)}">${ROLE_LABEL[u.role]||u.role}</span>
+      </div>
+    `).join('');
+    box.querySelectorAll('.member').forEach(el=>el.onclick=()=>{
+      const u=staffCache.find(x=>x.id===el.dataset.uid);
+      if(u)openModal({...u,tempPass:u.tempPass||'—'});
+    });
+  }catch(e){
+    $('staffList').innerHTML='<div style="text-align:center;padding:14px;font-size:12px;color:#f87171;font-weight:700">Erreur chargement</div>';
+  }
+}
+
+function renderMeeting(){
+  const wrap=$('waMsgs');
+  if(!wrap)return;
+  if(!meetingMsgs.length){
+    wrap.innerHTML=`
+      <div class="wa-day">Discussion de l'équipe RAPIDOF</div>
+      <div class="wa-msg analyst">
+        <div class="wa-av"><span class="ico" style="width:18px;height:18px"><svg><use href="#i-sparkle"/></svg></span></div>
+        <div class="wa-bubble"><span class="wa-sender">Analyste IA</span>Bienvenue Admin. Posez-moi une question sur les ventes, les commandes ou la performance.<span class="wa-time">${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div>
+      </div>
+    `;
+    return;
+  }
+  let lastDay='',html='';
+  meetingMsgs.forEach(m=>{
+    const mine=(m.senderId&&adminUser&&m.senderId===adminUser.id)||m.senderId==='admin'&&adminUser&&adminUser.role==='admin';
+    const ts=m.createdAt?new Date(m.createdAt):new Date();
+    const dayStr=ts.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+    if(dayStr!==lastDay){html+=`<div class="wa-day">${esc(dayStr)}</div>`;lastDay=dayStr;}
+    const time=ts.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    if(m.type==='analyst'){
+      html+=`<div class="wa-msg analyst"><div class="wa-av"><span class="ico" style="width:18px;height:18px"><svg><use href="#i-sparkle"/></svg></span></div><div class="wa-bubble"><span class="wa-sender">${ico('i-sparkle')} Analyste IA</span>${esc(m.text||'')}<span class="wa-time">${time}</span></div></div>`;
+      return;
+    }
+    const roleCls=m.senderRole==='admin'?'admin':m.senderRole==='gerant'?'ger':m.senderRole==='approvisionneur'?'app':m.senderRole==='livreur'?'liv':'';
+    const senderHtml=!mine?`<span class="wa-sender ${roleCls}">${esc(m.senderName||ROLE_LABEL[m.senderRole]||'Membre')}</span>`:'';
+    html+=`<div class="wa-msg ${mine?'mine':'other'}"><div class="wa-bubble">${senderHtml}${esc(m.text||'')}<span class="wa-time">${time}${mine?'<span class="wa-tick">✓✓</span>':''}</span></div></div>`;
+  });
+  wrap.innerHTML=html;
+  $('waScroll').scrollTop=$('waScroll').scrollHeight;
+}
+
+function ico(id){return `<span class="ico"><svg><use href="#${id}"/></svg></span>`;}
+
+async function sendMeetingMessage(){
+  const input=$('waInput');
+  const text=(input.value||'').trim();
+  if(!text)return;
+  if(!fb.db)return;
+  const send=$('waSend');send.disabled=true;
+  try{
+    await fb.db.collection('rapidof_meeting').add({
+      type:'text',text,
+      senderId:adminUser?.id||'admin',
+      senderName:adminUser?.name||'Admin',
+      senderRole:'admin',
+      createdAt:Date.now(),
+      reactions:{}
+    });
+    input.value='';input.style.height='auto';
+  }catch(e){console.warn('send error',e);}
+  finally{send.disabled=false;}
+}
+
+$('waSend').onclick=sendMeetingMessage;
+$('waInput').addEventListener('input',()=>{$('waInput').style.height='auto';$('waInput').style.height=Math.min($('waInput').scrollHeight,90)+'px';});
+$('waInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMeetingMessage();}});
+
+$('waMore').onclick=()=>{
+  openModal({name:'Menu Meeting',role:'—',phone:'—',tempPass:'—'});
+  $('modalRows').innerHTML=`
+    <div class="modal-row"><span class="lbl">Messages</span><span class="val">${meetingMsgs.length}</span></div>
+    <div class="modal-row"><span class="lbl">Rôle</span><span class="val">Admin</span></div>
+  `;
+  const btn=document.createElement('button');
+  btn.className='modal-action';
+  btn.innerHTML='Effacer les messages';
+  btn.onclick=async()=>{
+    $('modal').classList.remove('on');
+    if(!fb.db)return;
+    try{
+      const snap=await fb.db.collection('rapidof_meeting').get();
+      if(snap.empty)return;
+      const batch=fb.db.batch();
+      snap.forEach(doc=>batch.delete(doc.ref));
+      await batch.commit();
+      meetingMsgs=[];
+      if(currentTab==='meeting')renderMeeting();
+    }catch(e){console.warn('clear error',e);}
+  };
+  $('modalRows').appendChild(btn);
+};
+
+function setTab(tab){
+  currentTab=tab;
+  $('btnAdmin').classList.toggle('on',tab==='admin');
+  $('btnMeeting').classList.toggle('on',tab==='meeting');
+  $('adminScroll').classList.toggle('hidden',tab!=='admin');
+  $('meetingWrap').classList.toggle('hidden',tab!=='meeting');
+  if(tab==='meeting')renderMeeting();
+}
+
+$('btnAdmin').onclick=()=>setTab('admin');
+$('btnMeeting').onclick=()=>setTab('meeting');
+
+async function bootAdmin(){
+  try{
+    const d=await api('/api/admin/me');
+    if(!d.authenticated||!d.user)throw Error('Non authentifié');
+    adminUser=d.user;
+    const phone=(d.user.phone||'').replace(/^0/,'').slice(-9);
+    $('adminPhone').textContent='+243 '+phone;
+    $('adminName').textContent=d.user.name||'Administrateur';
+    $('adminAv').textContent=(d.user.name||'A').charAt(0).toUpperCase();
+    show('appBox');
+    if(!fb.app){initFirebase();}
+    subscribeMeetingMsgs();
+    setTab('admin');
+    await loadStaff();
+    if(bootAdmin._interval)clearInterval(bootAdmin._interval);
+    bootAdmin._interval=setInterval(()=>{
+      if(!document.hidden&&adminUser)loadStaff().catch(()=>{});
+    },15000);
+  }catch(e){
+    adminUser=null;
+    show('loginBox');
+    if(bootAdmin._interval){clearInterval(bootAdmin._interval);bootAdmin._interval=null;}
+  }
+}
 bootAdmin();
-</script></body></html>
+</script>
+</body>
+</html>

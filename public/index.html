@@ -514,8 +514,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .nav-ia .ia-dot.err{background:#ef4444}
 .nav-ia .ia-dot.load{background:#f59e0b}
 .ia-nav-label{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#fde68a,#f59e0b);color:#1c1405;font-size:8.5px;font-weight:900;padding:1px 5px;border-radius:99px;border:1.5px solid var(--bg);z-index:3;transition:all .3s}
-.ia-nav-label.touch{background:linear-gradient(135deg,#4ade80,#16a34a);color:#fff;font-size:9px;padding:2px 7px;animation:iaTouchPulse 1.6s ease-in-out infinite}
-@keyframes iaTouchPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.1)}}
 .field label{display:block;font-size:11.5px;font-weight:800;color:var(--ink2);margin-bottom:5px}
 .phone-wrap{display:flex;align-items:center;gap:8px;background:var(--input-bg,var(--sf));border:1.5px solid var(--input-border,var(--ln));border-radius:12px;padding:0 10px}
 .phone-wrap .pfx{font-size:14px;font-weight:900;color:var(--p)}
@@ -531,7 +529,8 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .ia-head{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:7px 12px 10px;border-bottom:1px solid rgba(245,158,11,.35);background:linear-gradient(180deg,rgba(245,158,11,.16),rgba(4,7,15,.85));flex-shrink:0}
 .ia-brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .ia-brand img{width:38px;height:38px;border-radius:10px;object-fit:contain;padding:2px}
-.ia-brand b{display:block;font-size:16px;font-weight:900;color:var(--ink)}
+.ia-brand b{display:block;font-size:16px;font-weight:900;color:var(--ink);line-height:1.1;letter-spacing:.3px}
+.ia-brand b span{color:#f59e0b}
 .ia-brand small{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink2);font-weight:700;margin-top:1px}
 .ia-online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;border:1.5px solid var(--bg)}
 .ia-online-dot.err{background:#ef4444}
@@ -570,7 +569,17 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 #iaCounter{font-size:10px;font-weight:800;color:var(--mut);text-align:right;padding:3px 16px 0}
 .scroll-fab{position:fixed;right:16px;z-index:65;width:44px;height:44px;border-radius:50%;background:rgba(14,22,40,.92);border:1.5px solid rgba(148,163,184,.32);display:grid;place-items:center;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s,transform .25s,visibility .25s;backdrop-filter:blur(8px)}
 .scroll-fab.on{opacity:1;visibility:visible;transform:translateY(0)}
-.scroll-fab .ico{width:20px;height:20px;stroke-width:2.4}
+.cart-fab{position:fixed;right:0;top:50%;transform:translateY(-50%) translateX(130%);z-index:75;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:18px 0 0 18px;background:linear-gradient(160deg,#fff7ed 0%,#fde68a 35%,#f59e0b 100%);color:#1c1405;box-shadow:-6px 10px 24px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.55);opacity:0;visibility:hidden;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .3s,visibility .3s;pointer-events:none;border:1.5px solid #d97706;border-right:0}
+.cart-fab.on{transform:translateY(-50%) translateX(0);opacity:1;visibility:visible;pointer-events:auto}
+.cart-fab:active{transform:translateY(-50%) translateX(0) scale(.96)}
+.cart-fab .fab-basket{width:44px;height:44px;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.cart-fab-meta{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.cart-fab-total{font-size:12.5px;font-weight:900;white-space:nowrap;color:#1c1405}
+.cart-fab-count{font-size:9.5px;font-weight:900;color:#7c2d12;white-space:nowrap}
+.cart-fab-badge{position:absolute;top:-6px;left:-6px;min-width:24px;height:24px;padding:0 5px;border-radius:99px;background:radial-gradient(circle at 35% 30%,#f87171,#dc2626 65%,#991b1b);color:#fff;font-size:11.5px;font-weight:900;display:grid;place-items:center;border:2px solid #fff7ed;box-shadow:0 4px 10px rgba(0,0,0,.45);transform:scale(0);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.cart-fab-badge.on{transform:scale(1)}
+.cart-fab-badge.pop{animation:cartPop .38s ease}
+@keyframes cartPop{0%{transform:scale(1)}40%{transform:scale(1.38)}100%{transform:scale(1)}}
 #scrollTopBtn{bottom:92px}
 #iaScrollBtn{position:absolute;right:14px;bottom:112px;z-index:5}
 .rt-toast-wrap{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:0;right:0;z-index:340;padding:0 10px;pointer-events:none;display:flex;flex-direction:column;gap:8px;align-items:center}
@@ -583,9 +592,9 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .rt-toast .rt-sub{font-size:11.5px;font-weight:700;opacity:.95;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt-toast .rt-go{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55);display:grid;place-items:center;color:#fff;flex-shrink:0}
 .rt-toast .rt-go .ico{width:18px;height:18px;stroke-width:2.6}
-.rt-toast .rt-chrono{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#fde68a,#facc15);transform-origin:left center;transform:scaleX(1);animation:rtChrono 5s linear forwards}
+.rt-toast .rt-chrono{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#fde68a,#facc15);transform-origin:left center;transform:scaleX(1);animation:rtChrono 7s linear forwards}
 @keyframes rtChrono{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.sunday-banner.open{animation:none}.skel{animation:none}.ia-typing span{animation:none}.card-img{animation:none}.ia-nav-label.touch{animation:none}}
+@media (prefers-reduced-motion:reduce){.sunday-banner.open{animation:none}.skel{animation:none}.ia-typing span{animation:none}.card-img{animation:none}.cart-fab-badge.pop{animation:none}}
 @media (prefers-contrast:more){:root{--ln:#334155;--sf:#1e293b}.card{border-width:2px}}
 body.app-hidden .sunday-banner.open,body.app-hidden .card-img,body.app-hidden .skel{animation:none}
 </style>
@@ -701,6 +710,39 @@ body.app-hidden .sunday-banner.open,body.app-hidden .card-img,body.app-hidden .s
 </div>
 </div>
 <button class="scroll-fab" id="scrollTopBtn" aria-label="Retour en haut"><span class="ico"><svg><use href="#i-chevron-up"/></svg></span></button>
+<button class="cart-fab" id="cartFab" aria-label="Panier">
+<span class="cart-fab-badge" id="cartFabBadge">0</span>
+<svg class="fab-basket" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="fbHandle" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset=".5" stop-color="#94a3b8"/><stop offset="1" stop-color="#475569"/></linearGradient>
+<linearGradient id="fbGrid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+<linearGradient id="fbFrame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset=".5" stop-color="#64748b"/><stop offset="1" stop-color="#334155"/></linearGradient>
+<radialGradient id="fbWheel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#94a3b8"/><stop offset="1" stop-color="#0f172a"/></radialGradient>
+</defs>
+<path d="M10 14h7l3 4" fill="none" stroke="url(#fbHandle)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 18h38l-4.2 17.5a5 5 0 0 1-4.9 3.8H26.6a5 5 0 0 1-4.9-3.9L18 18z" fill="#1e293b" stroke="url(#fbFrame)" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M24 20.5l2 16.5M32 20.5v17M40 20.5l-2 16.5M48 20.5l-3.4 16.2M22.5 26.5h30M21.5 32.5h30.5" fill="none" stroke="url(#fbGrid)" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M20.5 20.5h35" fill="none" stroke="url(#fbHandle)" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="27" cy="24" rx="7" ry="6" fill="#22c55e"/>
+<ellipse cx="26" cy="23" rx="4.5" ry="3.6" fill="#86efac" opacity=".65"/>
+<circle cx="35.5" cy="22.5" r="5.8" fill="#ef4444"/>
+<circle cx="34.2" cy="21.2" r="2" fill="#fca5a5" opacity=".75"/>
+<ellipse cx="43" cy="24" rx="6" ry="4.6" fill="#f59e0b"/>
+<ellipse cx="43" cy="23" rx="3.8" ry="2.4" fill="#fde68a" opacity=".75"/>
+<rect x="39" y="15.5" width="8.5" height="11" rx="2.4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/>
+<rect x="40.6" y="12.8" width="6.3" height="3" rx="1.2" fill="#3b82f6"/>
+<circle cx="25" cy="53" r="5.2" fill="url(#fbWheel)" stroke="#94a3b8" stroke-width="1.6"/>
+<circle cx="25" cy="53" r="2" fill="#cbd5e1"/>
+<circle cx="46" cy="53" r="5.2" fill="url(#fbWheel)" stroke="#94a3b8" stroke-width="1.6"/>
+<circle cx="46" cy="53" r="2" fill="#cbd5e1"/>
+<path d="M26 44.5h16" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M14 44l4 6h18" fill="none" stroke="url(#fbFrame)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<span class="cart-fab-meta">
+<span class="cart-fab-total" id="cartFabTotal">0 FC</span>
+<span class="cart-fab-count" id="cartFabCount">0 article</span>
+</span>
+</button>
 <div class="bottom-nav" id="bottomNav">
 <button class="nav-btn on" data-tab="shop"><span class="ico"><svg><use href="#i-home"/></svg></span><span id="navShopTxt"></span></button>
 <button class="nav-btn nav-ia" id="iaNavBtn" aria-label="Assistant IA">
@@ -941,6 +983,7 @@ let CONFIG = {
   footer_show_delay: 2000,
   scroll_fab_threshold: 400,
   ia_idle_hint_ms: 5000,
+  welcome_back_ms: 300000,
   tiers: [
     { id: "nouveau", min: 0, plafond: 20000 },
     { id: "ancien", min: 500, plafond: 50000 },
@@ -1140,7 +1183,6 @@ let TRANSLATIONS = {
     status_delivered: "Livré",
     ia_ph: "Écrivez votre message...",
     ia_quit: "Fermer l'assistant",
-    ia_touch_me: "Touchez-moi",
     scroll_top: "Retour en haut",
     scroll_bottom: "Aller en bas",
     rt_title_confirmed: "Commande confirmée",
@@ -1296,7 +1338,6 @@ let TRANSLATIONS = {
     status_delivered: "Delivered",
     ia_ph: "Type your message...",
     ia_quit: "Close assistant",
-    ia_touch_me: "Touch me",
     scroll_top: "Back to top",
     scroll_bottom: "Go to bottom",
     rt_title_confirmed: "Order confirmed",
@@ -1452,7 +1493,6 @@ let TRANSLATIONS = {
     status_delivered: "Epesami",
     ia_ph: "Koma message na yo...",
     ia_quit: "Kokanga mosungi",
-    ia_touch_me: "Fina ngai",
     scroll_top: "Kozonga na likolo",
     scroll_bottom: "Kokita na nse",
     rt_title_confirmed: "Commande ekatisami",
@@ -1608,7 +1648,6 @@ let TRANSLATIONS = {
     status_delivered: "Imefikishwa",
     ia_ph: "Andika ujumbe wako...",
     ia_quit: "Funga msaidizi",
-    ia_touch_me: "Niguse",
     scroll_top: "Rudi juu",
     scroll_bottom: "Nenda chini",
     rt_title_confirmed: "Oda imethibitishwa",
@@ -1648,8 +1687,8 @@ let MESSAGES = {
     toast_msg_too_long_sub: "Maximum 500 caractères",
     toast_order_ok: "Commande enregistrée",
     toast_copy: "Copié",
-    toast_ia_hint: "Assistant IA",
-    toast_ia_hint_sub: "Touchez-moi pour discuter avec moi",
+    toast_welcome_title: "Bienvenue dans ton espace !",
+    toast_welcome_sub: "Bon retour sur RAPIDOF",
     ia_fallback_server: "Allô, je suis momentanément indisponible. J'ai redirigé votre message à l'assistant humain : +243 845 048 412.",
     ia_fallback_network: "Vous avez un problème de connexion. Vérifiez puis réessayez.",
     ia_welcome: "Allô{name}, je suis l'assistant RAPIDOF. Posez votre question sur les produits, la livraison, votre commande ou l'offre gratuite du dimanche.",
@@ -1688,8 +1727,8 @@ let MESSAGES = {
     toast_msg_too_long_sub: "Maximum 500 characters",
     toast_order_ok: "Order saved",
     toast_copy: "Copied",
-    toast_ia_hint: "AI Assistant",
-    toast_ia_hint_sub: "Touch me to chat with me",
+    toast_welcome_title: "Welcome to your space!",
+    toast_welcome_sub: "Welcome back to RAPIDOF",
     ia_fallback_server: "Hello, I am temporarily unavailable. I redirected your message to the human assistant: +243 845 048 412.",
     ia_fallback_network: "You have a connection problem. Check and try again.",
     ia_welcome: "Hello{name}, I am the RAPIDOF assistant. Ask me about products, delivery, your order or the free Sunday offer.",
@@ -1728,8 +1767,8 @@ let MESSAGES = {
     toast_msg_too_long_sub: "Maximum 500 caractères",
     toast_order_ok: "Commande ebombami",
     toast_copy: "Ekopiami",
-    toast_ia_hint: "Mosungi IA",
-    toast_ia_hint_sub: "Fina ngai mpo na kosolola na ngai",
+    toast_welcome_title: "Boyambi na esika na yo !",
+    toast_welcome_sub: "Boyambi lisusu na RAPIDOF",
     ia_fallback_server: "Mbote, nazali te mpo na sikoyo. Natindi message na yo epai ya mosungi ya maboko: +243 845 048 412.",
     ia_fallback_network: "Ozali na probleme ya connexion. Tala mpe mekola lisusu.",
     ia_welcome: "Mbote{name}, nazali mosungi ya RAPIDOF. Tuna ngai na biloko, bokaboli, commande na yo to offre ya dimanche.",
@@ -1768,8 +1807,8 @@ let MESSAGES = {
     toast_msg_too_long_sub: "Kiwango cha juu herufi 500",
     toast_order_ok: "Oda imehifadhiwa",
     toast_copy: "Imenakiliwa",
-    toast_ia_hint: "Msaidizi IA",
-    toast_ia_hint_sub: "Niguse ili kuzungumza nami",
+    toast_welcome_title: "Karibu kwenye nafasi yako!",
+    toast_welcome_sub: "Karibu tena kwenye RAPIDOF",
     ia_fallback_server: "Habari, kwa sasa sipatikani. Nimetuma ujumbe wako kwa msaidizi wa binadamu: +243 845 048 412.",
     ia_fallback_network: "Una tatizo la muunganisho. Angalia na ujaribu tena.",
     ia_welcome: "Habari{name}, mimi ni msaidizi wa RAPIDOF. Niulize kuhusu bidhaa, usafirishaji, oda yako au ofa ya bure ya Jumapili.",
@@ -1789,7 +1828,7 @@ let MESSAGES = {
     order_status_cancelled: "Oda imeghairiwa"
   }
 };
-const LANG_KEY = "rapido_lang", THEME_KEY = "rapido_theme", CART_KEY = "cart", IA_KEY = "rapido_ia_history", IA_HINT_KEY = "rapido_ia_hint_seen";
+const LANG_KEY = "rapido_lang", THEME_KEY = "rapido_theme", CART_KEY = "cart", IA_KEY = "rapido_ia_history", IA_HINT_KEY = "rapido_ia_hint_seen", LAST_SEEN_KEY = "rapido_last_seen";
 async function loadJSON(path) {
   const r = await fetch(path);
   if (!r.ok) throw Error(path + " " + r.status);
@@ -1886,7 +1925,7 @@ function applyI18n() {
   $("cartHeadTitle").textContent = t("cart");
   document.querySelectorAll("#langList .lang-item").forEach(el => el.classList.toggle("on", el.dataset.lang === LANG));
   const iaLbl = $("iaNavLabel");
-  if (iaLbl) iaLbl.textContent = IA_HINT_ACTIVE ? t("ia_touch_me") : "IA";
+  if (iaLbl) iaLbl.textContent = "IA";
 }
 function setLanguage(lang) {
   if (!TRANSLATIONS[lang]) return;
@@ -2303,20 +2342,38 @@ function addToCart(id, unit, qty = 1) {
     existing = state.cart.find(x => x.key === key);
   if (existing) { toast(tm("toast_cart"), p.name + " (" + unit + ")"); return; }
   state.cart.push({ key, id: p.id, name: p.name, unit, unitPrice, basePrice: unitPrice, image: p.image, qty });
-  saveCart(); updateCartPill();
+  saveCart(); updateCartPill(true);
   const btn = document.querySelector(`[data-add="${id}"]`);
   if (btn) { btn.classList.add("added"); btn.innerHTML = ico("i-check"); }
   haptic(15);
   toast(tm("toast_cart"), qty + "× " + p.name + " (" + unit + ")");
   try { const bc = new BroadcastChannel("rapidof-cart"); bc.postMessage({ type: "cart-updated", cart: state.cart }); bc.close(); } catch {}
-  resetIaIdleTimer();
 }
-function updateCartPill() {
-  $("cartCount").textContent = state.cart.reduce((s, x) => s + x.qty, 0);
-  $("cartTotal").textContent = fmt(cartTotal()) + " FC";
+let __lastCartQty = 0;
+function updateCartPill(animate = false) {
+  const qty = state.cart.reduce((s, x) => s + x.qty, 0);
+  const totalTxt = fmt(cartTotal()) + " FC";
+  $("cartCount").textContent = qty;
+  $("cartTotal").textContent = totalTxt;
+  const fab = $("cartFab");
+  if (fab) {
+    const badge = $("cartFabBadge");
+    badge.textContent = qty;
+    $("cartFabTotal").textContent = totalTxt;
+    $("cartFabCount").textContent = qty + " " + (qty > 1 ? t("articles_plur") : t("articles_sing"));
+    badge.classList.toggle("on", qty > 0);
+    if (animate && qty > __lastCartQty) {
+      badge.classList.remove("pop"); void badge.offsetWidth; badge.classList.add("pop");
+    }
+    fab.classList.toggle("on", qty > 0);
+  }
+  __lastCartQty = qty;
 }
-const closeCart = () => $("cartFull").classList.remove("on");
-function openCart() { $("cartFull").classList.add("on"); renderCart(); }
+const openCartFromAnywhere = () => { state.cartStep = 1; state.editing = null; state.householdAddressDirty = false; state.householdAddress = ""; openCart(); };
+$("cartPill").onclick = openCartFromAnywhere;
+$("cartFab").onclick = () => { openCartFromAnywhere(); haptic(10); };
+const closeCart = () => { $("cartFull").classList.remove("on"); $("cartFab")?.classList.toggle("on", state.cart.length > 0); };
+function openCart() { $("cartFull").classList.add("on"); $("cartFab")?.classList.remove("on"); renderCart(); }
 function updateCartFooter() {
   const f = $("cartFoot");
   if (state.cartStep === 1) {
@@ -2353,7 +2410,7 @@ function renderCart() {
         if (x.qty <= 0) {
           state.cart = state.cart.filter(z => z.key !== btn.dataset.key);
           row?.remove();
-          if (!state.cart.length) { renderCart(); return; }
+          if (!state.cart.length) { updateCartPill(); renderCart(); return; }
         } else {
           const p = state.products.find(z => z.id === x.id) || x,
             basePrice = x.unitPrice != null ? x.unitPrice : getVariantPrice(p, x.unit),
@@ -2393,10 +2450,20 @@ function renderCart() {
     total = Math.max(0, sub - sunGift) + del,
     low = sub < minOrder, high = sub > plaf, ed = !!state.editing;
   const autoAddr = getHouseholdAutoAddress();
-  let addr = ed && state.editing.address ? state.editing.address : (state.householdAddressDirty ? state.householdAddress : (autoAddr || state.lastAddr || ""));
-  if (!state.householdAddressDirty && autoAddr) state.householdAddress = autoAddr;
-  const addrIsAuto = !state.householdAddressDirty && !!autoAddr && addr === autoAddr;
   const hasHousehold = isHouseholdLinked();
+  const addrLocked = hasHousehold && !ed;
+  let addr;
+  if (addrLocked) {
+    addr = autoAddr;
+    state.householdAddress = autoAddr;
+    state.householdAddressDirty = false;
+  } else {
+    addr = ed && state.editing.address
+      ? state.editing.address
+      : (state.householdAddressDirty ? state.householdAddress : (autoAddr || state.lastAddr || ""));
+    if (!state.householdAddressDirty && autoAddr) state.householdAddress = autoAddr;
+  }
+  const addrIsAuto = addrLocked || (!state.householdAddressDirty && !!autoAddr && addr === autoAddr);
   let mb;
   if (low) {
     const rest = minOrder - sub, pct = Math.min(100, sub / minOrder * 100);
@@ -2408,8 +2475,12 @@ function renderCart() {
     mb = `<div class="del-min ok"><div class="top"><b>${ico("i-clock")}${t("min_reached")}</b><span>${fmt(sub)} FC</span></div><div class="bar"><i style="width:100%"></i></div><p><span class="ok-ic">✓</span>${t("can_continue")}</p></div>`;
   }
   const giftRow = sunGift > 0 ? `<div class="r gift"><span class="l">${ico("i-gift")} ${t("sunday_offer")}</span><b>−${fmt(sunGift)} FC</b></div>` : "";
-  const addrTag = addrIsAuto ? `<span class="auto-tag">${t("tag_auto")}</span>` : `<span class="auto-tag manual">${t("tag_manual")}</span>`;
-  b.innerHTML = `<div class="del-addr"><svg class="del-addr-pin-bg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b162b"/></svg><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>${t("address")}</b>${addrTag}</div><div class="del-addr-field"><span class="home-ic ico"><svg><use href="#i-home"/></svg></span><textarea id="addrInput" rows="1" placeholder="${esc(t("addr_ph"))}">${esc(addr)}</textarea><button type="button" class="edit-btn" id="addrEditBtn" aria-label="Modifier adresse">${ico("i-edit")}</button></div><small><span class="info-ic">i</span>${hasHousehold ? t("addr_household_auto") : t("addr_hint")}</small></div><div class="del-sum"><h4>${ico("i-file")}${t("order_summary")}</h4><div class="r"><span class="l">${ico("i-cart")} ${t("subtotal")}</span><b>${fmt(sub)} FC</b></div>${giftRow}<div class="r"><span class="l">${ico("i-truck")} ${t("delivery_promo")}<span class="promo-tag">${t("tag_promo")}</span></span><b>${sunActive ? t("delivery_free") : fmt(del) + " FC"}</b></div><div class="total ${total === 0 ? "free" : ""}"><span>${ico("i-wallet")}${t("total_pay")}</span><b>${total === 0 ? "0 FC 🎉" : fmt(total) + " FC"}</b></div></div>${mb}`;
+  const addrTag = addrLocked
+    ? `<span class="auto-tag" style="background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.55);color:#93c5fd">🔒 ${t("tag_auto")}</span>`
+    : addrIsAuto
+      ? `<span class="auto-tag">${t("tag_auto")}</span>`
+      : `<span class="auto-tag manual">${t("tag_manual")}</span>`;
+  b.innerHTML = `<div class="del-addr"><svg class="del-addr-pin-bg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b162b"/></svg><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>${t("address")}</b>${addrTag}</div><div class="del-addr-field"><span class="home-ic ico"><svg><use href="#i-home"/></svg></span><textarea id="addrInput" rows="1" placeholder="${esc(t("addr_ph"))}" ${addrLocked ? "readonly" : ""} style="${addrLocked ? "opacity:.9;cursor:not-allowed" : ""}">${esc(addr)}</textarea>${addrLocked ? "" : `<button type="button" class="edit-btn" id="addrEditBtn" aria-label="Modifier adresse">${ico("i-edit")}</button>`}</div><small><span class="info-ic">i</span>${hasHousehold ? (addrLocked ? "Adresse du ménage (verrouillée)" : t("addr_household_auto")) : t("addr_hint")}</small></div><div class="del-sum"><h4>${ico("i-file")}${t("order_summary")}</h4><div class="r"><span class="l">${ico("i-cart")} ${t("subtotal")}</span><b>${fmt(sub)} FC</b></div>${giftRow}<div class="r"><span class="l">${ico("i-truck")} ${t("delivery_promo")}<span class="promo-tag">${t("tag_promo")}</span></span><b>${sunActive ? t("delivery_free") : fmt(del) + " FC"}</b></div><div class="total ${total === 0 ? "free" : ""}"><span>${ico("i-wallet")}${t("total_pay")}</span><b>${total === 0 ? "0 FC 🎉" : fmt(total) + " FC"}</b></div></div>${mb}`;
   const upd = () => {
     const v = ($("addrInput")?.value || "").trim(), ok = v.length >= 5, can = !low && !high && ok, btn = $("orderBtn");
     if (!btn) return;
@@ -2427,13 +2498,15 @@ function renderCart() {
   };
   f.innerHTML = `<button class="primary-btn danger" id="orderBtn" disabled><span class="prog-fill" id="orderProgFill"></span><span class="btn-lbl" id="orderBtnLbl"></span></button><button class="ghost-btn" id="cartBack2">${ico("i-arrow-left")} ${t("back_cart")}</button>`;
   upd();
-  $("addrInput").oninput = () => {
-    state.householdAddress = $("addrInput").value; state.householdAddressDirty = true;
-    const tag = b.querySelector(".del-addr-top .auto-tag");
-    if (tag) { tag.className = "auto-tag manual"; tag.textContent = t("tag_manual"); }
-    upd();
-  };
-  const ae = $("addrEditBtn"); ae && (ae.onclick = () => $("addrInput").focus());
+  if (!addrLocked) {
+    $("addrInput").oninput = () => {
+      state.householdAddress = $("addrInput").value; state.householdAddressDirty = true;
+      const tag = b.querySelector(".del-addr-top .auto-tag");
+      if (tag) { tag.className = "auto-tag manual"; tag.textContent = t("tag_manual"); }
+      upd();
+    };
+    const ae = $("addrEditBtn"); ae && (ae.onclick = () => $("addrInput").focus());
+  }
   $("orderBtn").onclick = () => {
     const a = ($("addrInput").value || "").trim();
     if (a.length < 5) return toast(t("address"), tm("toast_addr_incomplete"));
@@ -2753,7 +2826,6 @@ function switchTab(tab, opts = {}) {
   if (!opts.keepScroll) $("mainScroll").scrollTop = 0;
   updateScrollTopFab();
   haptic(8);
-  resetIaIdleTimer();
 }
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b => {
   b.onclick = () => switchTab(b.dataset.tab);
@@ -2813,7 +2885,6 @@ $("phSave").onclick = async () => {
 $("sundayBanner").onclick = openSundayPopup;
 $("sundayPopOk").onclick = () => $("sheetSunday").classList.remove("on");
 $("sheetSunday").onclick = e => { if (e.target.id === "sheetSunday") $("sheetSunday").classList.remove("on"); };
-$("cartPill").onclick = () => { state.cartStep = 1; state.editing = null; state.householdAddressDirty = false; state.householdAddress = ""; openCart(); };
 $("cartBackBtn").onclick = () => { if (state.cartStep === 2 && !state.editing) { state.cartStep = 1; renderCart(); } else closeCart(); };
 $("search").oninput = e => { state.search = e.target.value; state.visibleCount = 6; filterShop(); };
 $("searchAiBtn").onclick = () => { ia.navBtn.click(); };
@@ -2855,7 +2926,13 @@ const ia = {
 let iaHistory = [];
 try { iaHistory = JSON.parse(localStorage.getItem(IA_KEY) || "[]"); } catch { iaHistory = []; }
 const iaSave = () => { try { localStorage.setItem(IA_KEY, JSON.stringify(iaHistory.slice(-80))); } catch {} };
-function iaSetStatus(st, l) { ia.status.textContent = "Assistant IA · " + l; ia.dot.className = "ia-online-dot" + (st === "error" ? " err" : st === "load" ? " load" : ""); const d = $("iaNavDot"); if (d) d.className = "ia-dot" + (st === "error" ? " err" : st === "load" ? " load" : ""); }
+function iaSetStatus(st, l) {
+  ia.status.textContent = l;
+  ia.status.style.color = st === "error" ? "#f87171" : st === "load" ? "#fbbf24" : "#cbd5e1";
+  ia.dot.className = "ia-online-dot" + (st === "error" ? " err" : st === "load" ? " load" : "");
+  const d = $("iaNavDot");
+  if (d) d.className = "ia-dot" + (st === "error" ? " err" : st === "load" ? " load" : "");
+}
 function iaPush(m, persist = true) {
   const row = document.createElement("div"); row.className = "ia-msg " + m.role;
   const avatar = document.createElement("div"); avatar.className = "ia-avatar";
@@ -2957,7 +3034,6 @@ ia.navBtn.onclick = () => {
   requestAnimationFrame(() => ia.full.classList.add("on"));
   setTimeout(() => { ia.input.focus(); updateIaScrollFab(); }, 280);
   haptic(8);
-  hideIaTouchHint();
 };
 document.addEventListener("click", ev => {
   if (ev.target.closest("#iaClose")) iaClose();
@@ -3052,7 +3128,26 @@ function showRtToast(ev) {
   const timer = setTimeout(() => {
     el.classList.remove("on");
     setTimeout(() => el.remove(), 500);
-  }, 5000);
+  }, 7000);
+  __rtToastTimers.set(el, timer);
+}
+function showWelcomeToast() {
+  const wrap = $("rtToastWrap");
+  if (!wrap) return;
+  const el = document.createElement("div");
+  el.className = "rt-toast";
+  el.setAttribute("role", "status");
+  el.innerHTML = `<div class="rt-ic">${ico("i-sparkle")}</div><div class="rt-body"><div class="rt-title">${esc(tm("toast_welcome_title"))}</div><div class="rt-sub">${esc(tm("toast_welcome_sub"))}</div></div><div class="rt-go">${ico("i-chevron-right")}</div><div class="rt-chrono"></div>`;
+  el.onclick = () => {
+    el.classList.remove("on");
+    setTimeout(() => el.remove(), 500);
+  };
+  wrap.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+  const timer = setTimeout(() => {
+    el.classList.remove("on");
+    setTimeout(() => el.remove(), 500);
+  }, 7000);
   __rtToastTimers.set(el, timer);
 }
 function __syncApplyOrderEvent(ev) {
@@ -3200,6 +3295,10 @@ function __syncConnect() {
 document.addEventListener("visibilitychange", () => {
   document.body.classList.toggle("app-hidden", document.hidden);
   if (!document.hidden) {
+    const now = Date.now();
+    const last = Number(localStorage.getItem(LAST_SEEN_KEY) || 0);
+    if (last && now - last >= (CONFIG.welcome_back_ms ?? 300000)) showWelcomeToast();
+    localStorage.setItem(LAST_SEEN_KEY, String(now));
     renderSundayBannerSmart();
     if (!__syncWS || __syncWS.readyState === WebSocket.CLOSED || __syncWS.readyState === WebSocket.CLOSING) __syncConnect();
     if (state.user) {
@@ -3207,8 +3306,15 @@ document.addEventListener("visibilitychange", () => {
         if (!$("viewOrders").classList.contains("hidden")) renderOrders();
       }).catch(() => {});
     }
-    resetIaIdleTimer();
+  } else {
+    localStorage.setItem(LAST_SEEN_KEY, String(Date.now()));
   }
+});
+window.addEventListener("pageshow", ev => {
+  const now = Date.now();
+  const last = Number(localStorage.getItem(LAST_SEEN_KEY) || 0);
+  if (last && now - last >= (CONFIG.welcome_back_ms ?? 300000)) showWelcomeToast();
+  localStorage.setItem(LAST_SEEN_KEY, String(now));
 });
 window.addEventListener("online", () => {
   if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect();
@@ -3224,7 +3330,6 @@ window.addEventListener("focus", () => {
 window.addEventListener("beforeunload", () => {
   clearInterval(__syncPingTimer);
   clearTimeout(__syncReconnectTimer);
-  clearTimeout(__iaIdleTimer);
   try { __syncWS?.close(); } catch {}
 });
 document.addEventListener("contextmenu", ev => ev.preventDefault());
@@ -3248,36 +3353,11 @@ try {
     }
   };
 } catch {}
-let IA_HINT_ACTIVE = false, __iaIdleTimer = null;
 function showIaTouchHint() {
   if (!ia.label) return;
-  IA_HINT_ACTIVE = true;
-  ia.label.textContent = t("ia_touch_me");
-  ia.label.classList.add("touch");
-  if (!localStorage.getItem(IA_HINT_KEY)) {
-    localStorage.setItem(IA_HINT_KEY, "1");
-    toast(tm("toast_ia_hint"), tm("toast_ia_hint_sub"));
-  }
-}
-function hideIaTouchHint() {
-  if (!ia.label) return;
-  IA_HINT_ACTIVE = false;
   ia.label.textContent = "IA";
   ia.label.classList.remove("touch");
-  resetIaIdleTimer();
 }
-function resetIaIdleTimer() {
-  clearTimeout(__iaIdleTimer);
-  if (IA_HINT_ACTIVE) hideIaTouchHint();
-  __iaIdleTimer = setTimeout(() => {
-    if (ia.full.classList.contains("on")) return;
-    if (document.hidden) return;
-    showIaTouchHint();
-  }, CONFIG.ia_idle_hint_ms ?? 5000);
-}
-["scroll", "click", "touchstart", "keydown", "mousemove", "wheel", "input"].forEach(evt => {
-  window.addEventListener(evt, () => { if (IA_HINT_ACTIVE) hideIaTouchHint(); else resetIaIdleTimer(); }, { passive: true });
-});
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(() => {}); }
 const safeRender = fn => { try { return fn(); } catch (e) { console.error(e); setTimeout(() => location.reload(), 1500); } };
 const idle = fn => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 1));
@@ -3296,7 +3376,7 @@ window.__rapidoReady = true;
     if (user === null) { redirectToLogin(); return; }
     if (user === undefined) {
       state.user = null; state.loading = false;
-      updateOfflineBar(); renderChips(); renderShop(); resetIaIdleTimer(); return;
+      updateOfflineBar(); renderChips(); renderShop(); return;
     }
     state.user = user; state.profile = null; state.loading = true;
     renderShopSkeleton();
@@ -3307,14 +3387,16 @@ window.__rapidoReady = true;
       timeout = new Promise(r => setTimeout(() => r("timeout"), 20000));
     await Promise.race([loadAll, timeout]);
     state.loading = false;
-    updateCartPill(); renderChips();
+    updateCartPill(); updateCartFabVisibility(); renderChips();
     safeRender(() => { renderShop(); renderOrders(); });
     idle(() => { renderAccount(); renderSundayBannerSmart(); });
-    resetIaIdleTimer();
+    const now = Date.now();
+    const last = Number(localStorage.getItem(LAST_SEEN_KEY) || 0);
+    if (last && now - last >= (CONFIG.welcome_back_ms ?? 300000)) showWelcomeToast();
+    localStorage.setItem(LAST_SEEN_KEY, String(now));
   } catch (e) {
     console.error("Boot failed:", e);
     state.loading = false; renderChips(); renderShop();
-    resetIaIdleTimer();
   }
 })();
 </script>

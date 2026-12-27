@@ -2419,7 +2419,7 @@ function compactLabel(sk) {
 function renderOrders() {
   const l = $("ordersList");
   if (!l) return;
-  if (state.loadingOrders) {
+  if (state.loadingOrders && !state.orders.length) {
     l.innerHTML = Array.from({ length: 3 }).map(() => '<div class="skel" style="height:90px;margin-bottom:12px"></div>').join("");
     return;
   }
@@ -2639,7 +2639,11 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach(b => {
     b.classList.add("on");
     ["shop", "orders"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== b.dataset.tab));
     if (b.dataset.tab === "shop") renderSundayBannerSmart();
-    if (b.dataset.tab === "orders") { state.expandedOrders.clear(); renderOrders(); }
+    if (b.dataset.tab === "orders") {
+      state.expandedOrders.clear();
+      renderOrders();
+      loadOrders().then(() => renderOrders()).catch(() => {});
+    }
     $("bottomNav").classList.remove("hide");
     $("mainScroll").scrollTop = 0;
     updateScrollTopFab();
@@ -2862,9 +2866,6 @@ window.addEventListener("online", () => {
   if (!state.profile) loadProfile();
 });
 updateOfflineBar();
-/* ============================================================
-   TEMPS RÉEL (WebSocket via Durable Object RapidoSync)
-   ============================================================ */
 const SYNC_WS_URL = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/sync";
 let __syncWS = null, __syncReconnectTimer = null, __syncBackoff = 1000, __syncPingTimer = null;
 function __syncApplyOrderEvent(ev) {
@@ -2887,24 +2888,54 @@ function __syncHandle(ev) {
   switch (ev.type) {
     case "order_created":
       if (ev.orderId && state.user) {
-        loadOrders().then(() => { if (!$("viewOrders").classList.contains("hidden")) renderOrders(); });
+        loadOrders().then(() => {
+          if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+        }).catch(() => {});
       }
       break;
     case "order_updated":
     case "order_status":
-      __syncApplyOrderEvent(ev);
+      if (ev.orderId) {
+        loadOrders().then(() => {
+          if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+        }).catch(() => {
+          __syncApplyOrderEvent(ev);
+        });
+      } else {
+        __syncApplyOrderEvent(ev);
+      }
       break;
     case "order_cancelled":
-      __syncApplyOrderEvent(ev);
+      if (ev.orderId) {
+        loadOrders().then(() => {
+          if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+        }).catch(() => {
+          __syncApplyOrderEvent(ev);
+        });
+      } else {
+        __syncApplyOrderEvent(ev);
+      }
       break;
     case "order_delivered":
-      __syncApplyOrderEvent(ev);
-      loadProfile().then(() => { renderAccount(); renderSundayBannerSmart(); });
+      if (ev.orderId) {
+        loadOrders().then(() => {
+          if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+        }).catch(() => {
+          __syncApplyOrderEvent(ev);
+        });
+      } else {
+        __syncApplyOrderEvent(ev);
+      }
+      loadProfile().then(() => { renderAccount(); renderSundayBannerSmart(); }).catch(() => {});
       break;
     case "tournee_created":
     case "tournee_started":
     case "tournee_finished":
-      if (state.user) loadOrders().then(() => { if (!$("viewOrders").classList.contains("hidden")) renderOrders(); });
+      if (state.user) {
+        loadOrders().then(() => {
+          if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+        }).catch(() => {});
+      }
       break;
   }
 }
@@ -2927,10 +2958,14 @@ function __syncConnect() {
     __syncPingTimer = setInterval(() => {
       try { if (__syncWS?.readyState === WebSocket.OPEN) __syncWS.send(JSON.stringify({ type: "ping", t: Date.now() })); } catch {}
     }, 25000);
+    if (state.user && !$("viewOrders").classList.contains("hidden")) {
+      loadOrders().then(() => renderOrders()).catch(() => {});
+    }
   };
   __syncWS.onmessage = e => {
     try {
       const data = JSON.parse(e.data);
+      if (data && data.type === "pong") return;
       __syncHandle(data);
     } catch {}
   };
@@ -2946,11 +2981,21 @@ document.addEventListener("visibilitychange", () => {
   document.body.classList.toggle("app-hidden", document.hidden);
   if (!document.hidden) {
     renderSundayBannerSmart();
-    if (!__syncWS || __syncWS.readyState === WebSocket.CLOSED) __syncConnect();
+    if (!__syncWS || __syncWS.readyState === WebSocket.CLOSED || __syncWS.readyState === WebSocket.CLOSING) __syncConnect();
+    if (state.user && !$("viewOrders").classList.contains("hidden")) {
+      loadOrders().then(() => renderOrders()).catch(() => {});
+    }
   }
 });
-window.addEventListener("online", () => { if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect(); });
-window.addEventListener("focus", () => { if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect(); });
+window.addEventListener("online", () => {
+  if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect();
+  if (state.user && !$("viewOrders").classList.contains("hidden")) {
+    loadOrders().then(() => renderOrders()).catch(() => {});
+  }
+});
+window.addEventListener("focus", () => {
+  if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect();
+});
 window.addEventListener("beforeunload", () => {
   clearInterval(__syncPingTimer);
   clearTimeout(__syncReconnectTimer);
@@ -2999,6 +3044,7 @@ window.__rapidoReady = true;
     }
     state.user = user; state.profile = null; state.loading = true;
     renderShopSkeleton();
+    __syncConnect();
     await loadProfile();
     state.profile = { ...user, ...(state.profile || {}) };
     const loadAll = Promise.all([loadProducts(), loadOrders()]),
@@ -3008,7 +3054,6 @@ window.__rapidoReady = true;
     updateCartPill(); renderChips();
     safeRender(() => { renderShop(); renderOrders(); });
     idle(() => { renderAccount(); renderSundayBannerSmart(); });
-    __syncConnect();
   } catch (e) {
     console.error("Boot failed:", e);
     state.loading = false; renderChips(); renderShop();

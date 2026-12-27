@@ -54,11 +54,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--grn);box-shadow:0 0 0
 .online-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--grn-soft);color:var(--grn);font-size:11px;font-weight:900;flex-shrink:0}
 .online-dot{width:8px;height:8px;border-radius:50%;background:#16a34a}
 .online-dot.off{background:var(--red)}
-.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px 11px}
-.mode-btn{padding:12px 8px;border-radius:13px;background:var(--sf2);color:var(--ink2);font-weight:900;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid transparent}
-.mode-btn.on{background:var(--grn);color:#fff;box-shadow:0 4px 14px rgba(14,122,61,.35)}
-.mode-btn .ico{width:19px;height:19px}
-.scroll-area{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 92px;overscroll-behavior:contain}
+.scroll-area{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 78px;overscroll-behavior:contain}
 
 .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
 .kpi{padding:11px 8px;border-radius:15px;text-align:center;border:1px solid var(--ln);background:var(--sf);display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -270,11 +266,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--grn);box-shadow:0 0 0
 .rt-toast .rt-title{font-size:14px;font-weight:900}
 .rt-toast .rt-sub{font-size:11.5px;font-weight:700;opacity:.95}
 
-.bnav{position:fixed;bottom:0;left:0;right:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0));background:var(--sf);border-top:1px solid var(--ln);display:flex;gap:4px;z-index:30;box-shadow:0 -3px 14px rgba(0,0,0,.4)}
-.bnav button{flex:1;padding:8px 4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:10.5px;font-weight:800;position:relative}
+.bnav{position:fixed;bottom:0;left:0;right:0;padding:4px 12px calc(4px + env(safe-area-inset-bottom,0));background:var(--sf);border-top:1px solid var(--ln);display:flex;justify-content:center;z-index:30;box-shadow:0 -3px 14px rgba(0,0,0,.4)}
+.bnav button{padding:6px 18px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font-size:10px;font-weight:800;position:relative;min-width:88px}
 .bnav button.on{color:#4ade80}
 .bnav button.on::before{content:'';position:absolute;bottom:-4px;left:22%;right:22%;height:3px;border-radius:99px;background:#4ade80}
-.bnav button .ico{width:21px;height:21px}
+.bnav button .ico{width:19px;height:19px}
 
 #modal{position:fixed;inset:0;z-index:200;background:rgba(2,6,15,.85);display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
 #modal.on{display:flex}
@@ -301,7 +297,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--grn);box-shadow:0 0 0
 .det-liv-summary .l{font-size:12px;font-weight:800;color:var(--ink2);margin-top:4px}
 .det-liv-summary .tot{font-size:22px;font-weight:900;color:#4ade80;margin-top:12px}
 
-@media (max-width:380px){.brand h1{font-size:15px}.mode-btn{font-size:13px;padding:10px 4px}.kpi .v{font-size:18px}}
+@media (max-width:380px){.brand h1{font-size:15px}.kpi .v{font-size:18px}}
 </style>
 </head>
 <body>
@@ -382,17 +378,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--grn);box-shadow:0 0 0
       </div>
       <span class="online-pill"><span class="online-dot" id="onlineDot"></span><span id="onlineTxt">En ligne</span></span>
     </div>
-    <div class="mode-switch" id="modeSwitch">
-      <button class="mode-btn on" id="btnBusiness" data-mode="business"><span class="ico"><svg><use href="#i-briefcase"/></svg></span>Business</button>
-      <button class="mode-btn" id="btnMeeting" data-mode="meeting"><span class="ico"><svg><use href="#i-users"/></svg></span>Meeting</button>
-    </div>
   </div>
 
   <div class="scroll-area" id="mainScroll"></div>
 
   <div class="bnav">
-    <button id="navBusiness" data-tab="business"><span class="ico"><svg><use href="#i-briefcase"/></svg></span>Business</button>
-    <button id="navMeeting" data-tab="meeting"><span class="ico"><svg><use href="#i-users"/></svg></span>Meeting</button>
     <button id="navProfil" data-tab="profil"><span class="ico"><svg><use href="#i-user"/></svg></span>Profil</button>
   </div>
 </div>
@@ -444,7 +434,7 @@ const getOrderTs=o=>{
   if(typeof c==='string'){const d=new Date(c);return isNaN(d.getTime())?0:d.getTime();}
   return 0;
 };
-const todayKey=d=>{const x=d?new Date(d):new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const todayKey=d=>{const x=d?new Date(d):new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
 
 const FIREBASE_CONFIG={apiKey:"AIzaSyDX430AIfzzgfq3o8tXHwQfIptgWOZ-K8c",authDomain:"gesco-67c43.firebaseapp.com",projectId:"gesco-67c43",storageBucket:"gesco-67c43.firebasestorage.app",messagingSenderId:"333004443566",appId:"1:333004443566:web:76082c319083db10e9023f",measurementId:"G-92L76S4V7H"};
 let fb={app:null,auth:null,db:null};
@@ -685,7 +675,7 @@ function subscribeMeetingMsgs(){
   try{
     fb.msgUnsub=fb.db.collection('rapidof_meeting').orderBy('createdAt','asc').limit(100).onSnapshot(snap=>{
       st.meetingMsgs=snap.docs.map(d=>({id:d.id,...d.data()}));
-      if(st.tab==='meeting')renderMeetingWA();
+      if(st.tab==='meeting'||$('waFull').classList.contains('on'))renderMeetingWA();
     },()=>{});
   }catch{}
 }
@@ -723,8 +713,8 @@ function renderBusiness(){
 
 function getTimerState(o){
   const created=getOrderTs(o);
-  if(!created)return {state:'ok',ms:2700000};
-  const deadline=created+50*60*1000;
+  if(!created)return {state:'ok',ms:2400000};
+  const deadline=created+40*60*1000;
   const ms=Math.max(0,deadline-Date.now());
   const state=o.status==='delivered_paid'?'ok':(ms<=0?'late':(ms<10*60*1000?'warn':'ok'));
   return {state,ms};
@@ -1020,6 +1010,25 @@ async function sendMeetingMessage(){
   finally{send.disabled=false;}
 }
 
+async function clearMeetingMsgs(){
+  if(!fb.db){toast('Firebase non prêt','err');return;}
+  try{
+    const snap=await fb.db.collection('rapidof_meeting').get();
+    if(snap.empty){toast('Aucun message à effacer','ok');return;}
+    const batch=fb.db.batch();
+    snap.forEach(doc=>batch.delete(doc.ref));
+    await batch.commit();
+    st.meetingMsgs=[];
+    if($('waFull').classList.contains('on'))renderMeetingWA();
+    toast('Messages effacés','ok');
+  }catch(e){
+    const msg=e?.code==='permission-denied'
+      ? 'Permission refusée (règles Firestore)'
+      : (e?.message||'Erreur effacement');
+    toast(msg,'err');
+  }
+}
+
 $('waBack').onclick=closeMeetingWA;
 $('waSend').onclick=sendMeetingMessage;
 $('waInput').addEventListener('input',()=>{$('waInput').style.height='auto';$('waInput').style.height=Math.min($('waInput').scrollHeight,90)+'px';});
@@ -1027,20 +1036,10 @@ $('waInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.p
 $('waMore').onclick=()=>{
   openModal(`<h3>${ico('i-more')}Menu Meeting</h3><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
     <button class="btn-blu" id="waAskAnalyst" style="padding:12px;border-radius:11px;font-weight:900;font-size:13px">${ico('i-sparkle')} Demander à l'Analyste IA</button>
-    <button class="btn-ghost" id="waClearMsgs" style="padding:12px;border-radius:11px;font-weight:900;font-size:13px">Effacer les messages</button>
+    <button class="btn-red" id="waClearMsgs" style="padding:12px;border-radius:11px;font-weight:900;font-size:13px">Effacer les messages</button>
   </div><div class="actions"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>`);
   $('waAskAnalyst').onclick=()=>{closeModal();promptAnalyst();};
-  $('waClearMsgs').onclick=async()=>{
-    closeModal();
-    if(!fb.db)return;
-    try{
-      const snap=await fb.db.collection('rapidof_meeting').get();
-      const batch=fb.db.batch();
-      snap.forEach(doc=>batch.delete(doc.ref));
-      await batch.commit();
-      toast('Messages effacés','ok');
-    }catch{toast('Erreur','err');}
-  };
+  $('waClearMsgs').onclick=async()=>{closeModal();await clearMeetingMsgs();};
 };
 function promptAnalyst(){
   openModal(`<h3>${ico('i-sparkle')} Analyste IA</h3><p>Choisissez une analyse :</p><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
@@ -1135,6 +1134,26 @@ function openFullClientsList(){
 function openFullHouseholdsList(){
   openModal(`<h3>${ico('i-home')} Ménages (${st.households.length})</h3><div style="max-height:60vh;overflow-y:auto">${st.households.map((h,i)=>`<div class="p-row"><div class="av ${['grn','amb','pur'][i%3]}">${ico('i-home')}</div><div class="inf"><b>${esc(h.headName||h.code||'—')}</b><span>${h.memberCount||0} membre${(h.memberCount||0)>1?'s':''}${h.address?' · '+esc(h.address):''}</span></div></div>`).join('')||'<div class="empty">Aucun ménage</div>'}</div><div class="actions" style="margin-top:12px"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>`);
 }
+
+async function linkClientToHousehold(clientId,householdId){
+  try{
+    const r=await fetch('/api/staff/link',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({clientId,householdId})});
+    if(r.status===404){
+      await fetch('/api/link',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({clientId,householdId})}).then(res=>{if(!res.ok)throw Error('Route introuvable')});
+      return {success:true};
+    }
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||d.success===false)throw Error(d.message||('Erreur '+r.status));
+    return d;
+  }catch(e){
+    if(fb.db){
+      await fb.db.collection('rapidof_clients').doc(clientId).set({householdId,linkedAt:Date.now()},{merge:true});
+      await fb.db.collection('rapidof_households').doc(householdId).set({lastClientId:clientId,updatedAt:Date.now()},{merge:true});
+      return {success:true,via:'firestore'};
+    }
+    throw e;
+  }
+}
 function openLinkClientHousehold(){
   if(!st.clients.length||!st.households.length){toast('Clients ou ménages indisponibles','err');return;}
   openModal(`<h3>${ico('i-link')} Lier client au ménage</h3>
@@ -1144,12 +1163,39 @@ function openLinkClientHousehold(){
   $('confirmLink').onclick=async()=>{
     const cid=$('selClient').value,hid=$('selHousehold').value;
     if(!cid||!hid){toast('Sélection requise','err');return;}
+    const btn=$('confirmLink');btn.disabled=true;btn.textContent='...';
     try{
-      await api('/api/staff/link','POST',{clientId:cid,householdId:hid});
+      await linkClientToHousehold(cid,hid);
       closeModal();toast('Client lié au ménage ✅','ok');
       await loadClientsHouseholds();renderProfil();
-    }catch(e){toast(e.message,'err');}
+    }catch(e){
+      btn.disabled=false;btn.textContent='Lier';
+      toast(e.message||'Échec de liaison','err');
+    }
   };
+}
+
+async function saveHouseholdCoords(householdId,address,coords){
+  const payload={householdId,address,coords};
+  const tryFetch=async(url)=>{
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload)});
+    return r;
+  };
+  let r=await tryFetch('/api/staff/households/coords');
+  if(r.status===404){
+    r=await tryFetch('/api/staff/households/coordinates');
+  }
+  if(r.status===404){
+    r=await tryFetch('/api/staff/household/coords');
+  }
+  if(r.status===404){
+    if(!fb.db)throw Error('API indisponible');
+    await fb.db.collection('rapidof_households').doc(householdId).set({address:address||'',coords:coords||null,updatedAt:Date.now()},{merge:true});
+    return {success:true,via:'firestore'};
+  }
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||d.success===false)throw Error(d.message||('Erreur '+r.status));
+  return d;
 }
 function openHouseholdCoords(){
   if(!st.households.length){toast('Aucun ménage disponible','err');return;}
@@ -1172,11 +1218,15 @@ function openHouseholdCoords(){
     const address=($('hhAddr').value||'').trim();
     const lat=parseFloat($('hhLat').value), lng=parseFloat($('hhLng').value);
     if(!hid){toast('Ménage requis','err');return;}
+    const btn=$('saveHH');btn.disabled=true;btn.textContent='...';
     try{
-      await api('/api/staff/households/coords','POST',{householdId:hid,address,coords:(!isNaN(lat)&&!isNaN(lng))?{lat,lng}:null});
+      await saveHouseholdCoords(hid,address,(!isNaN(lat)&&!isNaN(lng))?{lat,lng}:null);
       closeModal();toast('Coordonnées enregistrées ✅','ok');
-      await loadClientsHouseholds();
-    }catch(e){toast(e.message,'err');}
+      await loadClientsHouseholds();renderProfil();
+    }catch(e){
+      btn.disabled=false;btn.textContent='Enregistrer';
+      toast(e.message||'Échec d enregistrement','err');
+    }
   };
 }
 
@@ -1391,8 +1441,6 @@ function generatePdfReport(){
 }
 
 function applyModeFromSync(){
-  $('btnBusiness').classList.toggle('on',st.tab==='business');
-  $('btnMeeting').classList.toggle('on',st.tab==='meeting');
   document.querySelectorAll('.bnav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===st.tab));
   if(st.tab==='meeting'){openMeetingWA();}
   else{closeMeetingWA();}
@@ -1408,12 +1456,8 @@ document.querySelectorAll('.bnav button').forEach(b=>{
   b.onclick=()=>{
     const tab=b.dataset.tab;
     if(tab==='profil'){st.tab='profil';closeMeetingWA();applyModeFromSync();}
-    else if(tab==='business'){st.tab='business';st.mode='business';setGlobalMode('business');closeMeetingWA();loadOrders().then(applyModeFromSync).catch(()=>{});}
-    else if(tab==='meeting'){st.tab='meeting';st.mode='meeting';setGlobalMode('meeting');applyModeFromSync();}
   };
 });
-$('btnBusiness').onclick=()=>{st.mode='business';st.tab='business';setGlobalMode('business');closeMeetingWA();loadOrders().then(applyModeFromSync).catch(()=>{});};
-$('btnMeeting').onclick=()=>{st.mode='meeting';st.tab='meeting';setGlobalMode('meeting');applyModeFromSync();};
 
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});

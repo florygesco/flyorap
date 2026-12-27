@@ -1,6 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
 import CONFIG from "./config.json";
-
 const COOKIE_NAME = CONFIG.cookie_name;
 const PBKDF2_ITERATIONS = CONFIG.pbkdf2_iterations;
 const COOKIE_MAX_AGE = CONFIG.cookie_max_age;
@@ -22,9 +21,22 @@ const SUNDAY_COUNT_END_HOUR = 18;
 const PROMO_START_HOUR = 6;
 const PROMO_END_HOUR = 18;
 const PROMO_END_MIN = 30;
-
 export class RapidoSync extends DurableObject {
   async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === "/broadcast" && request.method === "POST") {
+      try {
+        const payload = await request.json();
+        const msg = JSON.stringify(payload);
+        let sent = 0;
+        for (const client of this.ctx.getWebSockets()) {
+          try { client.send(msg); sent++; } catch (e) {}
+        }
+        return Response.json({ ok: true, sent });
+      } catch (e) {
+        return Response.json({ ok: false, error: String(e) }, { status: 500 });
+      }
+    }
     if (request.headers.get("Upgrade") !== "websocket") {
       return new Response("Expected WebSocket", { status: 400 });
     }
@@ -35,35 +47,31 @@ export class RapidoSync extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
   async webSocketMessage(ws, message) {
-    const all = this.ctx.getWebSockets();
-    for (const client of all) {
-      if (client !== ws) {
-        try { client.send(message); } catch (e) {}
+    try {
+      const data = JSON.parse(message);
+      if (data.type === "ping") {
+        try { ws.send(JSON.stringify({ type: "pong" })); } catch (e) {}
       }
-    }
+    } catch {}
   }
   async webSocketClose(ws, code, reason) {
     try { ws.close(code, reason); } catch (e) {}
   }
   async webSocketError(ws) {}
-  broadcast(payload) {
-    const msg = JSON.stringify(payload);
-    for (const client of this.ctx.getWebSockets()) {
-      try { client.send(msg); } catch (e) {}
-    }
-  }
 }
-
 async function syncBroadcast(env, payload) {
   try {
     const id = env.RAPIDO_SYNC.idFromName("rapido");
     const stub = env.RAPIDO_SYNC.get(id);
-    await stub.broadcast(payload);
+    await stub.fetch("https://internal/broadcast", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
   } catch (e) {
     console.error("Sync broadcast error:", e);
   }
 }
-
 function json(data, status = 200, headers = {}) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
@@ -123,7 +131,6 @@ function publicUser(user) {
   return { id: user.id, name: user.name || user.first_name || "", firstName: user.first_name || user.name || "", phone: user.phone, email: user.email };
 }
 const getTier = p => { let t = TIERS[0]; for (const x of TIERS) if (p >= x.min) t = x; return t; };
-
 function lubNow() {
   const s = new Date().toLocaleString("en-US", { timeZone: "Africa/Lubumbashi" });
   return new Date(s);
@@ -154,7 +161,7 @@ function slugAvenue(avenue) {
     .toUpperCase();
   return clean.slice(0, 3) || "AVE";
 }
-async function generateHouseholdCode(env, avenue, slugUsed, countValue) {
+async function generateHouseholdCode(env, avenue, slugUsed) {
   let slug = slugAvenue(avenue);
   let baseSlug = slug;
   let suffix = 1;
@@ -236,7 +243,6 @@ async function pruneOldSundayHistory(env, householdId) {
   const cutoff = Math.floor(Date.now() / 1000) - 30 * 86400;
   await env.DB.prepare("DELETE FROM sunday_history WHERE household_id = ? AND week_start < ?").bind(householdId, cutoff).run();
 }
-
 async function register(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const firstName = String(body.firstName || "").trim(), phone = String(body.phone || "").trim(), password = body.password;
@@ -301,7 +307,6 @@ async function updatePassword(request, env) {
   await env.DB.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(newHash, user.id).run();
   return json({ success: true, message: "Mot de passe modifié." });
 }
-
 async function profile(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -337,16 +342,13 @@ async function profile(request, env) {
     household
   });
 }
-
 async function products(request, env) {
   const rows = await env.DB.prepare('SELECT id, name, price, image, category, stock, unit, "desc" as description FROM product ORDER BY name ASC').all();
   const list = (rows.results || []).map(p => ({ id: p.id, name: p.name, price: Number(p.price) || 0, image: p.image || "", category: p.category || "Alimentation", stock: Number(p.stock) || 0, unit: p.unit || "pièce", desc: p.description || "" }));
   return json({ success: true, products: list });
 }
-
 function genOrderCode() { const d = new Date(); return `RPD-${String(d.getFullYear()).slice(-2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`; }
 const genDeliveryCode = () => String(Math.floor(1000 + 9000 * Math.random()));
-
 async function createOrder(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -360,13 +362,11 @@ async function createOrder(request, env) {
   const profileRow = await env.DB.prepare("SELECT points, name, phone FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
   const plafond = getTier(profileRow?.points || 0).plafond;
   if (subtotal > plafond) return json({ success: false, message: "Plafond dépassé." }, 400);
-
   let household = await getHouseholdForClient(env, user.id);
   if (household) {
     await resetSundayIfNewWeek(env, household);
     household = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(household.id).first();
   }
-
   const sunOpen = isSundayWindowOpen();
   const sunElig = !!(household && (household.sunday_count || 0) >= SUNDAY_GOAL && !household.sunday_reward_used);
   const useSundayReward = sunOpen && sunElig && body.deliverySlot === "sunday";
@@ -377,7 +377,6 @@ async function createOrder(request, env) {
   const delivery = useSundayReward ? 0 : (promo ? DELIVERY_PROMO : DELIVERY_STD);
   const sundayGift = useSundayReward ? Math.min(SUNDAY_REWARD, subtotal) : 0;
   const total = Math.max(0, subtotal - sundayGift) + delivery;
-
   const orderId = crypto.randomUUID(), orderCode = genOrderCode(), deliveryCode = genDeliveryCode(), now = Math.floor(Date.now() / 1000);
   await env.DB.prepare(`
     INSERT INTO orders (id, user_id, user_name, user_phone, order_code, delivery_code, items, subtotal, delivery, total, address, status, points, discount_rate, delivery_promo, delivery_slot, editable_until, created_at, household_id, household_code, delivery_latitude, delivery_longitude, delivery_landmark, sunday_reward_applied)
@@ -391,16 +390,13 @@ async function createOrder(request, env) {
     household?.latitude || null, household?.longitude || null, household?.landmark || null,
     useSundayReward ? 1 : 0
   ).run();
-
   if (useSundayReward && household) {
     await env.DB.prepare("UPDATE households SET sunday_reward_used = 1, sunday_used_by = ?, sunday_used_by_name = ? WHERE id = ?")
       .bind(user.id, profileRow?.name || "", household.id).run();
     await recordSundayHistory(env, household.id, household.sunday_week_start || weekStartTs(), household.sunday_count || 0, true, profileRow?.name || "");
   }
-
   const newPoints = (profileRow?.points || 0) + points;
   await env.DB.prepare("UPDATE users SET points = ?, tier = ?, order_count = COALESCE(order_count, 0) + 1 WHERE id = ?").bind(newPoints, getTier(newPoints).id, user.id).run();
-
   await syncBroadcast(env, {
     type: "order_created",
     orderId,
@@ -410,7 +406,6 @@ async function createOrder(request, env) {
     userName: profileRow?.name || "",
     createdAt: now
   });
-
   return json({ success: true, message: "Commande enregistrée.", orderId, orderCode, deliveryCode });
 }
 async function listOrders(request, env) {
@@ -435,14 +430,12 @@ async function updateOrder(request, env, orderId) {
   if (!items.length) return json({ success: false, message: "Panier vide." }, 400);
   if (address.length < 5) return json({ success: false, message: "Adresse invalide." }, 400);
   await env.DB.prepare("UPDATE orders SET items = ?, subtotal = ?, delivery = ?, total = ?, address = ?, updated_at = ? WHERE id = ?").bind(JSON.stringify(items), subtotal, delivery, total, address, Math.floor(Date.now() / 1000), orderId).run();
-
   await syncBroadcast(env, {
     type: "order_updated",
     orderId,
     status: existing.status,
     updatedAt: Math.floor(Date.now() / 1000)
   });
-
   return json({ success: true, message: "Commande modifiée." });
 }
 async function cancelOrder(request, env, orderId) {
@@ -452,16 +445,13 @@ async function cancelOrder(request, env, orderId) {
   if (!existing) return json({ success: false, message: "Commande introuvable." }, 404);
   if (["delivered_paid","cancelled"].includes(existing.status)) return json({ success: false, message: "Commande déjà terminée." }, 400);
   await env.DB.prepare("UPDATE orders SET status = 'cancelled', updated_at = ? WHERE id = ?").bind(Math.floor(Date.now() / 1000), orderId).run();
-
   await syncBroadcast(env, {
     type: "order_cancelled",
     orderId,
     status: "cancelled"
   });
-
   return json({ success: true, message: "Commande annulée." });
 }
-
 async function exchangeWinner(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -496,7 +486,6 @@ async function listWinnerOrders(request, env) {
   }));
   return json({ success: true, orders: list });
 }
-
 async function staffMe(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false, authenticated: false }, 401);
@@ -545,13 +534,11 @@ async function staffAdvance(request, env, id) {
   else return json({ success: false, message: "Transition invalide." }, 400);
   const keys = Object.keys(fields);
   await env.DB.prepare(`UPDATE orders SET ${keys.map(k => k + " = ?").join(", ")} WHERE id = ?`).bind(...keys.map(k => fields[k]), id).run();
-
   await syncBroadcast(env, {
     type: "order_status",
     orderId: id,
     status: fields.status
   });
-
   return json({ success: true, status: fields.status });
 }
 async function staffValidateCode(request, env, id) {
@@ -579,26 +566,31 @@ async function staffValidateCode(request, env, id) {
   if (!householdId && body.newHousehold && typeof body.newHousehold === "object") {
     const nh = body.newHousehold;
     const avenue = String(nh.avenue || o.address || "").trim() || "Adresse inconnue";
-    const slugUsed = {};
-    const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
-    householdId = crypto.randomUUID();
-    await env.DB.prepare(`
-      INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, sunday_week_start)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'livraison', ?, ?)
-    `).bind(
-      householdId, codeGen.code, avenue, codeGen.slug,
-      Number(nh.latitude) || null, Number(nh.longitude) || null, String(nh.landmark || "").trim() || null,
-      String(nh.headName || o.user_name || "").trim() || null,
-      String(nh.headPhone || o.user_phone || "").trim() || null,
-      u.id, profileRow.name || "", now, weekStartTs()
-    ).run();
-    householdCode = codeGen.code;
-    deliveryLatitude = Number(nh.latitude) || null;
-    deliveryLongitude = Number(nh.longitude) || null;
-    deliveryLandmark = String(nh.landmark || "").trim() || null;
-    if (o.user_id) {
-      await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, 'chef', 'livraison', ?, ?)")
-        .bind(crypto.randomUUID(), householdId, o.user_id, o.user_name || "", o.user_phone || "", u.id, now).run();
+    try {
+      const slugUsed = {};
+      const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
+      householdId = crypto.randomUUID();
+      await env.DB.prepare(`
+        INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, sunday_week_start)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'livraison', ?, ?)
+      `).bind(
+        householdId, codeGen.code, avenue, codeGen.slug,
+        Number(nh.latitude) || null, Number(nh.longitude) || null, String(nh.landmark || "").trim() || null,
+        String(nh.headName || o.user_name || "").trim() || null,
+        String(nh.headPhone || o.user_phone || "").trim() || null,
+        u.id, profileRow.name || "", now, weekStartTs()
+      ).run();
+      householdCode = codeGen.code;
+      deliveryLatitude = Number(nh.latitude) || null;
+      deliveryLongitude = Number(nh.longitude) || null;
+      deliveryLandmark = String(nh.landmark || "").trim() || null;
+      if (o.user_id) {
+        await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, 'chef', 'livraison', ?, ?)")
+          .bind(crypto.randomUUID(), householdId, o.user_id, o.user_name || "", o.user_phone || "", u.id, now).run();
+      }
+    } catch (err) {
+      console.error("HOUSEHOLD CREATE ERROR:", err);
+      return json({ success: false, message: "Erreur ménage: " + (err.message || String(err)) }, 500);
     }
   } else if (body.existingHouseholdId) {
     const h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(body.existingHouseholdId).first();
@@ -634,7 +626,6 @@ async function staffValidateCode(request, env, id) {
       await recordSundayHistory(env, householdId, ws, newCount, !!h.sunday_reward_used, h.sunday_used_by_name || null);
     }
   }
-
   await syncBroadcast(env, {
     type: "order_delivered",
     orderId: id,
@@ -642,7 +633,6 @@ async function staffValidateCode(request, env, id) {
     householdId,
     householdCode
   });
-
   return json({ success: true, status: "delivered_paid", householdId, householdCode });
 }
 async function staffTournees(request, env) {
@@ -678,14 +668,12 @@ async function staffCreateTournee(request, env) {
   for (let i = 0; i < sorted.length; i++) {
     await env.DB.prepare("UPDATE orders SET tournee_id = ?, tournee_code = ?, tournee_ordre = ? WHERE id = ?").bind(id, code, i + 1, sorted[i].id).run();
   }
-
   await syncBroadcast(env, {
     type: "tournee_created",
     tourneeId: id,
     code,
     orderIds
   });
-
   return json({ success: true, id, code, message: "Tournée créée." });
 }
 async function staffStartTournee(request, env, id) {
@@ -701,14 +689,12 @@ async function staffStartTournee(request, env, id) {
   for (const oid of orderIds) {
     await env.DB.prepare("UPDATE orders SET status = 'delivering', delivering_at = ?, delivery_user_id = ?, delivery_user_name = ? WHERE id = ?").bind(now, u.id, profileRow.name || "", oid).run();
   }
-
   await syncBroadcast(env, {
     type: "tournee_started",
     tourneeId: id,
     code: t.code,
     orderIds
   });
-
   return json({ success: true });
 }
 async function staffFinishTournee(request, env, id) {
@@ -717,12 +703,10 @@ async function staffFinishTournee(request, env, id) {
   const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
   if (!profileRow || profileRow.role !== "livreur") return json({ success: false }, 403);
   await env.DB.prepare("UPDATE tournees SET status = 'terminee', completed_at = ? WHERE id = ?").bind(Math.floor(Date.now() / 1000), id).run();
-
   await syncBroadcast(env, {
     type: "tournee_finished",
     tourneeId: id
   });
-
   return json({ success: true });
 }
 async function staffProducts(request, env) {
@@ -829,7 +813,6 @@ async function staffUpdateWinnerOrder(request, env, id) {
   await env.DB.prepare("UPDATE winner_orders SET status = ? WHERE id = ?").bind(next, id).run();
   return json({ success: true, status: next });
 }
-
 async function staffHouseholds(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -972,7 +955,6 @@ async function staffHouseholdLookup(request, env) {
   }
   return json({ success: true, households });
 }
-
 async function staffClients(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -1096,7 +1078,6 @@ async function staffDeletePerson(request, env, personId) {
   await env.DB.prepare("DELETE FROM persons WHERE id = ?").bind(personId).run();
   return json({ success: true, message: "Personne retirée." });
 }
-
 async function adminLogin(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const phone = String(body.phone || "").trim(), password = body.password;
@@ -1211,40 +1192,33 @@ async function adminIA(request, env) {
     return json({ success: false, message: "IA indisponible : " + e.message }, 502);
   }
 }
-
 async function setupAdmin(request, env) {
   try {
     let body;
     try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
-
     const existing = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
     if (existing) return json({ success: false, message: "Un administrateur existe déjà. Cette route est désactivée." }, 403);
-
     const name = String(body.name || "").trim();
     const phone = String(body.phone || "").replace(/\D/g, "");
     const password = String(body.password || "");
     if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
     if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide (9 chiffres)." }, 400);
     if (password.length < 6) return json({ success: false, message: "Mot de passe : 6 caractères minimum." }, 400);
-
     const fullPhone = "243" + phone;
     const dup = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
     if (dup) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
-
     const hash = await hashPassword(password);
     const id = crypto.randomUUID();
     await env.DB.prepare(`
       INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at)
       VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', 0.02, ?, 0, ?)
     `).bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
-
     return json({ success: true, id, message: "Compte admin créé.", user: { id, name, phone: fullPhone, role: "admin" } });
   } catch (err) {
     console.error("SETUP_ERROR:", err);
     return json({ success: false, message: "SETUP_ERROR: " + (err.message || String(err)), stack: String(err.stack || "").slice(0, 500) }, 500);
   }
 }
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), path = url.pathname, method = request.method;

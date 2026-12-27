@@ -94,6 +94,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .head-row{padding:2px 2px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .head-row h3{font-size:18px;font-weight:900;position:relative;padding-bottom:5px}
 .head-row h3::after{content:'';position:absolute;left:0;bottom:0;width:44px;height:3px;border-radius:99px;background:var(--p)}
+.head-row h3 small{display:block;font-size:10.5px;font-weight:800;color:var(--mut);margin-top:6px;letter-spacing:.2px}
 .head-profile{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;background:var(--sf);border:1.5px solid rgba(148,163,184,.25);color:var(--ink);flex-shrink:0}
 .head-profile .ico{width:16px;height:16px;color:#fbbf24}
 .head-profile span{font-size:11.5px;font-weight:900;letter-spacing:.3px}
@@ -512,7 +513,9 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .nav-ia .ia-dot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#10b981;border:2px solid var(--bg);z-index:2}
 .nav-ia .ia-dot.err{background:#ef4444}
 .nav-ia .ia-dot.load{background:#f59e0b}
-.ia-nav-label{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#fde68a,#f59e0b);color:#1c1405;font-size:8.5px;font-weight:900;padding:1px 5px;border-radius:99px;border:1.5px solid var(--bg);z-index:3}
+.ia-nav-label{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#fde68a,#f59e0b);color:#1c1405;font-size:8.5px;font-weight:900;padding:1px 5px;border-radius:99px;border:1.5px solid var(--bg);z-index:3;transition:all .3s}
+.ia-nav-label.touch{background:linear-gradient(135deg,#4ade80,#16a34a);color:#fff;font-size:9px;padding:2px 7px;animation:iaTouchPulse 1.6s ease-in-out infinite}
+@keyframes iaTouchPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.1)}}
 .field label{display:block;font-size:11.5px;font-weight:800;color:var(--ink2);margin-bottom:5px}
 .phone-wrap{display:flex;align-items:center;gap:8px;background:var(--input-bg,var(--sf));border:1.5px solid var(--input-border,var(--ln));border-radius:12px;padding:0 10px}
 .phone-wrap .pfx{font-size:14px;font-weight:900;color:var(--p)}
@@ -570,7 +573,19 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .scroll-fab .ico{width:20px;height:20px;stroke-width:2.4}
 #scrollTopBtn{bottom:92px}
 #iaScrollBtn{position:absolute;right:14px;bottom:112px;z-index:5}
-@media (prefers-reduced-motion:reduce){.sunday-banner.open{animation:none}.skel{animation:none}.ia-typing span{animation:none}.card-img{animation:none}}
+.rt-toast-wrap{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:0;right:0;z-index:340;padding:0 10px;pointer-events:none;display:flex;flex-direction:column;gap:8px;align-items:center}
+.rt-toast{width:100%;max-width:640px;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#16a34a 0%,#15803d 55%,#0f6b30 100%);color:#fff;box-shadow:0 14px 32px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,255,255,.35);cursor:pointer;pointer-events:auto;transform:translateY(-140%);opacity:0;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .45s ease;overflow:hidden}
+.rt-toast.on{transform:translateY(0);opacity:1}
+.rt-toast .rt-ic{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#facc15 45%,#f59e0b 100%);display:grid;place-items:center;color:#14532d;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.25),inset 0 0 0 2px rgba(255,255,255,.45)}
+.rt-toast .rt-ic .ico{width:22px;height:22px;stroke-width:2.6}
+.rt-toast .rt-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rt-toast .rt-title{font-size:14px;font-weight:900;letter-spacing:.2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-toast .rt-sub{font-size:11.5px;font-weight:700;opacity:.95;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-toast .rt-go{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55);display:grid;place-items:center;color:#fff;flex-shrink:0}
+.rt-toast .rt-go .ico{width:18px;height:18px;stroke-width:2.6}
+.rt-toast .rt-chrono{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#fde68a,#facc15);transform-origin:left center;transform:scaleX(1);animation:rtChrono 5s linear forwards}
+@keyframes rtChrono{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.sunday-banner.open{animation:none}.skel{animation:none}.ia-typing span{animation:none}.card-img{animation:none}.ia-nav-label.touch{animation:none}}
 @media (prefers-contrast:more){:root{--ln:#334155;--sf:#1e293b}.card{border-width:2px}}
 body.app-hidden .sunday-banner.open,body.app-hidden .card-img,body.app-hidden .skel{animation:none}
 </style>
@@ -620,6 +635,7 @@ body.app-hidden .sunday-banner.open,body.app-hidden .card-img,body.app-hidden .s
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
 </svg>
 <div class="offline-bar" id="offlineBar"></div>
+<div class="rt-toast-wrap" id="rtToastWrap"></div>
 <div id="appView">
 <div class="top-bar-wrap">
 <div class="top-bar">
@@ -691,7 +707,7 @@ body.app-hidden .sunday-banner.open,body.app-hidden .card-img,body.app-hidden .s
 <div class="ia-orb">
 <span class="ia-dot" id="iaNavDot"></span>
 <span class="ico"><svg><use href="#i-sparkle"/></svg></span>
-<span class="ia-nav-label">IA</span>
+<span class="ia-nav-label" id="iaNavLabel">IA</span>
 </div>
 </button>
 <button class="nav-btn" data-tab="orders"><span class="ico"><svg><use href="#i-package"/></svg></span><span id="navOrdersTxt"></span></button>
@@ -905,8 +921,7 @@ let CONFIG = {
   cookie_max_age: 2592000,
   pbkdf2_iterations: 100000,
   min_order: 5000,
-  delivery_std: 3000,
-  delivery_promo: 2500,
+  delivery_promo: 2800,
   sunday_goal: 6,
   sunday_reward: 10000,
   max_code_attempts: 3,
@@ -925,6 +940,7 @@ let CONFIG = {
   order_collapse_ms: 300000,
   footer_show_delay: 2000,
   scroll_fab_threshold: 400,
+  ia_idle_hint_ms: 5000,
   tiers: [
     { id: "nouveau", min: 0, plafond: 20000 },
     { id: "ancien", min: 500, plafond: 50000 },
@@ -990,6 +1006,7 @@ let TRANSLATIONS = {
     offline_bar: "Hors ligne — reconnexion automatique...",
     search_ph: "Rechercher un produit...",
     all_products: "Tous les produits",
+    all_products_sub: "Aux prix en détails",
     no_product: "Aucun produit trouvé",
     my_orders: "Mes commandes",
     profile: "PROFIL",
@@ -1020,6 +1037,7 @@ let TRANSLATIONS = {
     new_phone: "Nouveau numéro WhatsApp",
     cart: "Panier",
     delivery: "Livraison",
+    delivery_promo: "Livraison Promo",
     continue: "Continuer",
     total_pay: "Total à payer",
     address: "Adresse de livraison",
@@ -1036,8 +1054,6 @@ let TRANSLATIONS = {
     pwd_err_len: "Le nouveau doit contenir entre 8 et 128 caractères",
     thanks_order: "Merci pour votre commande !",
     total: "Total",
-    delivery_est: "Livraison estimée",
-    delivery_time: "30 à 45 minutes",
     delivery_code: "Code de livraison",
     copy: "Copier",
     code_warn: "Ne communiquez ce code au livreur qu'à la réception de votre commande.",
@@ -1119,18 +1135,34 @@ let TRANSLATIONS = {
     trust_2_sub: "rapide",
     trust_3: "Assistance",
     trust_3_sub: "24/7",
-    status_preparing: "En préparation",
+    status_preparing: "Commande reçue",
     status_delivering: "En livraison",
     status_delivered: "Livré",
     ia_ph: "Écrivez votre message...",
     ia_quit: "Fermer l'assistant",
+    ia_touch_me: "Touchez-moi",
     scroll_top: "Retour en haut",
-    scroll_bottom: "Aller en bas"
+    scroll_bottom: "Aller en bas",
+    rt_title_confirmed: "Commande confirmée",
+    rt_title_supplying: "Préparation en cours",
+    rt_title_ready: "Colis prêt",
+    rt_title_delivering: "Livreur en route",
+    rt_title_delivered_paid: "Commande livrée",
+    rt_title_cancelled: "Commande annulée",
+    rt_title_default: "Mise à jour commande",
+    rt_sub_confirmed: "Votre commande est confirmée",
+    rt_sub_supplying: "Nous emballons votre colis",
+    rt_sub_ready: "Votre colis est prêt",
+    rt_sub_delivering: "Le livreur est déjà en route",
+    rt_sub_delivered_paid: "Votre commande a été reçue avec succès",
+    rt_sub_cancelled: "Votre commande a été annulée",
+    rt_sub_default: "Mise à jour"
   },
   en: {
     offline_bar: "Offline — auto-reconnecting...",
     search_ph: "Search a product...",
     all_products: "All products",
+    all_products_sub: "Detailed prices",
     no_product: "No product found",
     my_orders: "My orders",
     profile: "PROFILE",
@@ -1161,6 +1193,7 @@ let TRANSLATIONS = {
     new_phone: "New WhatsApp number",
     cart: "Cart",
     delivery: "Delivery",
+    delivery_promo: "Promo Delivery",
     continue: "Continue",
     total_pay: "Total to pay",
     address: "Delivery address",
@@ -1177,8 +1210,6 @@ let TRANSLATIONS = {
     pwd_err_len: "New password must be 8 to 128 characters",
     thanks_order: "Thank you for your order!",
     total: "Total",
-    delivery_est: "Estimated delivery",
-    delivery_time: "30 to 45 minutes",
     delivery_code: "Delivery code",
     copy: "Copy",
     code_warn: "Only share this code with the driver upon receiving your order.",
@@ -1260,18 +1291,34 @@ let TRANSLATIONS = {
     trust_2_sub: "fast",
     trust_3: "Support",
     trust_3_sub: "24/7",
-    status_preparing: "Preparing",
+    status_preparing: "Order received",
     status_delivering: "Out for delivery",
     status_delivered: "Delivered",
     ia_ph: "Type your message...",
     ia_quit: "Close assistant",
+    ia_touch_me: "Touch me",
     scroll_top: "Back to top",
-    scroll_bottom: "Go to bottom"
+    scroll_bottom: "Go to bottom",
+    rt_title_confirmed: "Order confirmed",
+    rt_title_supplying: "Preparing",
+    rt_title_ready: "Package ready",
+    rt_title_delivering: "Driver on the way",
+    rt_title_delivered_paid: "Order delivered",
+    rt_title_cancelled: "Order cancelled",
+    rt_title_default: "Order update",
+    rt_sub_confirmed: "Your order is confirmed",
+    rt_sub_supplying: "We are packing your order",
+    rt_sub_ready: "Your package is ready",
+    rt_sub_delivering: "The driver is already on the way",
+    rt_sub_delivered_paid: "Your order has been received successfully",
+    rt_sub_cancelled: "Your order has been cancelled",
+    rt_sub_default: "Update"
   },
   ln: {
     offline_bar: "Ozali na internet te — ezali kozonga...",
     search_ph: "Luka biloko...",
     all_products: "Biloko nyonso",
+    all_products_sub: "Na ntalo ya mobimba",
     no_product: "Biloko ekutani te",
     my_orders: "Ba commandes na ngai",
     profile: "PROFIL",
@@ -1302,6 +1349,7 @@ let TRANSLATIONS = {
     new_phone: "Nimero ya WhatsApp ya sika",
     cart: "Panier",
     delivery: "Bokaboli",
+    delivery_promo: "Bokaboli Promo",
     continue: "Kokoba",
     total_pay: "Nyonso ya kofuta",
     address: "Adresse ya bokaboli",
@@ -1318,8 +1366,6 @@ let TRANSLATIONS = {
     pwd_err_len: "Esengeli 8 tii 128 caractères",
     thanks_order: "Matondo mpo na commande na yo !",
     total: "Nyonso",
-    delivery_est: "Bokaboli estimé",
-    delivery_time: "30 tii 45 minuti",
     delivery_code: "Code ya bokaboli",
     copy: "Kopiya",
     code_warn: "Kopesa code oyo na livreur kaka tango oyo ozwi commande na yo.",
@@ -1401,18 +1447,34 @@ let TRANSLATIONS = {
     trust_2_sub: "noki",
     trust_3: "Lisungi",
     trust_3_sub: "24/7",
-    status_preparing: "Ezali kobongisama",
+    status_preparing: "Commande ezwami",
     status_delivering: "Ezali na nzela",
     status_delivered: "Epesami",
     ia_ph: "Koma message na yo...",
     ia_quit: "Kokanga mosungi",
+    ia_touch_me: "Fina ngai",
     scroll_top: "Kozonga na likolo",
-    scroll_bottom: "Kokita na nse"
+    scroll_bottom: "Kokita na nse",
+    rt_title_confirmed: "Commande ekatisami",
+    rt_title_supplying: "Ebongisami",
+    rt_title_ready: "Colis ebongisami",
+    rt_title_delivering: "Livreur azali na nzela",
+    rt_title_delivered_paid: "Commande epesami",
+    rt_title_cancelled: "Commande etindami te",
+    rt_title_default: "Bozongisi ya commande",
+    rt_sub_confirmed: "Commande na yo ekatisami",
+    rt_sub_supplying: "Tozali kobongisa colis na yo",
+    rt_sub_ready: "Colis na yo ebongisami",
+    rt_sub_delivering: "Livreur azali na nzela",
+    rt_sub_delivered_paid: "Commande na yo ezwami malamu",
+    rt_sub_cancelled: "Commande na yo etindami te",
+    rt_sub_default: "Bozongisi"
   },
   sw: {
     offline_bar: "Hakuna mtandao — inaunganisha tena...",
     search_ph: "Tafuta bidhaa...",
     all_products: "Bidhaa zote",
+    all_products_sub: "Kwa bei kamili",
     no_product: "Hakuna bidhaa",
     my_orders: "Oda zangu",
     profile: "WASIFU",
@@ -1443,6 +1505,7 @@ let TRANSLATIONS = {
     new_phone: "Namba mpya ya WhatsApp",
     cart: "Kikapu",
     delivery: "Usafirishaji",
+    delivery_promo: "Usafirishaji Promo",
     continue: "Endelea",
     total_pay: "Jumla ya kulipa",
     address: "Anwani ya kufikisha",
@@ -1459,8 +1522,6 @@ let TRANSLATIONS = {
     pwd_err_len: "Nenosiri jipya liwe herufi 8 hadi 128",
     thanks_order: "Asante kwa oda yako!",
     total: "Jumla",
-    delivery_est: "Muda wa kufikisha",
-    delivery_time: "Dakika 30 hadi 45",
     delivery_code: "Msimbo wa kufikisha",
     copy: "Nakili",
     code_warn: "Mpe msimbo huu kwa dereva tu unapopokea oda yako.",
@@ -1542,13 +1603,28 @@ let TRANSLATIONS = {
     trust_2_sub: "haraka",
     trust_3: "Msaada",
     trust_3_sub: "24/7",
-    status_preparing: "Inaandaliwa",
+    status_preparing: "Oda imepokelewa",
     status_delivering: "Iko njiani",
     status_delivered: "Imefikishwa",
     ia_ph: "Andika ujumbe wako...",
     ia_quit: "Funga msaidizi",
+    ia_touch_me: "Niguse",
     scroll_top: "Rudi juu",
-    scroll_bottom: "Nenda chini"
+    scroll_bottom: "Nenda chini",
+    rt_title_confirmed: "Oda imethibitishwa",
+    rt_title_supplying: "Inaandaliwa",
+    rt_title_ready: "Kifurushi tayari",
+    rt_title_delivering: "Dereva njiani",
+    rt_title_delivered_paid: "Oda imefikishwa",
+    rt_title_cancelled: "Oda imeghairiwa",
+    rt_title_default: "Sasisho la oda",
+    rt_sub_confirmed: "Oda yako imethibitishwa",
+    rt_sub_supplying: "Tunapakia oda yako",
+    rt_sub_ready: "Kifurushi chako tayari",
+    rt_sub_delivering: "Dereva yuko njiani tayari",
+    rt_sub_delivered_paid: "Oda yako imepokelewa kwa mafanikio",
+    rt_sub_cancelled: "Oda yako imeghairiwa",
+    rt_sub_default: "Sasisho"
   }
 };
 let MESSAGES = {
@@ -1572,6 +1648,8 @@ let MESSAGES = {
     toast_msg_too_long_sub: "Maximum 500 caractères",
     toast_order_ok: "Commande enregistrée",
     toast_copy: "Copié",
+    toast_ia_hint: "Assistant IA",
+    toast_ia_hint_sub: "Touchez-moi pour discuter avec moi",
     ia_fallback_server: "Allô, je suis momentanément indisponible. J'ai redirigé votre message à l'assistant humain : +243 845 048 412.",
     ia_fallback_network: "Vous avez un problème de connexion. Vérifiez puis réessayez.",
     ia_welcome: "Allô{name}, je suis l'assistant RAPIDOF. Posez votre question sur les produits, la livraison, votre commande ou l'offre gratuite du dimanche.",
@@ -1610,6 +1688,8 @@ let MESSAGES = {
     toast_msg_too_long_sub: "Maximum 500 characters",
     toast_order_ok: "Order saved",
     toast_copy: "Copied",
+    toast_ia_hint: "AI Assistant",
+    toast_ia_hint_sub: "Touch me to chat with me",
     ia_fallback_server: "Hello, I am temporarily unavailable. I redirected your message to the human assistant: +243 845 048 412.",
     ia_fallback_network: "You have a connection problem. Check and try again.",
     ia_welcome: "Hello{name}, I am the RAPIDOF assistant. Ask me about products, delivery, your order or the free Sunday offer.",
@@ -1648,6 +1728,8 @@ let MESSAGES = {
     toast_msg_too_long_sub: "Maximum 500 caractères",
     toast_order_ok: "Commande ebombami",
     toast_copy: "Ekopiami",
+    toast_ia_hint: "Mosungi IA",
+    toast_ia_hint_sub: "Fina ngai mpo na kosolola na ngai",
     ia_fallback_server: "Mbote, nazali te mpo na sikoyo. Natindi message na yo epai ya mosungi ya maboko: +243 845 048 412.",
     ia_fallback_network: "Ozali na probleme ya connexion. Tala mpe mekola lisusu.",
     ia_welcome: "Mbote{name}, nazali mosungi ya RAPIDOF. Tuna ngai na biloko, bokaboli, commande na yo to offre ya dimanche.",
@@ -1686,6 +1768,8 @@ let MESSAGES = {
     toast_msg_too_long_sub: "Kiwango cha juu herufi 500",
     toast_order_ok: "Oda imehifadhiwa",
     toast_copy: "Imenakiliwa",
+    toast_ia_hint: "Msaidizi IA",
+    toast_ia_hint_sub: "Niguse ili kuzungumza nami",
     ia_fallback_server: "Habari, kwa sasa sipatikani. Nimetuma ujumbe wako kwa msaidizi wa binadamu: +243 845 048 412.",
     ia_fallback_network: "Una tatizo la muunganisho. Angalia na ujaribu tena.",
     ia_welcome: "Habari{name}, mimi ni msaidizi wa RAPIDOF. Niulize kuhusu bidhaa, usafirishaji, oda yako au ofa ya bure ya Jumapili.",
@@ -1705,7 +1789,7 @@ let MESSAGES = {
     order_status_cancelled: "Oda imeghairiwa"
   }
 };
-const LANG_KEY = "rapido_lang", THEME_KEY = "rapido_theme", CART_KEY = "cart", IA_KEY = "rapido_ia_history";
+const LANG_KEY = "rapido_lang", THEME_KEY = "rapido_theme", CART_KEY = "cart", IA_KEY = "rapido_ia_history", IA_HINT_KEY = "rapido_ia_hint_seen";
 async function loadJSON(path) {
   const r = await fetch(path);
   if (!r.ok) throw Error(path + " " + r.status);
@@ -1748,7 +1832,7 @@ function applyI18n() {
   document.documentElement.lang = LANG;
   $("offlineBar").textContent = t("offline_bar");
   $("search").placeholder = t("search_ph");
-  $("shopTitle").textContent = t("all_products");
+  $("shopTitle").innerHTML = `${esc(t("all_products"))}<small>${esc(t("all_products_sub"))}</small>`;
   $("shopEmpty").textContent = t("no_product");
   $("ordersTitle").textContent = t("my_orders");
   $("profileBtnTxt").textContent = t("profile");
@@ -1801,6 +1885,8 @@ function applyI18n() {
   $("trust3").innerHTML = `${esc(t("trust_3"))}<small>${esc(t("trust_3_sub"))}</small>`;
   $("cartHeadTitle").textContent = t("cart");
   document.querySelectorAll("#langList .lang-item").forEach(el => el.classList.toggle("on", el.dataset.lang === LANG));
+  const iaLbl = $("iaNavLabel");
+  if (iaLbl) iaLbl.textContent = IA_HINT_ACTIVE ? t("ia_touch_me") : "IA";
 }
 function setLanguage(lang) {
   if (!TRANSLATIONS[lang]) return;
@@ -2049,12 +2135,33 @@ async function loadProducts() {
 }
 async function loadOrders() {
   state.loadingOrders = true;
+  const prevStatusById = new Map((state.orders || []).map(o => [o.id, o.status]));
   try {
     const r = await fetchWithRetry("/api/orders", { credentials: "same-origin" }, { timeout: 6000, retries: 1 });
     const d = await r.json();
-    state.orders = (Array.isArray(d) ? d : d.orders || []).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-  } catch { state.orders = []; }
-  finally { state.loadingOrders = false; }
+    const incoming = Array.isArray(d) ? d : d.orders || [];
+    const byId = new Map();
+    for (const o of (state.orders || [])) if (o && o.id) byId.set(o.id, o);
+    for (const o of incoming) {
+      if (!o || !o.id) continue;
+      const prev = byId.get(o.id) || {};
+      byId.set(o.id, { ...prev, ...o });
+    }
+    const seen = new Set();
+    const merged = [];
+    for (const o of incoming) { if (!o || !o.id || seen.has(o.id)) continue; seen.add(o.id); merged.push(byId.get(o.id)); }
+    for (const o of (state.orders || [])) { if (!o || !o.id || seen.has(o.id)) continue; if (["cancelled", "delivered_paid"].includes(o.status) || o._localKeep) { seen.add(o.id); merged.push(o); } }
+    for (const o of merged) {
+      if (!o || !o.id) continue;
+      const prevSt = prevStatusById.get(o.id);
+      if (prevSt && o.status && prevSt !== o.status) {
+        showRtToast({ orderId: o.id, status: o.status, orderCode: o.orderCode, type: "order_status" });
+      }
+    }
+    state.orders = merged.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  } catch {
+    if (!state.orders.length) state.orders = [];
+  } finally { state.loadingOrders = false; }
 }
 async function loadProfile() {
   try {
@@ -2202,6 +2309,7 @@ function addToCart(id, unit, qty = 1) {
   haptic(15);
   toast(tm("toast_cart"), qty + "× " + p.name + " (" + unit + ")");
   try { const bc = new BroadcastChannel("rapidof-cart"); bc.postMessage({ type: "cart-updated", cart: state.cart }); bc.close(); } catch {}
+  resetIaIdleTimer();
 }
 function updateCartPill() {
   $("cartCount").textContent = state.cart.reduce((s, x) => s + x.qty, 0);
@@ -2278,9 +2386,9 @@ function renderCart() {
   const sub = cartTotal(),
     plaf = state.profile ? getTier(state.profile.points || 0).plafond : (CONFIG.tiers?.[0]?.plafond || 20000),
     minOrder = CONFIG.min_order ?? 5000,
-    promo = isPromoTime(), sunOpen = isSundayWindowOpen(), sunElig = sundayEligible(),
+    sunOpen = isSundayWindowOpen(), sunElig = sundayEligible(),
     sunActive = sunOpen && sunElig,
-    del = sunActive ? 0 : (promo ? (CONFIG.delivery_promo ?? 2500) : (CONFIG.delivery_std ?? 3000)),
+    del = sunActive ? 0 : (CONFIG.delivery_promo ?? 2800),
     sunGift = sunActive ? Math.min(CONFIG.sunday_reward ?? 10000, sub) : 0,
     total = Math.max(0, sub - sunGift) + del,
     low = sub < minOrder, high = sub > plaf, ed = !!state.editing;
@@ -2301,7 +2409,7 @@ function renderCart() {
   }
   const giftRow = sunGift > 0 ? `<div class="r gift"><span class="l">${ico("i-gift")} ${t("sunday_offer")}</span><b>−${fmt(sunGift)} FC</b></div>` : "";
   const addrTag = addrIsAuto ? `<span class="auto-tag">${t("tag_auto")}</span>` : `<span class="auto-tag manual">${t("tag_manual")}</span>`;
-  b.innerHTML = `<div class="del-addr"><svg class="del-addr-pin-bg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b162b"/></svg><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>${t("address")}</b>${addrTag}</div><div class="del-addr-field"><span class="home-ic ico"><svg><use href="#i-home"/></svg></span><textarea id="addrInput" rows="1" placeholder="${esc(t("addr_ph"))}">${esc(addr)}</textarea><button type="button" class="edit-btn" id="addrEditBtn" aria-label="Modifier adresse">${ico("i-edit")}</button></div><small><span class="info-ic">i</span>${hasHousehold ? t("addr_household_auto") : t("addr_hint")}</small></div><div class="del-sum"><h4>${ico("i-file")}${t("order_summary")}</h4><div class="r"><span class="l">${ico("i-cart")} ${t("subtotal")}</span><b>${fmt(sub)} FC</b></div>${giftRow}<div class="r"><span class="l">${ico("i-truck")} ${t("delivery")}${promo && !sunActive ? `<span class="promo-tag">${t("tag_promo")}</span>` : ""}</span><b>${sunActive ? t("delivery_free") : fmt(del) + " FC"}</b></div><div class="total ${total === 0 ? "free" : ""}"><span>${ico("i-wallet")}${t("total_pay")}</span><b>${total === 0 ? "0 FC 🎉" : fmt(total) + " FC"}</b></div></div>${mb}`;
+  b.innerHTML = `<div class="del-addr"><svg class="del-addr-pin-bg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b162b"/></svg><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>${t("address")}</b>${addrTag}</div><div class="del-addr-field"><span class="home-ic ico"><svg><use href="#i-home"/></svg></span><textarea id="addrInput" rows="1" placeholder="${esc(t("addr_ph"))}">${esc(addr)}</textarea><button type="button" class="edit-btn" id="addrEditBtn" aria-label="Modifier adresse">${ico("i-edit")}</button></div><small><span class="info-ic">i</span>${hasHousehold ? t("addr_household_auto") : t("addr_hint")}</small></div><div class="del-sum"><h4>${ico("i-file")}${t("order_summary")}</h4><div class="r"><span class="l">${ico("i-cart")} ${t("subtotal")}</span><b>${fmt(sub)} FC</b></div>${giftRow}<div class="r"><span class="l">${ico("i-truck")} ${t("delivery_promo")}<span class="promo-tag">${t("tag_promo")}</span></span><b>${sunActive ? t("delivery_free") : fmt(del) + " FC"}</b></div><div class="total ${total === 0 ? "free" : ""}"><span>${ico("i-wallet")}${t("total_pay")}</span><b>${total === 0 ? "0 FC 🎉" : fmt(total) + " FC"}</b></div></div>${mb}`;
   const upd = () => {
     const v = ($("addrInput")?.value || "").trim(), ok = v.length >= 5, can = !low && !high && ok, btn = $("orderBtn");
     if (!btn) return;
@@ -2347,7 +2455,7 @@ async function submitOrder(isEdit = false) {
   let p = 0;
   const timer = setInterval(() => { p = Math.min(90, p + 15); prog.style.width = p + "%"; }, 180);
   const sunOpen = isSundayWindowOpen(), sunElig = sundayEligible(), sunActive = sunOpen && sunElig,
-    del = sunActive ? 0 : (isPromoTime() ? (CONFIG.delivery_promo ?? 2500) : (CONFIG.delivery_std ?? 3000)),
+    del = sunActive ? 0 : (CONFIG.delivery_promo ?? 2800),
     sunGift = sunActive ? Math.min(CONFIG.sunday_reward ?? 10000, sub) : 0,
     total = Math.max(0, sub - sunGift) + del, points = Math.floor(sub / 1000),
     household = getHousehold(),
@@ -2360,8 +2468,8 @@ async function submitOrder(isEdit = false) {
   try {
     const payload = {
       items, subtotal: sub, delivery: del, total, address: addr, points,
-      deliveryPromo: isPromoTime(),
-      deliverySlot: sunActive ? "sunday" : (isPromoTime() ? "promo" : "standard"),
+      deliveryPromo: true,
+      deliverySlot: sunActive ? "sunday" : "promo",
       useSundayReward: sunActive, householdId: household?.id || null
     };
     let res;
@@ -2401,8 +2509,7 @@ function isOrderCompact(o) { const tms = getOrderTimeMs(o); return tms && Date.n
 function compactStatusKey(o) {
   const s = o.status || "";
   if (s === "delivered_paid") return "delivered";
-  if (["delivering"].includes(s)) return "delivering";
-  if (["confirmed", "supplying", "ready", "verification", "pending", "ordered"].includes(s)) return "preparing";
+  if (s === "delivering") return "delivering";
   if (["cancelled", "failed", "returned"].includes(s)) return "delivered";
   return "preparing";
 }
@@ -2419,7 +2526,7 @@ function compactLabel(sk) {
 function renderOrders() {
   const l = $("ordersList");
   if (!l) return;
-  if (state.loadingOrders) {
+  if (state.loadingOrders && !state.orders.length) {
     l.innerHTML = Array.from({ length: 3 }).map(() => '<div class="skel" style="height:90px;margin-bottom:12px"></div>').join("");
     return;
   }
@@ -2437,7 +2544,7 @@ function renderOrders() {
     let stClass = "received";
     if (stKey === "delivered_paid") stClass = "ok";
     else if (["cancelled", "failed", "returned"].includes(stKey)) stClass = "ko";
-    else if (["confirmed", "supplying", "ready", "delivering", "verification"].includes(stKey)) stClass = "prog";
+    else if (["confirmed", "supplying", "ready", "delivering"].includes(stKey)) stClass = "prog";
     else stClass = "pending";
     const itemCount = (o.items || []).length;
     const created = getOrderTimeMs(o);
@@ -2463,7 +2570,7 @@ function renderOrders() {
     const thanksBtn = o.status !== "cancelled" ? `<div class="order-thanks"><span class="ic">${ico("i-check")}</span>${t("thanks_order")}</div>` : "";
     const sundayBadge = o.deliverySlot === "sunday"
       ? `<div style="font-size:11px;font-weight:900;color:#fb923c;margin-bottom:6px">🎁 ${t("sunday_offer")}${o.sundayRewardApplied ? " · " + t("delivered") : (sundayUsedByOther() ? ` · ${esc(getHousehold()?.sundayUsedByName || "un membre")}` : "")}</div>` : "";
-    return `<div class="order-card ${o.deliverySlot === "sunday" ? "sunday" : ""}" data-card="${esc(o.id)}"><div class="order-details"><div class="order-top"><div class="order-bag" style="${o.status === "delivered_paid" ? "background:linear-gradient(135deg,#22c55e,#16a34a)" : ""}">${ico(o.status === "delivered_paid" ? "i-check" : "i-bag")}</div><div class="order-ref"><div class="order-ref-row"><b>${esc(code)}</b><button type="button" data-copy="${esc(code)}" aria-label="Copier">${ico("i-copy")}</button></div><div class="order-date">${ico("i-calendar")}<span>${esc(dateStr || "—")}</span></div></div><div class="order-top-right"><button type="button" class="order-collapse-btn" data-toggle="${esc(o.id)}" aria-label="Réduire">${ico("i-x")}</button></div></div><div class="order-status ${stClass}">${ico("i-truck")}${labels[o.status] || o.status}</div><div class="order-articles"><div class="order-art-head"><div>${t("th_product")}</div><div>${t("th_qty")}</div><div>${t("th_unit")}</div></div>${itemsHtml}</div><div class="order-total-row"><div class="l">${t("total")} :</div><div class="order-total-val">${fmt(o.total)} FC</div></div><div class="order-eta-card"><div class="eta-ic">${ico("i-clock")}</div><div class="eta-txt"><div class="lbl">${t("delivery_est")}</div><div class="val">${t("delivery_time")}</div></div></div>${sundayBadge}${o.deliveryPromo ? `<div style="font-size:10.5px;font-weight:800;color:#4ade80;margin-bottom:6px">✓ ${t("tag_promo")} ${fmt(CONFIG.delivery_promo ?? 2500)} FC</div>` : ""}${householdBadge}${deliveryCode}<div class="order-foot"><span>${esc(o.userName || state.profile?.name || "—")}</span><span class="qty">${ico("i-package")}${itemCount} ${itemCount > 1 ? t("articles_plur") : t("articles_sing")}</span></div>${thanksBtn}${canEdit || canCancel ? `<div style="display:flex;gap:8px;margin-top:8px">${canEdit ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11.5px;font-weight:900;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff" data-edit="${esc(o.id)}">${t("modify")}</button>` : ""}${canCancel ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11.5px;font-weight:900;background:var(--sf2);color:var(--ink2)" data-cancel="${esc(o.id)}">${t("cancel_order")}</button>` : ""}</div>` : ""}</div></div>`;
+    return `<div class="order-card ${o.deliverySlot === "sunday" ? "sunday" : ""}" data-card="${esc(o.id)}"><div class="order-details"><div class="order-top"><div class="order-bag" style="${o.status === "delivered_paid" ? "background:linear-gradient(135deg,#22c55e,#16a34a)" : ""}">${ico(o.status === "delivered_paid" ? "i-check" : "i-bag")}</div><div class="order-ref"><div class="order-ref-row"><b>${esc(code)}</b><button type="button" data-copy="${esc(code)}" aria-label="Copier">${ico("i-copy")}</button></div><div class="order-date">${ico("i-calendar")}<span>${esc(dateStr || "—")}</span></div></div><div class="order-top-right"><button type="button" class="order-collapse-btn" data-toggle="${esc(o.id)}" aria-label="Réduire">${ico("i-x")}</button></div></div><div class="order-status ${stClass}">${ico("i-truck")}${labels[o.status] || o.status}</div><div class="order-articles"><div class="order-art-head"><div>${t("th_product")}</div><div>${t("th_qty")}</div><div>${t("th_unit")}</div></div>${itemsHtml}</div><div class="order-total-row"><div class="l">${t("total")} :</div><div class="order-total-val">${fmt(o.total)} FC</div></div>${sundayBadge}${householdBadge}${deliveryCode}<div class="order-foot"><span>${esc(o.userName || state.profile?.name || "—")}</span><span class="qty">${ico("i-package")}${itemCount} ${itemCount > 1 ? t("articles_plur") : t("articles_sing")}</span></div>${thanksBtn}${canEdit || canCancel ? `<div style="display:flex;gap:8px;margin-top:8px">${canEdit ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11.5px;font-weight:900;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff" data-edit="${esc(o.id)}">${t("modify")}</button>` : ""}${canCancel ? `<button style="flex:1;padding:9px;border-radius:11px;font-size:11.5px;font-weight:900;background:var(--sf2);color:var(--ink2)" data-cancel="${esc(o.id)}">${t("cancel_order")}</button>` : ""}</div>` : ""}</div></div>`;
   }).join("");
   l.querySelectorAll(".order-card").forEach(card => {
     card.onclick = ev => {
@@ -2633,18 +2740,23 @@ function confirmDialog(ttl, msg, act) {
 $("modalConfirm").onclick = e => { if (e.target.id === "modalConfirm") { $("modalConfirm").classList.remove("on"); pendingConfirm = null; } };
 $("confirmCancel").onclick = () => { $("modalConfirm").classList.remove("on"); pendingConfirm = null; };
 $("confirmOk").onclick = async () => { const f = pendingConfirm; $("modalConfirm").classList.remove("on"); f && await f(); };
+function switchTab(tab, opts = {}) {
+  document.querySelectorAll(".nav-btn[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
+  ["shop", "orders"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== tab));
+  if (tab === "shop") renderSundayBannerSmart();
+  if (tab === "orders") {
+    if (!opts.keepExpanded) state.expandedOrders.clear();
+    renderOrders();
+    loadOrders().then(() => renderOrders()).catch(() => {});
+  }
+  $("bottomNav").classList.remove("hide");
+  if (!opts.keepScroll) $("mainScroll").scrollTop = 0;
+  updateScrollTopFab();
+  haptic(8);
+  resetIaIdleTimer();
+}
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll(".nav-btn[data-tab]").forEach(x => x.classList.remove("on"));
-    b.classList.add("on");
-    ["shop", "orders"].forEach(v => $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== b.dataset.tab));
-    if (b.dataset.tab === "shop") renderSundayBannerSmart();
-    if (b.dataset.tab === "orders") { state.expandedOrders.clear(); renderOrders(); }
-    $("bottomNav").classList.remove("hide");
-    $("mainScroll").scrollTop = 0;
-    updateScrollTopFab();
-    haptic(8);
-  };
+  b.onclick = () => switchTab(b.dataset.tab);
 });
 $("profileBtn").onclick = () => { openAccount(); haptic(8); };
 $("accClose").onclick = () => $("sheetAccount").classList.remove("on");
@@ -2738,7 +2850,7 @@ const ia = {
   full: $("iaFull"), scroll: $("iaScroll"), msgs: $("iaMsgs"), input: $("iaInput"),
   send: $("iaSend"), clear: $("iaClear"), close: $("iaClose"), quit: $("iaQuit"),
   status: $("iaStatus"), navBtn: $("iaNavBtn"), dot: $("iaNavDot2"),
-  head: $("iaHead"), grab: $("iaGrab"), nav: $("bottomNav"), downBtn: $("iaScrollBtn")
+  head: $("iaHead"), grab: $("iaGrab"), nav: $("bottomNav"), downBtn: $("iaScrollBtn"), label: $("iaNavLabel")
 };
 let iaHistory = [];
 try { iaHistory = JSON.parse(localStorage.getItem(IA_KEY) || "[]"); } catch { iaHistory = []; }
@@ -2845,6 +2957,7 @@ ia.navBtn.onclick = () => {
   requestAnimationFrame(() => ia.full.classList.add("on"));
   setTimeout(() => { ia.input.focus(); updateIaScrollFab(); }, 280);
   haptic(8);
+  hideIaTouchHint();
 };
 document.addEventListener("click", ev => {
   if (ev.target.closest("#iaClose")) iaClose();
@@ -2862,11 +2975,86 @@ window.addEventListener("online", () => {
   if (!state.profile) loadProfile();
 });
 updateOfflineBar();
-/* ============================================================
-   TEMPS RÉEL (WebSocket via Durable Object RapidoSync)
-   ============================================================ */
 const SYNC_WS_URL = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/sync";
 let __syncWS = null, __syncReconnectTimer = null, __syncBackoff = 1000, __syncPingTimer = null;
+const __rtToastTimers = new Map();
+function rtStatusLabel(status) {
+  switch (status) {
+    case "ordered": case "pending": case "verification": return tm("order_status_ordered");
+    case "confirmed": return tm("order_status_confirmed");
+    case "supplying": return tm("order_status_supplying");
+    case "ready": return tm("order_status_ready");
+    case "delivering": return tm("order_status_delivering");
+    case "delivered_paid": return tm("order_status_delivered_paid");
+    case "cancelled": return tm("order_status_cancelled");
+    default: return status || "";
+  }
+}
+function rtStatusIcon(status) {
+  switch (status) {
+    case "delivering": return "i-truck";
+    case "delivered_paid": return "i-check";
+    case "cancelled": return "i-alert";
+    case "confirmed": case "supplying": case "ready": return "i-box";
+    default: return "i-package";
+  }
+}
+function rtStatusTitle(status) {
+  switch (status) {
+    case "confirmed": return t("rt_title_confirmed");
+    case "supplying": return t("rt_title_supplying");
+    case "ready": return t("rt_title_ready");
+    case "delivering": return t("rt_title_delivering");
+    case "delivered_paid": return t("rt_title_delivered_paid");
+    case "cancelled": return t("rt_title_cancelled");
+    default: return t("rt_title_default");
+  }
+}
+function rtStatusSub(status, orderCode) {
+  const code = orderCode ? " · " + orderCode : "";
+  switch (status) {
+    case "confirmed": return t("rt_sub_confirmed") + code;
+    case "supplying": return t("rt_sub_supplying") + code;
+    case "ready": return t("rt_sub_ready") + code;
+    case "delivering": return t("rt_sub_delivering") + code;
+    case "delivered_paid": return t("rt_sub_delivered_paid") + code;
+    case "cancelled": return t("rt_sub_cancelled") + code;
+    default: return (code ? code.slice(3) : t("rt_sub_default"));
+  }
+}
+function showRtToast(ev) {
+  const wrap = $("rtToastWrap");
+  if (!wrap) return;
+  const status = ev.status || "";
+  const order = (state.orders || []).find(o => o.id === ev.orderId);
+  const orderCode = ev.orderCode || order?.orderCode || "";
+  const title = rtStatusTitle(status);
+  const sub = rtStatusSub(status, orderCode);
+  const ic = rtStatusIcon(status);
+  const el = document.createElement("div");
+  el.className = "rt-toast";
+  el.setAttribute("role", "button");
+  el.innerHTML = `<div class="rt-ic">${ico(ic)}</div><div class="rt-body"><div class="rt-title">${esc(title)}</div><div class="rt-sub">${esc(sub)}</div></div><div class="rt-go">${ico("i-chevron-right")}</div><div class="rt-chrono"></div>`;
+  const openOrders = () => {
+    clearTimeout(__rtToastTimers.get(el));
+    el.classList.remove("on");
+    setTimeout(() => el.remove(), 500);
+    $("sheetAccount")?.classList.remove("on");
+    $("sheetProduct")?.classList.remove("on");
+    $("cartFull")?.classList.remove("on");
+    iaClose();
+    state.expandedOrders.clear();
+    switchTab("orders", { keepExpanded: true, keepScroll: true });
+  };
+  el.onclick = openOrders;
+  wrap.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+  const timer = setTimeout(() => {
+    el.classList.remove("on");
+    setTimeout(() => el.remove(), 500);
+  }, 5000);
+  __rtToastTimers.set(el, timer);
+}
 function __syncApplyOrderEvent(ev) {
   const list = state.orders || [];
   const idx = list.findIndex(o => o.id === ev.orderId);
@@ -2882,29 +3070,90 @@ function __syncApplyOrderEvent(ev) {
     if (!$("viewOrders").classList.contains("hidden")) renderOrders();
   }
 }
+function __syncApplyOrderPatchOnly(ev) {
+  const list = state.orders || [];
+  const idx = list.findIndex(o => o.id === ev.orderId);
+  if (idx >= 0) {
+    if (ev.status) list[idx].status = ev.status;
+    if (ev.updatedAt) list[idx].updatedAt = ev.updatedAt;
+    if (ev.type === "order_delivered") {
+      list[idx].deliveredAt = list[idx].deliveredAt || { seconds: Math.floor(Date.now() / 1000) };
+      if (ev.householdId) list[idx].householdId = ev.householdId;
+      if (ev.householdCode) list[idx].householdCode = ev.householdCode;
+    }
+    state.orders = list;
+    if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+  }
+}
+function __syncKeepOrder(ev) {
+  if (!ev || !ev.orderId) return;
+  const list = state.orders || [];
+  const idx = list.findIndex(o => o.id === ev.orderId);
+  if (idx >= 0) {
+    if (ev.status) list[idx].status = ev.status;
+    if (ev.type === "order_delivered") {
+      list[idx].deliveredAt = list[idx].deliveredAt || { seconds: Math.floor(Date.now() / 1000) };
+      if (ev.householdId) list[idx].householdId = ev.householdId;
+      if (ev.householdCode) list[idx].householdCode = ev.householdCode;
+    }
+    list[idx]._localKeep = true;
+    state.orders = list;
+    if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+  }
+}
 function __syncHandle(ev) {
   if (!ev || typeof ev !== "object") return;
   switch (ev.type) {
     case "order_created":
       if (ev.orderId && state.user) {
-        loadOrders().then(() => { if (!$("viewOrders").classList.contains("hidden")) renderOrders(); });
+        loadOrders().then(() => {
+          if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+        }).catch(() => {});
       }
       break;
     case "order_updated":
     case "order_status":
-      __syncApplyOrderEvent(ev);
+      if (ev.orderId) {
+        __syncApplyOrderPatchOnly(ev);
+        __syncKeepOrder(ev);
+        showRtToast(ev);
+        loadOrders().then(() => {
+          __syncKeepOrder(ev);
+          if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+        }).catch(() => {});
+      }
       break;
     case "order_cancelled":
-      __syncApplyOrderEvent(ev);
+      if (ev.orderId) {
+        __syncApplyOrderPatchOnly(ev);
+        __syncKeepOrder(ev);
+        showRtToast(ev);
+        loadOrders().then(() => {
+          __syncKeepOrder(ev);
+          if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+        }).catch(() => {});
+      }
       break;
     case "order_delivered":
-      __syncApplyOrderEvent(ev);
-      loadProfile().then(() => { renderAccount(); renderSundayBannerSmart(); });
+      if (ev.orderId) {
+        __syncApplyOrderPatchOnly(ev);
+        __syncKeepOrder(ev);
+        showRtToast(ev);
+        loadOrders().then(() => {
+          __syncKeepOrder(ev);
+          if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+        }).catch(() => {});
+      }
+      loadProfile().then(() => { renderAccount(); renderSundayBannerSmart(); }).catch(() => {});
       break;
     case "tournee_created":
     case "tournee_started":
     case "tournee_finished":
-      if (state.user) loadOrders().then(() => { if (!$("viewOrders").classList.contains("hidden")) renderOrders(); });
+      if (state.user) {
+        loadOrders().then(() => {
+          if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+        }).catch(() => {});
+      }
       break;
   }
 }
@@ -2927,10 +3176,16 @@ function __syncConnect() {
     __syncPingTimer = setInterval(() => {
       try { if (__syncWS?.readyState === WebSocket.OPEN) __syncWS.send(JSON.stringify({ type: "ping", t: Date.now() })); } catch {}
     }, 25000);
+    if (state.user) {
+      loadOrders().then(() => {
+        if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+      }).catch(() => {});
+    }
   };
   __syncWS.onmessage = e => {
     try {
       const data = JSON.parse(e.data);
+      if (data && data.type === "pong") return;
       __syncHandle(data);
     } catch {}
   };
@@ -2946,14 +3201,30 @@ document.addEventListener("visibilitychange", () => {
   document.body.classList.toggle("app-hidden", document.hidden);
   if (!document.hidden) {
     renderSundayBannerSmart();
-    if (!__syncWS || __syncWS.readyState === WebSocket.CLOSED) __syncConnect();
+    if (!__syncWS || __syncWS.readyState === WebSocket.CLOSED || __syncWS.readyState === WebSocket.CLOSING) __syncConnect();
+    if (state.user) {
+      loadOrders().then(() => {
+        if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+      }).catch(() => {});
+    }
+    resetIaIdleTimer();
   }
 });
-window.addEventListener("online", () => { if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect(); });
-window.addEventListener("focus", () => { if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect(); });
+window.addEventListener("online", () => {
+  if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect();
+  if (state.user) {
+    loadOrders().then(() => {
+      if (!$("viewOrders").classList.contains("hidden")) renderOrders();
+    }).catch(() => {});
+  }
+});
+window.addEventListener("focus", () => {
+  if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect();
+});
 window.addEventListener("beforeunload", () => {
   clearInterval(__syncPingTimer);
   clearTimeout(__syncReconnectTimer);
+  clearTimeout(__iaIdleTimer);
   try { __syncWS?.close(); } catch {}
 });
 document.addEventListener("contextmenu", ev => ev.preventDefault());
@@ -2977,6 +3248,36 @@ try {
     }
   };
 } catch {}
+let IA_HINT_ACTIVE = false, __iaIdleTimer = null;
+function showIaTouchHint() {
+  if (!ia.label) return;
+  IA_HINT_ACTIVE = true;
+  ia.label.textContent = t("ia_touch_me");
+  ia.label.classList.add("touch");
+  if (!localStorage.getItem(IA_HINT_KEY)) {
+    localStorage.setItem(IA_HINT_KEY, "1");
+    toast(tm("toast_ia_hint"), tm("toast_ia_hint_sub"));
+  }
+}
+function hideIaTouchHint() {
+  if (!ia.label) return;
+  IA_HINT_ACTIVE = false;
+  ia.label.textContent = "IA";
+  ia.label.classList.remove("touch");
+  resetIaIdleTimer();
+}
+function resetIaIdleTimer() {
+  clearTimeout(__iaIdleTimer);
+  if (IA_HINT_ACTIVE) hideIaTouchHint();
+  __iaIdleTimer = setTimeout(() => {
+    if (ia.full.classList.contains("on")) return;
+    if (document.hidden) return;
+    showIaTouchHint();
+  }, CONFIG.ia_idle_hint_ms ?? 5000);
+}
+["scroll", "click", "touchstart", "keydown", "mousemove", "wheel", "input"].forEach(evt => {
+  window.addEventListener(evt, () => { if (IA_HINT_ACTIVE) hideIaTouchHint(); else resetIaIdleTimer(); }, { passive: true });
+});
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(() => {}); }
 const safeRender = fn => { try { return fn(); } catch (e) { console.error(e); setTimeout(() => location.reload(), 1500); } };
 const idle = fn => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 1));
@@ -2995,10 +3296,11 @@ window.__rapidoReady = true;
     if (user === null) { redirectToLogin(); return; }
     if (user === undefined) {
       state.user = null; state.loading = false;
-      updateOfflineBar(); renderChips(); renderShop(); return;
+      updateOfflineBar(); renderChips(); renderShop(); resetIaIdleTimer(); return;
     }
     state.user = user; state.profile = null; state.loading = true;
     renderShopSkeleton();
+    __syncConnect();
     await loadProfile();
     state.profile = { ...user, ...(state.profile || {}) };
     const loadAll = Promise.all([loadProducts(), loadOrders()]),
@@ -3008,10 +3310,11 @@ window.__rapidoReady = true;
     updateCartPill(); renderChips();
     safeRender(() => { renderShop(); renderOrders(); });
     idle(() => { renderAccount(); renderSundayBannerSmart(); });
-    __syncConnect();
+    resetIaIdleTimer();
   } catch (e) {
     console.error("Boot failed:", e);
     state.loading = false; renderChips(); renderShop();
+    resetIaIdleTimer();
   }
 })();
 </script>

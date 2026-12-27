@@ -25,8 +25,8 @@ body{
 }
 button{font:inherit;border:0;background:none;cursor:pointer;color:inherit;transition:transform .1s,opacity .15s}
 button:active{transform:scale(.98)}
-input{width:100%;padding:14px;border:1.5px solid rgba(148,163,184,.22);border-radius:13px;background:rgba(6,11,23,.8);color:#f8fafc;font-size:15px;-webkit-user-select:text;user-select:text}
-input:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px rgba(245,158,11,.15)}
+input,textarea{font:inherit;width:100%;padding:14px;border:1.5px solid rgba(148,163,184,.22);border-radius:13px;background:rgba(6,11,23,.8);color:#f8fafc;font-size:15px;-webkit-user-select:text;user-select:text}
+input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px rgba(245,158,11,.15)}
 .hidden{display:none!important}
 .ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex-shrink:0}
 .ico svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -52,6 +52,7 @@ h2{font-size:20px;font-weight:900;text-align:center;margin-bottom:4px}
 .btn{width:100%;padding:16px;border-radius:13px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 10px 26px rgba(234,88,12,.45);margin-top:8px}
 .btn:disabled{opacity:.55}
 .btn.green{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 10px 26px rgba(22,163,74,.4)}
+.btn.red{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 10px 26px rgba(220,38,38,.4)}
 .msg{margin-top:14px;padding:12px 14px;border-radius:13px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.4;display:none}
 .msg.ok{display:block;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#4ade80}
 .msg.err{display:block;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#f87171}
@@ -75,27 +76,50 @@ h2{font-size:20px;font-weight:900;text-align:center;margin-bottom:4px}
 .user-info .av{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#fbbf24,#ea580c);display:grid;place-items:center;font-weight:900;color:#1c1405;font-size:16px}
 .user-info b{display:block;font-size:13px;font-weight:900}
 .user-info span{font-size:11px;color:var(--mut);font-weight:700}
+
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.kpi{padding:11px 6px;border-radius:14px;text-align:center;border:1px solid var(--ln);background:var(--sf);display:flex;flex-direction:column;align-items:center;gap:2px}
+.kpi.blu{background:var(--blu-soft);border-color:rgba(59,130,246,.4)}
+.kpi.grn{background:var(--grn-soft);border-color:rgba(22,163,74,.4)}
+.kpi.amb{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.4)}
+.kpi .v{font-size:20px;font-weight:900;line-height:1}
+.kpi.blu .v{color:#60a5fa}
+.kpi.grn .v{color:#4ade80}
+.kpi.amb .v{color:#fbbf24}
+.kpi .l{font-size:10px;font-weight:800;color:var(--ink2)}
+
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.tab-btn{padding:9px 4px;border-radius:11px;background:var(--sf);border:1px solid var(--ln);color:var(--ink2);font-weight:900;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tab-btn.on{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;border-color:transparent}
+.tab-btn .ico{width:16px;height:16px}
+
 .list-title{font-size:11px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin:18px 0 8px}
-.member{display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--ln);border-radius:13px;padding:11px;margin-bottom:7px;cursor:pointer}
-.member:active{background:var(--sf2)}
+.member{display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--ln);border-radius:13px;padding:11px;margin-bottom:7px}
 .member .av{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#fbbf24,#ea580c);display:grid;place-items:center;font-weight:900;color:#1c1405;font-size:14px;flex-shrink:0}
 .member .mi{flex:1;min-width:0}
-.member .mi b{display:block;font-size:12.5px;font-weight:900}
-.member .mi span{font-size:10.5px;color:var(--mut);font-weight:700}
+.member .mi b{display:block;font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.member .mi span{font-size:10.5px;color:var(--mut);font-weight:700;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .member .mr{padding:3px 8px;border-radius:99px;font-size:9px;font-weight:900;text-transform:uppercase;flex-shrink:0}
 .member .mr.gerant{background:rgba(59,130,246,.2);color:#60a5fa}
 .member .mr.approvisionneur{background:rgba(168,85,247,.2);color:#c084fc}
 .member .mr.livreur{background:rgba(34,197,94,.2);color:#4ade80}
+.member .mr.client{background:rgba(245,158,11,.2);color:#fbbf24}
+.member .mr.household{background:rgba(168,85,247,.2);color:#c084fc}
+.member .del{width:34px;height:34px;border-radius:10px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#f87171;display:grid;place-items:center;flex-shrink:0}
+.member .del .ico{width:16px;height:16px}
 .staff-form{display:flex;flex-direction:column;gap:12px}
+.empty{text-align:center;padding:20px 14px;font-size:12.5px;color:var(--mut);font-weight:700;background:var(--sf);border:1px dashed var(--ln);border-radius:13px}
 
-.meeting-wrap{flex:1;min-height:0;display:flex;flex-direction:column;background:#0b141a}
-.meeting-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#075e54;color:#fff;flex-shrink:0}
+.meeting-full{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;background:#0b141a;transform:translateY(100%);visibility:hidden;transition:transform .4s cubic-bezier(.22,1,.36,1),visibility .4s}
+.meeting-full.on{transform:translateY(0);visibility:visible}
+.meeting-head{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0)) 12px 10px;background:#075e54;color:#fff;flex-shrink:0}
 .meeting-head .av{width:40px;height:40px;border-radius:50%;background:#128c7e;display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;overflow:hidden;flex-shrink:0}
 .meeting-head .av img{width:100%;height:100%;object-fit:cover}
 .meeting-head .info{flex:1;min-width:0}
 .meeting-head .info b{display:block;font-size:15px;font-weight:900;line-height:1.1}
 .meeting-head .info small{display:block;font-size:11px;opacity:.85;font-weight:600;margin-top:1px}
-.meeting-head-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.meeting-head-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.meeting-head-btn .ico{width:20px;height:20px}
 .meeting-scroll{flex:1;min-height:0;overflow-y:auto;padding:14px 10px 12px;background:linear-gradient(180deg,#0b141a 0%,#111b21 100%)}
 #waMsgs{display:flex;flex-direction:column;gap:3px;padding-bottom:6px}
 .wa-day{align-self:center;background:#182229;color:#8696a0;font-size:11px;font-weight:800;padding:4px 11px;border-radius:9px;margin:8px 0}
@@ -131,22 +155,26 @@ h2{font-size:20px;font-weight:900;text-align:center;margin-bottom:4px}
 .modal-row .lbl{color:var(--mut);font-weight:700}
 .modal-row .val{color:#f8fafc;font-weight:900;text-align:right;max-width:60%;word-break:break-word}
 .modal-row .val.code{font-family:ui-monospace,monospace;color:#fbbf24;font-size:15px;letter-spacing:1px}
-.modal-close{width:100%;padding:13px;border-radius:12px;font-weight:900;font-size:14px;background:#152036;color:#cbd5e1;margin-top:14px}
-.modal-action{width:100%;padding:13px;border-radius:12px;font-weight:900;font-size:14px;background:var(--red);color:#fff;margin-top:9px}
+.modal-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:14px}
+.modal-close{width:100%;padding:13px;border-radius:12px;font-weight:900;font-size:14px;background:#152036;color:#cbd5e1}
+.modal-action{width:100%;padding:13px;border-radius:12px;font-weight:900;font-size:14px;background:var(--red);color:#fff}
+.modal-action.amb{background:linear-gradient(135deg,#f59e0b,#ea580c)}
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute">
 <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 12L12 3l9 9"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></symbol>
 <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
-<symbol id="i-crown" viewBox="0 0 24 24"><path d="M2 18h20l-2-10-5 5-3-7-3 7-5-5z"/><path d="M2 18v3h20v-3"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
 <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
-<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></symbol>
 </svg>
 
 <div id="loginBox">
@@ -196,52 +224,81 @@ h2{font-size:20px;font-weight:900;text-align:center;margin-bottom:4px}
           <span id="adminPhone">—</span>
         </div>
       </div>
-      <h2>Créer un compte staff</h2>
-      <div class="sub">Gérant · Approvisionneur · Livreur</div>
-      <div class="role-row" id="roleRow">
-        <button class="role-btn on" data-role="gerant"><span class="dot" style="background:#3b82f6"></span>Gérant</button>
-        <button class="role-btn" data-role="approvisionneur"><span class="dot" style="background:#a855f7"></span>Approvisionneur</button>
-        <button class="role-btn" data-role="livreur"><span class="dot" style="background:#22c55e"></span>Livreur</button>
+
+      <div class="kpi-row">
+        <div class="kpi blu"><div class="v" id="kpiClients">0</div><div class="l">Clients</div></div>
+        <div class="kpi grn"><div class="v" id="kpiHouseholds">0</div><div class="l">Ménages</div></div>
+        <div class="kpi amb"><div class="v" id="kpiStaff">0</div><div class="l">Staff</div></div>
       </div>
-      <div class="staff-form">
-        <div class="field"><label>Nom complet</label><input id="stName" placeholder="Paul K."></div>
-        <div class="field"><label>Téléphone</label>
-          <div class="phone-wrap"><span class="pfx">+243</span><input id="stPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="970000000"></div>
+
+      <div class="tabs">
+        <button class="tab-btn on" data-tab="staff"><span class="ico"><svg><use href="#i-users"/></svg></span>Staff</button>
+        <button class="tab-btn" data-tab="clients"><span class="ico"><svg><use href="#i-user"/></svg></span>Clients</button>
+        <button class="tab-btn" data-tab="households"><span class="ico"><svg><use href="#i-home"/></svg></span>Ménages</button>
+        <button class="tab-btn" data-tab="create"><span class="ico"><svg><use href="#i-users"/></svg></span>Créer</button>
+      </div>
+
+      <div id="tabStaff">
+        <div class="list-title">Comptes staff existants</div>
+        <div id="staffList"></div>
+      </div>
+
+      <div id="tabClients" class="hidden">
+        <div class="list-title">Clients</div>
+        <div id="clientsList"></div>
+      </div>
+
+      <div id="tabHouseholds" class="hidden">
+        <div class="list-title">Ménages</div>
+        <div id="householdsList"></div>
+      </div>
+
+      <div id="tabCreate" class="hidden">
+        <h2>Créer un compte staff</h2>
+        <div class="sub">Gérant · Approvisionneur · Livreur</div>
+        <div class="role-row" id="roleRow">
+          <button class="role-btn on" data-role="gerant"><span class="dot" style="background:#3b82f6"></span>Gérant</button>
+          <button class="role-btn" data-role="approvisionneur"><span class="dot" style="background:#a855f7"></span>Approvisionneur</button>
+          <button class="role-btn" data-role="livreur"><span class="dot" style="background:#22c55e"></span>Livreur</button>
         </div>
-        <div class="field"><label>Mot de passe temporaire</label><input id="stPass" type="text" placeholder="6 caractères minimum"></div>
+        <div class="staff-form">
+          <div class="field"><label>Nom complet</label><input id="stName" placeholder="Paul K."></div>
+          <div class="field"><label>Téléphone</label>
+            <div class="phone-wrap"><span class="pfx">+243</span><input id="stPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="970000000"></div>
+          </div>
+          <div class="field"><label>Mot de passe temporaire</label><input id="stPass" type="text" placeholder="6 caractères minimum"></div>
+        </div>
+        <button class="btn green" id="createBtn">Créer le compte</button>
+        <div class="msg" id="createMsg"></div>
       </div>
-      <button class="btn green" id="createBtn">Créer le compte</button>
-      <div class="msg" id="createMsg"></div>
-      <div class="list-title">Comptes staff existants</div>
-      <div id="staffList"></div>
+
       <button class="btn" id="logoutBtn" style="background:#152036;color:#cbd5e1;box-shadow:none;margin-top:18px">
         <span class="ico" style="vertical-align:middle;margin-right:6px"><svg><use href="#i-logout"/></svg></span>Se déconnecter
       </button>
     </div>
-
-    <div class="meeting-wrap hidden" id="meetingWrap">
-      <div class="meeting-head">
-        <div class="av"><img src="https://www.netubex.com/rapfavicon.ico" alt="R"></div>
-        <div class="info">
-          <b>Équipe RAPIDOF</b>
-          <small>Admin · Gérante · Approvisionneuse · Livreur</small>
-        </div>
-        <button class="meeting-head-btn" id="waMore" type="button" aria-label="Menu">
-          <span class="ico"><svg><use href="#i-more"/></svg></span>
-        </button>
-      </div>
-      <div class="meeting-scroll" id="waScroll"><div id="waMsgs"></div></div>
-      <div class="meeting-foot">
-        <div class="meeting-input"><textarea id="waInput" rows="1" maxlength="500" placeholder="Taper un message"></textarea></div>
-        <button class="meeting-send" id="waSend" type="button" aria-label="Envoyer">
-          <span class="ico"><svg><use href="#i-send"/></svg></span>
-        </button>
-      </div>
-    </div>
   </div>
 </div>
 
-<div id="modal"><div class="modal-box"><h3 id="modalTitle">Identifiants</h3><div id="modalRows"></div><button class="modal-close" id="modalClose">Fermer</button></div></div>
+<div class="meeting-full" id="meetingFull">
+  <div class="meeting-head">
+    <div class="av"><img src="https://www.netubex.com/rapfavicon.ico" alt="R"></div>
+    <div class="info">
+      <b>Équipe RAPIDOF</b>
+      <small>Admin · Gérante · Approvisionneuse · Livreur</small>
+    </div>
+    <button class="meeting-head-btn" id="waClear" type="button" aria-label="Effacer"><span class="ico"><svg><use href="#i-trash"/></svg></span></button>
+    <button class="meeting-head-btn" id="waClose" type="button" aria-label="Fermer"><span class="ico"><svg><use href="#i-x"/></svg></span></button>
+  </div>
+  <div class="meeting-scroll" id="waScroll"><div id="waMsgs"></div></div>
+  <div class="meeting-foot">
+    <div class="meeting-input"><textarea id="waInput" rows="1" maxlength="500" placeholder="Taper un message"></textarea></div>
+    <button class="meeting-send" id="waSend" type="button" aria-label="Envoyer">
+      <span class="ico"><svg><use href="#i-send"/></svg></span>
+    </button>
+  </div>
+</div>
+
+<div id="modal"><div class="modal-box"><h3 id="modalTitle">Identifiants</h3><div id="modalRows"></div><div id="modalActions" class="modal-actions"></div></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -250,7 +307,7 @@ h2{font-size:20px;font-weight:900;text-align:center;margin-bottom:4px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ROLE_LABEL={gerant:'Gérant',approvisionneur:'Approvisionneur',livreur:'Livreur',admin:'Admin'};
-let staffCache=[],selectedRole='gerant',adminUser=null,currentTab='admin';
+let staffCache=[],clientsCache=[],householdsCache=[],selectedRole='gerant',adminUser=null,currentTab='admin',currentListTab='staff';
 
 const FIREBASE_CONFIG={
   apiKey:"AIzaSyDX430AIfzzgfq3o8tXHwQfIptgWOZ-K8c",
@@ -293,6 +350,8 @@ async function firebaseAdminSignIn(phone,password){
 }
 async function firebaseSignOut(){try{if(fb.auth)await fb.auth.signOut();}catch{}}
 
+function ico(id){return `<span class="ico"><svg><use href="#${id}"/></svg></span>`;}
+
 let meetingMsgs=[],msgUnsub=null;
 function subscribeMeetingMsgs(){
   if(!fb.db)return;
@@ -300,7 +359,7 @@ function subscribeMeetingMsgs(){
     if(msgUnsub){msgUnsub();msgUnsub=null;}
     msgUnsub=fb.db.collection('rapidof_meeting').orderBy('createdAt','asc').limit(200).onSnapshot(snap=>{
       meetingMsgs=snap.docs.map(d=>({id:d.id,...d.data()}));
-      if(currentTab==='meeting')renderMeeting();
+      renderMeeting();
     },err=>{console.warn('meeting sub error',err);});
   }catch(e){console.warn('subscribeMeetingMsgs',e);}
 }
@@ -317,17 +376,34 @@ async function api(path,method='GET',body=null){
   return d;
 }
 
+function closeModal(){$('modal').classList.remove('on');$('modalActions').innerHTML='';}
+$('modal').onclick=e=>{if(e.target===$('modal'))closeModal();};
+
 function openModal(u){
   $('modalTitle').textContent=u.name||'Identifiants';
   $('modalRows').innerHTML=`
-    <div class="modal-row"><span class="lbl">Rôle</span><span class="val">${ROLE_LABEL[u.role]||u.role}</span></div>
+    <div class="modal-row"><span class="lbl">Rôle</span><span class="val">${ROLE_LABEL[u.role]||u.role||'—'}</span></div>
     <div class="modal-row"><span class="lbl">Téléphone</span><span class="val">+243 ${(u.phone||'').replace(/^0/,'')||'—'}</span></div>
-    <div class="modal-row"><span class="lbl">Mot de passe</span><span class="val code">${u.tempPass||'—'}</span></div>
+    ${u.tempPass?`<div class="modal-row"><span class="lbl">Mot de passe</span><span class="val code">${esc(u.tempPass)}</span></div>`:''}
   `;
+  $('modalActions').innerHTML='';
+  const closeBtn=document.createElement('button');
+  closeBtn.className='modal-close';
+  closeBtn.textContent='Fermer';
+  closeBtn.onclick=closeModal;
+  $('modalActions').appendChild(closeBtn);
+  if(u.canDelete){
+    const delBtn=document.createElement('button');
+    delBtn.className='modal-action';
+    delBtn.innerHTML='Supprimer définitivement';
+    delBtn.onclick=async()=>{
+      closeModal();
+      await u.canDelete();
+    };
+    $('modalActions').appendChild(delBtn);
+  }
   $('modal').classList.add('on');
 }
-$('modalClose').onclick=()=>$('modal').classList.remove('on');
-$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('on');};
 
 $('loginBtn').onclick=async()=>{
   const err=$('loginMsg'),phone=($('inPhone').value||'').replace(/\D/g,''),pass=$('inPass').value;
@@ -372,36 +448,111 @@ async function doLogout(){
   try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});}catch{}
   await firebaseSignOut();
   if(msgUnsub){msgUnsub();msgUnsub=null;}
-  adminUser=null;staffCache=[];meetingMsgs=[];selectedRole='gerant';
+  adminUser=null;staffCache=[];clientsCache=[];householdsCache=[];meetingMsgs=[];selectedRole='gerant';
+  $('meetingFull').classList.remove('on');
   show('loginBox');
   $('inPhone').value='';$('inPass').value='';
   $('loginMsg').className='msg';$('createMsg').className='msg';
-  $('staffList').innerHTML='';
+  $('staffList').innerHTML='';$('clientsList').innerHTML='';$('householdsList').innerHTML='';
   if(bootAdmin._interval){clearInterval(bootAdmin._interval);bootAdmin._interval=null;}
+}
+
+async function deleteUser(id,role,name){
+  if(!confirm(`Supprimer ${name||'ce compte'} (${ROLE_LABEL[role]||role}) ?`))return;
+  try{
+    await api('/api/admin/users/'+encodeURIComponent(id),'DELETE');
+    if(role==='client')await loadClients();
+    else if(role==='household')await loadHouseholds();
+    else await loadStaff();
+  }catch(e){
+    alert(e.message||'Suppression impossible');
+  }
 }
 
 async function loadStaff(){
   try{
     const d=await api('/api/admin/staff');
     staffCache=d.staff||[];
+    $('kpiStaff').textContent=staffCache.length;
     const box=$('staffList');
     if(!staffCache.length){
-      box.innerHTML='<div style="text-align:center;padding:14px;font-size:12px;color:var(--mut);font-weight:700">Aucun membre</div>';
+      box.innerHTML='<div class="empty">Aucun membre staff</div>';
       return;
     }
     box.innerHTML=staffCache.map(u=>`
-      <div class="member" data-uid="${esc(u.id)}">
+      <div class="member">
         <div class="av">${esc((u.name||'?').charAt(0).toUpperCase())}</div>
         <div class="mi"><b>${esc(u.name||'—')}</b><span>+243 ${esc((u.phone||'').replace(/^0/,''))}</span></div>
         <span class="mr ${esc(u.role)}">${ROLE_LABEL[u.role]||u.role}</span>
+        <button class="del" data-del="${esc(u.id)}" data-role="staff" data-name="${esc(u.name||'')}" aria-label="Supprimer">${ico('i-trash')}</button>
       </div>
     `).join('');
-    box.querySelectorAll('.member').forEach(el=>el.onclick=()=>{
-      const u=staffCache.find(x=>x.id===el.dataset.uid);
-      if(u)openModal({...u,tempPass:u.tempPass||'—'});
+    box.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.onclick=ev=>{
+        ev.stopPropagation();
+        deleteUser(btn.dataset.del,'staff',btn.dataset.name);
+      };
     });
   }catch(e){
-    $('staffList').innerHTML='<div style="text-align:center;padding:14px;font-size:12px;color:#f87171;font-weight:700">Erreur chargement</div>';
+    $('staffList').innerHTML='<div class="empty" style="color:#f87171">Erreur chargement</div>';
+  }
+}
+
+async function loadClients(){
+  try{
+    const d=await api('/api/admin/clients');
+    clientsCache=d.clients||[];
+    $('kpiClients').textContent=clientsCache.length;
+    const box=$('clientsList');
+    if(!clientsCache.length){
+      box.innerHTML='<div class="empty">Aucun client</div>';
+      return;
+    }
+    box.innerHTML=clientsCache.map(c=>`
+      <div class="member">
+        <div class="av">${esc((c.name||'?').charAt(0).toUpperCase())}</div>
+        <div class="mi"><b>${esc(c.name||'—')}</b><span>+243 ${esc((c.phone||'').replace(/^0/,''))}</span></div>
+        <span class="mr client">Client</span>
+        <button class="del" data-del="${esc(c.id)}" data-role="client" data-name="${esc(c.name||'')}" aria-label="Supprimer">${ico('i-trash')}</button>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.onclick=ev=>{
+        ev.stopPropagation();
+        deleteUser(btn.dataset.del,'client',btn.dataset.name);
+      };
+    });
+  }catch(e){
+    $('clientsList').innerHTML='<div class="empty" style="color:#f87171">Erreur chargement</div>';
+  }
+}
+
+async function loadHouseholds(){
+  try{
+    const d=await api('/api/admin/households');
+    householdsCache=d.households||[];
+    $('kpiHouseholds').textContent=householdsCache.length;
+    const box=$('householdsList');
+    if(!householdsCache.length){
+      box.innerHTML='<div class="empty">Aucun ménage</div>';
+      return;
+    }
+    box.innerHTML=householdsCache.map(h=>`
+      <div class="member">
+        <div class="av">${esc((h.headName||h.code||'?').charAt(0).toUpperCase())}</div>
+        <div class="mi"><b>${esc(h.headName||h.code||'—')}</b><span>${h.memberCount||0} membre${(h.memberCount||0)>1?'s':''}${h.address?' · '+esc(h.address):''}</span></div>
+        <span class="mr household">Ménage</span>
+        <button class="del" data-del="${esc(h.id)}" data-role="household" data-name="${esc(h.headName||h.code||'')}" aria-label="Supprimer">${ico('i-trash')}</button>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.onclick=ev=>{
+        ev.stopPropagation();
+        deleteUser(btn.dataset.del,'household',btn.dataset.name);
+      };
+    });
+  }catch(e){
+    $('householdsList').innerHTML='<div class="empty" style="color:#f87171">Erreur chargement</div>';
   }
 }
 
@@ -420,7 +571,7 @@ function renderMeeting(){
   }
   let lastDay='',html='';
   meetingMsgs.forEach(m=>{
-    const mine=(m.senderId&&adminUser&&m.senderId===adminUser.id)||m.senderId==='admin'&&adminUser&&adminUser.role==='admin';
+    const mine=adminUser&&m.senderId===adminUser.id;
     const ts=m.createdAt?new Date(m.createdAt):new Date();
     const dayStr=ts.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
     if(dayStr!==lastDay){html+=`<div class="wa-day">${esc(dayStr)}</div>`;lastDay=dayStr;}
@@ -436,8 +587,6 @@ function renderMeeting(){
   wrap.innerHTML=html;
   $('waScroll').scrollTop=$('waScroll').scrollHeight;
 }
-
-function ico(id){return `<span class="ico"><svg><use href="#${id}"/></svg></span>`;}
 
 async function sendMeetingMessage(){
   const input=$('waInput');
@@ -462,43 +611,48 @@ async function sendMeetingMessage(){
 $('waSend').onclick=sendMeetingMessage;
 $('waInput').addEventListener('input',()=>{$('waInput').style.height='auto';$('waInput').style.height=Math.min($('waInput').scrollHeight,90)+'px';});
 $('waInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMeetingMessage();}});
-
-$('waMore').onclick=()=>{
-  openModal({name:'Menu Meeting',role:'—',phone:'—',tempPass:'—'});
-  $('modalRows').innerHTML=`
-    <div class="modal-row"><span class="lbl">Messages</span><span class="val">${meetingMsgs.length}</span></div>
-    <div class="modal-row"><span class="lbl">Rôle</span><span class="val">Admin</span></div>
-  `;
-  const btn=document.createElement('button');
-  btn.className='modal-action';
-  btn.innerHTML='Effacer les messages';
-  btn.onclick=async()=>{
-    $('modal').classList.remove('on');
-    if(!fb.db)return;
-    try{
-      const snap=await fb.db.collection('rapidof_meeting').get();
-      if(snap.empty)return;
-      const batch=fb.db.batch();
-      snap.forEach(doc=>batch.delete(doc.ref));
-      await batch.commit();
-      meetingMsgs=[];
-      if(currentTab==='meeting')renderMeeting();
-    }catch(e){console.warn('clear error',e);}
-  };
-  $('modalRows').appendChild(btn);
+$('waClose').onclick=()=>$('meetingFull').classList.remove('on');
+$('waClear').onclick=async()=>{
+  if(!fb.db)return;
+  if(!confirm('Effacer tous les messages ?'))return;
+  try{
+    const snap=await fb.db.collection('rapidof_meeting').get();
+    if(snap.empty)return;
+    const batch=fb.db.batch();
+    snap.forEach(doc=>batch.delete(doc.ref));
+    await batch.commit();
+    meetingMsgs=[];
+    renderMeeting();
+  }catch(e){console.warn('clear error',e);}
 };
 
 function setTab(tab){
   currentTab=tab;
   $('btnAdmin').classList.toggle('on',tab==='admin');
   $('btnMeeting').classList.toggle('on',tab==='meeting');
-  $('adminScroll').classList.toggle('hidden',tab!=='admin');
-  $('meetingWrap').classList.toggle('hidden',tab!=='meeting');
-  if(tab==='meeting')renderMeeting();
+  if(tab==='meeting'){
+    $('meetingFull').classList.add('on');
+    renderMeeting();
+  }else{
+    $('meetingFull').classList.remove('on');
+  }
 }
 
 $('btnAdmin').onclick=()=>setTab('admin');
 $('btnMeeting').onclick=()=>setTab('meeting');
+
+function setListTab(tab){
+  currentListTab=tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('tabStaff').classList.toggle('hidden',tab!=='staff');
+  $('tabClients').classList.toggle('hidden',tab!=='clients');
+  $('tabHouseholds').classList.toggle('hidden',tab!=='households');
+  $('tabCreate').classList.toggle('hidden',tab!=='create');
+  if(tab==='clients')loadClients();
+  if(tab==='households')loadHouseholds();
+  if(tab==='staff')loadStaff();
+}
+document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>setListTab(b.dataset.tab));
 
 async function bootAdmin(){
   try{
@@ -513,10 +667,15 @@ async function bootAdmin(){
     if(!fb.app){initFirebase();}
     subscribeMeetingMsgs();
     setTab('admin');
-    await loadStaff();
+    setListTab('staff');
+    await Promise.all([loadStaff(),loadClients(),loadHouseholds()]);
     if(bootAdmin._interval)clearInterval(bootAdmin._interval);
     bootAdmin._interval=setInterval(()=>{
-      if(!document.hidden&&adminUser)loadStaff().catch(()=>{});
+      if(!document.hidden&&adminUser){
+        loadStaff().catch(()=>{});
+        loadClients().catch(()=>{});
+        loadHouseholds().catch(()=>{});
+      }
     },15000);
   }catch(e){
     adminUser=null;

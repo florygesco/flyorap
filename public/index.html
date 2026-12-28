@@ -889,7 +889,6 @@ let TRANSLATIONS = {
     tab_shop: "Market",
     tab_orders: "Commandes",
     my_account: "Mon compte",
-    points: "Mes points fidélité",
     privacy: "Confidentialité et sécurité",
     language: "Langue",
     appearance: "Apparence",
@@ -1007,7 +1006,6 @@ let TRANSLATIONS = {
     tab_shop: "Market",
     tab_orders: "Orders",
     my_account: "My account",
-    points: "My loyalty points",
     privacy: "Privacy & security",
     language: "Language",
     appearance: "Appearance",
@@ -1125,7 +1123,6 @@ let TRANSLATIONS = {
     tab_shop: "Marché",
     tab_orders: "Ba commandes",
     my_account: "Compte na ngai",
-    points: "Ba points na ngai",
     privacy: "Nkukuta mpe libateli",
     language: "Monoko",
     appearance: "Bilengi",
@@ -1243,7 +1240,6 @@ let TRANSLATIONS = {
     tab_shop: "Soko",
     tab_orders: "Oda",
     my_account: "Akaunti yangu",
-    points: "Pointi zangu",
     privacy: "Faragha na usalama",
     language: "Lugha",
     appearance: "Mwonekano",
@@ -2593,6 +2589,7 @@ window.addEventListener("online", () => {
   if (state.loading && !state.products.length) loadProducts();
   if (state.loadingOrders) loadOrders();
   if (!state.profile) loadProfile();
+  presenceBeat(true);
 });
 setInterval(() => {
   const shouldShow = !navigator.onLine;
@@ -2601,6 +2598,43 @@ setInterval(() => {
   if (!shouldShow && bar.classList.contains("on")) bar.classList.remove("on");
 }, 1000);
 updateOfflineBar();
+
+function presenceBeat(force = false) {
+  if (!state.user) return;
+  if (document.hidden && !force) return;
+  if (!navigator.onLine && !force) return;
+  try {
+    fetch("/api/presence/heartbeat", {
+      method: "POST",
+      credentials: "same-origin",
+      keepalive: true
+    }).catch(() => {});
+  } catch {}
+}
+function presenceOfflineBeacon() {
+  if (!state.user) return;
+  try {
+    const body = new Blob([JSON.stringify({})], { type: "application/json" });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon("/api/presence/offline", body);
+    } else {
+      fetch("/api/presence/offline", { method: "POST", credentials: "same-origin", keepalive: true, body: JSON.stringify({}) }).catch(() => {});
+    }
+  } catch {}
+}
+let __presenceInterval = null;
+function startPresence() {
+  if (__presenceInterval) clearInterval(__presenceInterval);
+  presenceBeat(true);
+  __presenceInterval = setInterval(() => {
+    if (document.hidden) return;
+    presenceBeat();
+  }, 45000);
+}
+function stopPresence() {
+  if (__presenceInterval) { clearInterval(__presenceInterval); __presenceInterval = null; }
+}
+
 const SYNC_WS_URL = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/sync";
 let __syncWS = null, __syncReconnectTimer = null, __syncBackoff = 1000, __syncPingTimer = null;
 const __rtToastTimers = new Map();
@@ -2801,6 +2835,7 @@ document.addEventListener("visibilitychange", () => {
     localStorage.setItem(LAST_SEEN_KEY, String(now));
     if (!__syncWS || __syncWS.readyState === WebSocket.CLOSED || __syncWS.readyState === WebSocket.CLOSING) __syncConnect();
     if (state.user) {
+      presenceBeat(true);
       loadOrders().then(() => {
         if (!$("viewOrders").classList.contains("hidden")) renderOrders();
         renderPromoBanner();
@@ -2808,6 +2843,7 @@ document.addEventListener("visibilitychange", () => {
     }
   } else {
     localStorage.setItem(LAST_SEEN_KEY, String(Date.now()));
+    presenceOfflineBeacon();
   }
 });
 window.addEventListener("pageshow", () => {
@@ -2815,10 +2851,19 @@ window.addEventListener("pageshow", () => {
   const last = Number(localStorage.getItem(LAST_SEEN_KEY) || 0);
   if (last && now - last >= (CONFIG.welcome_back_ms ?? 1800000)) showWelcomeToast();
   localStorage.setItem(LAST_SEEN_KEY, String(now));
+  presenceBeat(true);
+});
+window.addEventListener("pagehide", () => { presenceOfflineBeacon(); });
+window.addEventListener("beforeunload", () => {
+  presenceOfflineBeacon();
+  clearInterval(__syncPingTimer);
+  clearTimeout(__syncReconnectTimer);
+  try { __syncWS?.close(); } catch {}
 });
 window.addEventListener("online", () => {
   if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect();
   if (state.user) {
+    presenceBeat(true);
     loadOrders().then(() => {
       if (!$("viewOrders").classList.contains("hidden")) renderOrders();
       renderPromoBanner();
@@ -2827,11 +2872,7 @@ window.addEventListener("online", () => {
 });
 window.addEventListener("focus", () => {
   if (!__syncWS || __syncWS.readyState !== WebSocket.OPEN) __syncConnect();
-});
-window.addEventListener("beforeunload", () => {
-  clearInterval(__syncPingTimer);
-  clearTimeout(__syncReconnectTimer);
-  try { __syncWS?.close(); } catch {}
+  presenceBeat(true);
 });
 document.addEventListener("contextmenu", ev => ev.preventDefault());
 document.addEventListener("dblclick", ev => ev.preventDefault(), { passive: false });
@@ -2875,6 +2916,7 @@ window.__rapidoReady = true;
     state.user = user; state.profile = null; state.loading = true;
     renderShopSkeleton();
     __syncConnect();
+    startPresence();
     await loadProfile();
     state.profile = { ...user, ...(state.profile || {}) };
     const loadAll = Promise.all([loadProducts(), loadOrders()]),

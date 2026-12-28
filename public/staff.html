@@ -1137,22 +1137,104 @@ function openFullHouseholdsList(){
   openModal(`<h3>${ico('i-home')} Ménages (${st.households.length})</h3><div style="max-height:60vh;overflow-y:auto">${st.households.map((h,i)=>`<div class="p-row"><div class="av ${['grn','amb','pur'][i%3]}">${ico('i-home')}</div><div class="inf"><b>${esc(h.headName||h.code||'—')}</b><span>${h.memberCount||0} membre${(h.memberCount||0)>1?'s':''}${h.address?' · '+esc(h.address):''}</span></div></div>`).join('')||'<div class="empty">Aucun ménage</div>'}</div><div class="actions" style="margin-top:12px"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>`);
 }
 
-async function linkClientToHousehold(clientId,householdId){
-  try{
-    const r=await fetch('/api/staff/link',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({clientId,householdId})});
-    if(r.status===404)throw Error('fallback');
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok||d.success===false)throw Error(d.message||('Erreur '+r.status));
-    return d;
-  }catch(e){
-    if(fb.db){
-      await fb.db.collection('rapidof_clients').doc(clientId).set({householdId,linkedAt:Date.now()},{merge:true});
-      await fb.db.collection('rapidof_households').doc(householdId).set({lastClientId:clientId,updatedAt:Date.now()},{merge:true});
-      return {success:true,via:'firestore'};
+/* ============================================================
+   CORRECTION PRINCIPALE
+   L'app client lit : state.profile.household  (objet avec .id)
+   → On écrit profile.household dans le document utilisateur
+     du client, en plus des collections staff existantes.
+   ============================================================ */
+async function linkClientToHousehold(clientId, householdId) {
+  // 1) Récupérer l'objet ménage complet
+  const hh = (st.households || []).find(h => String(h.id) === String(householdId)) || null;
+  const hhObj = hh ? {
+    id: hh.id,
+    headName: hh.headName || hh.code || '',
+    address: hh.address || '',
+    coords: hh.coords || null,
+    memberCount: hh.memberCount || 0,
+    code: hh.code || ''
+  } : { id: householdId };
+
+  // 2) Récupérer le client pour connaître son uid / phone
+  const cl = (st.clients || []).find(c => String(c.id) === String(clientId)) || null;
+
+  // 3) Écriture via l'API serveur (si elle existe)
+  let serverOk = false;
+  try {
+    const r = await fetch('/api/staff/link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ clientId, householdId, household: hhObj })
+    });
+    if (r.status !== 404) {
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.success !== false) serverOk = true;
     }
-    throw e;
+  } catch (_) { /* fallback Firestore */ }
+
+  // 4) Écriture Firestore
+  if (!fb.db) throw new Error('Firestore indisponible');
+  const db = fb.db;
+
+  // 4a) Traçabilité staff (inchangé)
+  await db.collection('rapidof_clients').doc(clientId).set(
+    { householdId, linkedAt: Date.now() },
+    { merge: true }
+  );
+  await db.collection('rapidof_households').doc(householdId).set(
+    { lastClientId: clientId, updatedAt: Date.now() },
+    { merge: true }
+  );
+
+  // 4b) ⚠️ CORRECTION : écrire là où l'app client lit réellement
+  //     L'app client fait : state.profile.household
+  //     → on écrit profile.household dans le doc utilisateur du client.
+  const uid = cl?.uid || cl?.userId || cl?.authUid
+    || (cl?.phone ? String(cl.phone).replace(/\D/g, '').replace(/^243/, '') : clientId);
+
+  const profileHousehold = {
+    ...hhObj,
+    id: hhObj.id,
+    linkedAt: Date.now()
+  };
+
+  // On tente les collections usuelles pour maximiser la compatibilité
+  const userCollections = ['users', 'rapidof_users', 'rapidof_clients_users'];
+  let written = false;
+  const errors = [];
+
+  for (const colName of userCollections) {
+    try {
+      const ref = db.collection(colName).doc(uid);
+      const snap = await ref.get();
+      if (snap.exists) {
+        // Le document existe : update ciblé pour ne pas écraser le reste du profil
+        await ref.update({ 'profile.household': profileHousehold });
+        written = true;
+      } else {
+        // On crée le doc avec la structure minimale attendue par l'app client
+        await ref.set({
+          uid,
+          profile: {
+            household: profileHousehold
+          },
+          updatedAt: Date.now()
+        }, { merge: true });
+        written = true;
+      }
+    } catch (e) {
+      errors.push(colName + ': ' + (e?.message || e));
+    }
   }
+
+  if (!written && !serverOk) {
+    throw new Error('Impossible d\'écrire la liaison : ' + errors.join(' | '));
+  }
+
+  return { success: true, via: serverOk ? 'api+firestore' : 'firestore' };
 }
+
 function openLinkClientHousehold(){
   if(!st.clients.length||!st.households.length){toast('Clients ou ménages indisponibles','err');return;}
   openModal(`<h3>${ico('i-link')} Lier client au ménage</h3>

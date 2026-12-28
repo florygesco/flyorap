@@ -440,7 +440,7 @@ const todayKey=d=>{const x=d?new Date(d):new Date();return x.getFullYear()+'-'+S
 const FIREBASE_CONFIG={apiKey:"AIzaSyDX430AIfzzgfq3o8tXHwQfIptgWOZ-K8c",authDomain:"gesco-67c43.firebaseapp.com",projectId:"gesco-67c43",storageBucket:"gesco-67c43.firebasestorage.app",messagingSenderId:"333004443566",appId:"1:333004443566:web:76082c319083db10e9023f",measurementId:"G-92L76S4V7H"};
 let fb={app:null,auth:null,db:null};
 
-const st={user:null,role:null,orders:[],mode:'business',tab:'business',codeInputs:new Map(),clientCount:0,householdCount:0,clients:[],households:[],meetingMsgs:[],previousOrderIds:new Map(),timerInterval:null};
+const st={user:null,role:null,orders:[],mode:'business',tab:'business',codeInputs:new Map(),clientCount:0,householdCount:0,clients:[],households:[],meetingMsgs:[],previousOrderIds:new Map(),timerInterval:null,iaBusy:false};
 
 function toast(msg,type='ok'){
   const t=$('toast');t.textContent=msg;t.className='on '+type;
@@ -646,6 +646,7 @@ async function loadOrders(){
     st.orders=orders.sort((a,b)=>getOrderTs(b)-getOrderTs(a));
   }catch(e){console.warn('loadOrders error',e);}
 }
+
 async function loadClientsHouseholds(){
   try{
     const [c,h]=await Promise.all([api('/api/staff/clients'),api('/api/staff/households')]);
@@ -653,7 +654,21 @@ async function loadClientsHouseholds(){
     st.households=h.households||[];
     st.clientCount=st.clients.length;
     st.householdCount=st.households.length;
-  }catch{}
+  }catch(e){
+    console.warn('loadClientsHouseholds API error, fallback Firestore:',e);
+    if(fb.db){
+      try{
+        const [cs,hs]=await Promise.all([
+          fb.db.collection('rapidof_clients').limit(200).get(),
+          fb.db.collection('rapidof_households').limit(200).get()
+        ]);
+        st.clients=cs.docs.map(d=>({id:d.id,...d.data()}));
+        st.households=hs.docs.map(d=>({id:d.id,...d.data()}));
+        st.clientCount=st.clients.length;
+        st.householdCount=st.households.length;
+      }catch(e2){console.warn('Firestore fallback also failed:',e2);}
+    }
+  }
 }
 
 function subscribeMeetingMode(){
@@ -924,14 +939,14 @@ function openMeetingWA(){
 function closeMeetingWA(){
   $('waFull').classList.remove('on');
 }
+
 function renderMeetingWA(){
   const wrap=$('waMsgs');
   const msgs=st.meetingMsgs||[];
   if(!msgs.length){
     wrap.innerHTML=`<div class="wa-day">Discussion de l'équipe RAPIDOF</div>
-      <div class="wa-msg analyst">
-        <div class="wa-av"><span class="ico" style="width:20px;height:20px"><svg><use href="#i-sparkle"/></svg></span></div>
-        <div class="wa-bubble"><span class="wa-sender">Analyste IA</span>Bienvenue dans le chat d'équipe. Posez-moi une question sur les ventes, les commandes ou la performance.<span class="wa-time">${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div>
+      <div class="wa-msg other">
+        <div class="wa-bubble"><span class="wa-sender">Système</span>La réunion a commencé. Posez vos questions, partagez vos observations. L'Analyste participe comme un membre de l'équipe.<span class="wa-time">${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div>
       </div>`;
     return;
   }
@@ -944,7 +959,7 @@ function renderMeetingWA(){
     if(dayStr!==lastDay){html+=`<div class="wa-day">${esc(dayStr)}</div>`;lastDay=dayStr;}
     const time=ts.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
     if(m.type==='analyst'){
-      html+=`<div class="wa-msg analyst"><div class="wa-av"><span class="ico" style="width:20px;height:20px"><svg><use href="#i-sparkle"/></svg></span></div><div class="wa-bubble"><span class="wa-sender">${ico('i-sparkle')} Analyste IA</span>${esc(m.text||'')}<span class="wa-time">${time}</span></div></div>`;
+      html+=`<div class="wa-msg analyst"><div class="wa-av"><span class="ico" style="width:20px;height:20px"><svg><use href="#i-sparkle"/></svg></span></div><div class="wa-bubble"><span class="wa-sender">${ico('i-sparkle')} Analyste</span>${esc(m.text||'')}<span class="wa-time">${time}</span></div></div>`;
       return;
     }
     const roleCls=roleClass(m.senderRole);
@@ -955,40 +970,57 @@ function renderMeetingWA(){
   $('waScroll').scrollTop=$('waScroll').scrollHeight;
 }
 
-const IA_ENDPOINT='https://parent.netube-a97.workers.dev/';
+const IA_ENDPOINT='https://rapido-ia-analyste.a97a22051745298be78c3d8538edbdee.workers.dev/';
+
+function shouldIAReact(text){
+  const t=(text||'').trim();
+  if(!t)return false;
+  if(/@analyste|analyste ia/i.test(t))return true;
+  if(/\?$/.test(t))return true;
+  if(/^(comment|pourquoi|combien|quel|quelle|quels|quelles|est-ce|peux-tu|tu peux|aide|conseil|suggestion|analyse|ca|vente|commande|performance|equipe|équipe|rapport|bilan)\b/i.test(t))return true;
+  return false;
+}
+
 async function analystReply(question){
-  const day=todayKey();
-  const todayOrders=st.orders.filter(o=>todayKey(getOrderTs(o))===day);
-  const totalRev=todayOrders.filter(o=>o.status==='delivered_paid').reduce((s,o)=>s+(o.total||0),0);
-  const pending=todayOrders.filter(o=>['ordered','pending','verification'].includes(o.status)).length;
-  const preparing=todayOrders.filter(o=>['confirmed','supplying','ready'].includes(o.status)).length;
-  const delivering=todayOrders.filter(o=>o.status==='delivering').length;
-  const delivered=todayOrders.filter(o=>o.status==='delivered_paid').length;
-  const ctx=`Contexte STAFF RAPIDOF aujourd'hui : ${todayOrders.length} commandes, ${delivered} livrées, ${preparing} en préparation, ${delivering} en livraison, ${pending} en attente, CA livré ${fmt(totalRev)} FC.`;
+  if(st.tab!=='meeting')return null;
+  if(st.iaBusy)return null;
+  st.iaBusy=true;
   try{
-    const body={question:ctx+'\n\nQuestion: '+question,userName:st.user?.name||roleLabel(st.role),role:'analyst'};
+    const day=todayKey();
+    const todayOrders=st.orders.filter(o=>todayKey(getOrderTs(o))===day);
+    const totalRev=todayOrders.filter(o=>o.status==='delivered_paid').reduce((s,o)=>s+(o.total||0),0);
+    const pending=todayOrders.filter(o=>['ordered','pending','verification'].includes(o.status)).length;
+    const preparing=todayOrders.filter(o=>['confirmed','supplying','ready'].includes(o.status)).length;
+    const delivering=todayOrders.filter(o=>o.status==='delivering').length;
+    const delivered=todayOrders.filter(o=>o.status==='delivered_paid').length;
+    const ctx=`Contexte STAFF RAPIDOF aujourd'hui : ${todayOrders.length} commandes, ${delivered} livrées, ${preparing} en préparation, ${delivering} en livraison, ${pending} en attente, CA livré ${fmt(totalRev)} FC.`;
+    const body={
+      question:ctx+'\n\nQuestion: '+question,
+      userName:st.user?.name||roleLabel(st.role),
+      role:st.role,
+      inMeeting:true
+    };
     const r=await fetch(IA_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!r.ok)throw Error('HTTP '+r.status);
     const d=await r.json();
     const ans=(d.answer||'').trim();
     if(ans)return ans;
-  }catch{}
-  const q=(question||'').toLowerCase();
-  if(/vente|chiffre|ca|revenue|montant/.test(q))return `📊 CA livré aujourd'hui : ${fmt(totalRev)} FC · ${delivered} commandes livrées.`;
-  if(/commande|pending|attente/.test(q))return `📦 État :\n• À confirmer : ${pending}\n• En préparation : ${preparing}\n• En livraison : ${delivering}\n• Livrées : ${delivered}`;
-  if(/performance|equipe|équipe|score/.test(q))return `🏆 ${delivered} commandes livrées · ${delivering} en cours · CA ${fmt(totalRev)} FC.`;
-  return `🤖 ${todayOrders.length} commandes aujourd'hui · ${delivered} livrées · CA ${fmt(totalRev)} FC.`;
+  }catch(e){console.warn('IA error:',e);}
+  finally{st.iaBusy=false;}
+  return null;
 }
 
 async function sendAnalystQuestion(question){
-  if(!fb.db){toast('Firebase non prêt','err');return;}
+  if(!fb.db)return;
+  const answer=await analystReply(question);
+  if(!answer)return;
   try{
     await fb.db.collection('rapidof_meeting').add({
-      type:'analyst',text:await analystReply(question),
-      senderId:'analyst',senderName:'Analyste IA',senderRole:'analyst',
+      type:'analyst',text:answer,
+      senderId:'analyst',senderName:'Analyste',senderRole:'analyst',
       createdAt:Date.now(),reactions:{}
     });
-  }catch(e){toast('Erreur envoi','err');}
+  }catch(e){console.warn('sendAnalystQuestion error:',e);}
 }
 
 async function sendMeetingMessage(){
@@ -1007,7 +1039,9 @@ async function sendMeetingMessage(){
       reactions:{}
     });
     input.value='';input.style.height='auto';
-    if(/@analyste|analyste|analyste ia/i.test(text)){setTimeout(()=>sendAnalystQuestion(text),400);}
+    if(shouldIAReact(text)){
+      setTimeout(()=>sendAnalystQuestion(text),600);
+    }
   }catch(e){toast('Erreur envoi','err');}
   finally{send.disabled=false;}
 }
@@ -1037,22 +1071,10 @@ $('waInput').addEventListener('input',()=>{$('waInput').style.height='auto';$('w
 $('waInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMeetingMessage();}});
 $('waMore').onclick=()=>{
   openModal(`<h3>${ico('i-more')}Menu Meeting</h3><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
-    <button class="btn-blu" id="waAskAnalyst" style="padding:12px;border-radius:11px;font-weight:900;font-size:13px">${ico('i-sparkle')} Demander à l'Analyste IA</button>
     <button class="btn-red" id="waClearMsgs" style="padding:12px;border-radius:11px;font-weight:900;font-size:13px">Effacer les messages</button>
   </div><div class="actions"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>`);
-  $('waAskAnalyst').onclick=()=>{closeModal();promptAnalyst();};
   $('waClearMsgs').onclick=async()=>{closeModal();await clearMeetingMsgs();};
 };
-function promptAnalyst(){
-  openModal(`<h3>${ico('i-sparkle')} Analyste IA</h3><p>Choisissez une analyse :</p><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
-    <button class="btn-blu" data-analyst="chiffre d'affaires" style="padding:12px;border-radius:11px;font-weight:900;font-size:13px">💰 Chiffre d'affaires du jour</button>
-    <button class="btn-blu" data-analyst="commandes" style="padding:12px;border-radius:11px;font-weight:900;font-size:13px">📦 État des commandes</button>
-    <button class="btn-blu" data-analyst="performance équipe" style="padding:12px;border-radius:11px;font-weight:900;font-size:13px">🏆 Performance équipe</button>
-  </div><div class="actions"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>`);
-  $('modalBox').querySelectorAll('[data-analyst]').forEach(b=>{
-    b.onclick=()=>{closeModal();sendAnalystQuestion(b.dataset.analyst);};
-  });
-}
 
 let waDrag={active:false,startY:0,curY:0};
 function waDragStart(y){if(!$('waFull').classList.contains('on'))return;waDrag={active:true,startY:y,curY:0};$('waFull').classList.add('dragging');}
@@ -1137,14 +1159,7 @@ function openFullHouseholdsList(){
   openModal(`<h3>${ico('i-home')} Ménages (${st.households.length})</h3><div style="max-height:60vh;overflow-y:auto">${st.households.map((h,i)=>`<div class="p-row"><div class="av ${['grn','amb','pur'][i%3]}">${ico('i-home')}</div><div class="inf"><b>${esc(h.headName||h.code||'—')}</b><span>${h.memberCount||0} membre${(h.memberCount||0)>1?'s':''}${h.address?' · '+esc(h.address):''}</span></div></div>`).join('')||'<div class="empty">Aucun ménage</div>'}</div><div class="actions" style="margin-top:12px"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>`);
 }
 
-/* ============================================================
-   CORRECTION PRINCIPALE
-   L'app client lit : state.profile.household  (objet avec .id)
-   → On écrit profile.household dans le document utilisateur
-     du client, en plus des collections staff existantes.
-   ============================================================ */
 async function linkClientToHousehold(clientId, householdId) {
-  // 1) Récupérer l'objet ménage complet
   const hh = (st.households || []).find(h => String(h.id) === String(householdId)) || null;
   const hhObj = hh ? {
     id: hh.id,
@@ -1155,10 +1170,8 @@ async function linkClientToHousehold(clientId, householdId) {
     code: hh.code || ''
   } : { id: householdId };
 
-  // 2) Récupérer le client pour connaître son uid / phone
   const cl = (st.clients || []).find(c => String(c.id) === String(clientId)) || null;
 
-  // 3) Écriture via l'API serveur (si elle existe)
   let serverOk = false;
   try {
     const r = await fetch('/api/staff/link', {
@@ -1173,11 +1186,9 @@ async function linkClientToHousehold(clientId, householdId) {
     }
   } catch (_) { /* fallback Firestore */ }
 
-  // 4) Écriture Firestore
   if (!fb.db) throw new Error('Firestore indisponible');
   const db = fb.db;
 
-  // 4a) Traçabilité staff (inchangé)
   await db.collection('rapidof_clients').doc(clientId).set(
     { householdId, linkedAt: Date.now() },
     { merge: true }
@@ -1187,9 +1198,6 @@ async function linkClientToHousehold(clientId, householdId) {
     { merge: true }
   );
 
-  // 4b) ⚠️ CORRECTION : écrire là où l'app client lit réellement
-  //     L'app client fait : state.profile.household
-  //     → on écrit profile.household dans le doc utilisateur du client.
   const uid = cl?.uid || cl?.userId || cl?.authUid
     || (cl?.phone ? String(cl.phone).replace(/\D/g, '').replace(/^243/, '') : clientId);
 
@@ -1199,7 +1207,6 @@ async function linkClientToHousehold(clientId, householdId) {
     linkedAt: Date.now()
   };
 
-  // On tente les collections usuelles pour maximiser la compatibilité
   const userCollections = ['users', 'rapidof_users', 'rapidof_clients_users'];
   let written = false;
   const errors = [];
@@ -1209,11 +1216,9 @@ async function linkClientToHousehold(clientId, householdId) {
       const ref = db.collection(colName).doc(uid);
       const snap = await ref.get();
       if (snap.exists) {
-        // Le document existe : update ciblé pour ne pas écraser le reste du profil
         await ref.update({ 'profile.household': profileHousehold });
         written = true;
       } else {
-        // On crée le doc avec la structure minimale attendue par l'app client
         await ref.set({
           uid,
           profile: {

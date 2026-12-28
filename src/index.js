@@ -1,26 +1,19 @@
 import { DurableObject } from "cloudflare:workers";
 import CONFIG from "./config.json";
+
 const COOKIE_NAME = CONFIG.cookie_name;
 const PBKDF2_ITERATIONS = CONFIG.pbkdf2_iterations;
 const COOKIE_MAX_AGE = CONFIG.cookie_max_age;
 const MIN_ORDER = CONFIG.min_order;
 const DELIVERY_STD = CONFIG.delivery_std;
 const DELIVERY_PROMO = CONFIG.delivery_promo;
-const SUNDAY_GOAL = CONFIG.sunday_goal;
 const MAX_CODE_ATTEMPTS = CONFIG.max_code_attempts;
 const COMMISSION_FOURNISSEUR = CONFIG.commission_fournisseur;
 const CAMP_RATE_USD = CONFIG.camp_rate_usd;
 const TIERS = CONFIG.tiers;
 const STAFF_ROLES = CONFIG.staff_roles;
-const SUNDAY_REWARD = 10000;
-const SUNDAY_WINDOW_START_HOUR = 16;
-const SUNDAY_WINDOW_END_HOUR = 18;
-const SUNDAY_COUNT_START_HOUR = 7;
-const SUNDAY_COUNT_START_MIN = 30;
-const SUNDAY_COUNT_END_HOUR = 18;
-const PROMO_START_HOUR = 6;
-const PROMO_END_HOUR = 18;
-const PROMO_END_MIN = 30;
+const DISCOUNT_RATE = typeof CONFIG.discount_rate === "number" ? CONFIG.discount_rate : 0.10;
+
 export class RapidoSync extends DurableObject {
   async fetch(request) {
     const url = new URL(request.url);
@@ -59,6 +52,7 @@ export class RapidoSync extends DurableObject {
   }
   async webSocketError(ws) {}
 }
+
 async function syncBroadcast(env, payload) {
   try {
     const id = env.RAPIDO_SYNC.idFromName("rapido");
@@ -72,15 +66,19 @@ async function syncBroadcast(env, payload) {
     console.error("Sync broadcast error:", e);
   }
 }
+
 function json(data, status = 200, headers = {}) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
+
 const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
 const randomHex = (bytes = 32) => hex(crypto.getRandomValues(new Uint8Array(bytes)));
+
 async function sha256(v) {
   const r = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
   return hex(r);
 }
+
 async function hashPassword(password) {
   const salt = randomHex(16);
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
@@ -90,6 +88,7 @@ async function hashPassword(password) {
   );
   return `pbkdf2$${PBKDF2_ITERATIONS}$${salt}$${hex(derived)}`;
 }
+
 async function verifyPassword(password, stored) {
   try {
     const [alg, iter, salt, expected] = stored.split("$");
@@ -102,13 +101,16 @@ async function verifyPassword(password, stored) {
     return hex(derived) === expected;
   } catch { return false; }
 }
+
 const cookieHeader = token => `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${COOKIE_MAX_AGE}`;
 const clearCookie = () => `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+
 function getCookie(request) {
   const cookies = request.headers.get("Cookie") || "";
   const item = cookies.split(";").map(x => x.trim()).find(x => x.startsWith(`${COOKIE_NAME}=`));
   return item ? item.substring(COOKIE_NAME.length + 1) : null;
 }
+
 async function createSession(env, userId) {
   const token = randomHex(32);
   const tokenHash = await sha256(token);
@@ -116,6 +118,7 @@ async function createSession(env, userId) {
     .bind(crypto.randomUUID(), userId, tokenHash).run();
   return token;
 }
+
 async function getAuthenticatedUser(request, env) {
   const token = getCookie(request);
   if (!token) return null;
@@ -127,33 +130,13 @@ async function getAuthenticatedUser(request, env) {
     LIMIT 1
   `).bind(tokenHash, Math.floor(Date.now() / 1000)).first()) || null;
 }
+
 function publicUser(user) {
   return { id: user.id, name: user.name || user.first_name || "", firstName: user.first_name || user.name || "", phone: user.phone, email: user.email };
 }
+
 const getTier = p => { let t = TIERS[0]; for (const x of TIERS) if (p >= x.min) t = x; return t; };
-function lubNow() {
-  const s = new Date().toLocaleString("en-US", { timeZone: "Africa/Lubumbashi" });
-  return new Date(s);
-}
-function isPromoTime() {
-  const d = lubNow();
-  const h = d.getHours(), m = d.getMinutes();
-  return h >= PROMO_START_HOUR && (h < PROMO_END_HOUR || (h === PROMO_END_HOUR && m < PROMO_END_MIN));
-}
-function isSundayWindowOpen() {
-  const d = lubNow();
-  return d.getDay() === 0 && d.getHours() >= SUNDAY_WINDOW_START_HOUR && d.getHours() < SUNDAY_WINDOW_END_HOUR;
-}
-function weekStartTs() {
-  const d = lubNow();
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  const monday = new Date(d);
-  monday.setDate(d.getDate() + diff);
-  monday.setHours(SUNDAY_COUNT_START_HOUR, SUNDAY_COUNT_START_MIN, 0, 0);
-  if (d.getTime() < monday.getTime()) monday.setDate(monday.getDate() - 7);
-  return Math.floor(monday.getTime() / 1000);
-}
+
 function slugAvenue(avenue) {
   const clean = String(avenue || "")
     .replace(/^(avenue|boulevard|route)\s+/i, "")
@@ -161,6 +144,7 @@ function slugAvenue(avenue) {
     .toUpperCase();
   return clean.slice(0, 3) || "AVE";
 }
+
 async function generateHouseholdCode(env, avenue, slugUsed) {
   let slug = slugAvenue(avenue);
   let baseSlug = slug;
@@ -177,72 +161,34 @@ async function generateHouseholdCode(env, avenue, slugUsed) {
   slugUsed[slug] = true;
   return { slug, code, count };
 }
+
 async function getHouseholdForClient(env, clientId) {
   const p = await env.DB.prepare("SELECT household_id FROM persons WHERE client_id = ? LIMIT 1").bind(clientId).first();
   if (!p || !p.household_id) return null;
   return await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(p.household_id).first();
 }
+
 async function getHouseholdFull(env, householdId) {
   const h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
   if (!h) return null;
   const members = await env.DB.prepare("SELECT * FROM persons WHERE household_id = ? ORDER BY role = 'chef' DESC, created_at ASC").bind(householdId).all();
   const persons = (members.results || []).map(p => ({
-    id: p.id, clientId: p.client_id, name: p.name, phone: p.phone, role: p.role, source: p.source, createdAt: p.created_at ? { seconds: p.created_at } : null
-  }));
-  const hist = await env.DB.prepare("SELECT * FROM sunday_history WHERE household_id = ? AND week_start >= ? ORDER BY week_start DESC LIMIT 20")
-    .bind(householdId, Math.floor(Date.now() / 1000) - 30 * 86400).all();
-  const sundayHistory = (hist.results || []).map(x => ({
-    weekStart: x.week_start, count: x.count, used: !!x.used, usedByName: x.used_by_name || null
+    id: p.id, clientId: p.client_id, name: p.name, phone: p.phone, role: p.role, source: p.source,
+    createdAt: p.created_at ? { seconds: p.created_at } : null
   }));
   return {
     id: h.id, code: h.code, avenue: h.avenue, avenueSlug: h.avenue_slug,
     latitude: h.latitude, longitude: h.longitude, landmark: h.landmark || null,
     headName: h.head_name, headPhone: h.head_phone, androidCount: h.android_count || 0,
     prospecteurId: h.prospecteur_id, prospecteurName: h.prospecteur_name,
-    source: h.source, createdAt: h.created_at ? { seconds: h.created_at } : null,
+    source: h.source,
+    createdAt: h.created_at ? { seconds: h.created_at } : null,
     updatedAt: h.updated_at ? { seconds: h.updated_at } : null,
     memberCount: persons.length,
-    sundayCount: h.sunday_count || 0,
-    sundayWeekStart: h.sunday_week_start || 0,
-    sundayRewardUsed: !!h.sunday_reward_used,
-    sundayUsedBy: h.sunday_used_by || null,
-    sundayUsedByName: h.sunday_used_by_name || null,
-    sundayUnlockedAt: h.sunday_unlocked_at || null,
-    sundayHistory,
     persons
   };
 }
-async function recordSundayHistory(env, householdId, weekStart, count, used, usedByName) {
-  const existing = await env.DB.prepare("SELECT id FROM sunday_history WHERE household_id = ? AND week_start = ? LIMIT 1").bind(householdId, weekStart).first();
-  if (existing) {
-    await env.DB.prepare("UPDATE sunday_history SET count = ?, used = ?, used_by_name = ? WHERE id = ?").bind(count, used ? 1 : 0, usedByName || null, existing.id).run();
-  } else {
-    await env.DB.prepare("INSERT INTO sunday_history (id, household_id, week_start, count, used, used_by_name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), householdId, weekStart, count, used ? 1 : 0, usedByName || null, Math.floor(Date.now() / 1000)).run();
-  }
-}
-async function resetSundayIfNewWeek(env, household) {
-  if (!household) return household;
-  const ws = weekStartTs();
-  if (!household.sunday_week_start || household.sunday_week_start < ws) {
-    if ((household.sunday_count || 0) > 0 && household.sunday_week_start) {
-      await recordSundayHistory(env, household.id, household.sunday_week_start, household.sunday_count || 0, !!household.sunday_reward_used, household.sunday_used_by_name || null);
-    }
-    await env.DB.prepare("UPDATE households SET sunday_count = 0, sunday_week_start = ?, sunday_reward_used = 0, sunday_used_by = NULL, sunday_used_by_name = NULL, sunday_unlocked_at = NULL WHERE id = ?")
-      .bind(ws, household.id).run();
-    household.sunday_count = 0;
-    household.sunday_week_start = ws;
-    household.sunday_reward_used = 0;
-    household.sunday_used_by = null;
-    household.sunday_used_by_name = null;
-    household.sunday_unlocked_at = null;
-  }
-  return household;
-}
-async function pruneOldSundayHistory(env, householdId) {
-  const cutoff = Math.floor(Date.now() / 1000) - 30 * 86400;
-  await env.DB.prepare("DELETE FROM sunday_history WHERE household_id = ? AND week_start < ?").bind(householdId, cutoff).run();
-}
+
 async function register(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const firstName = String(body.firstName || "").trim(), phone = String(body.phone || "").trim(), password = body.password;
@@ -255,8 +201,8 @@ async function register(request, env) {
   const passwordHash = await hashPassword(password);
   const userId = crypto.randomUUID();
   try {
-    await env.DB.prepare(`INSERT INTO users (id, name, first_name, phone, email, password_hash, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, 'nouveau', 0.02, ?, 0, ?)`)
-      .bind(userId, firstName, firstName, phone, email, passwordHash, "FLY" + phone.slice(-4) + Math.random().toString(36).substring(2, 5).toUpperCase(), Math.floor(Date.now() / 1000)).run();
+    await env.DB.prepare(`INSERT INTO users (id, name, first_name, phone, email, password_hash, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, 'nouveau', ?, ?, 0, ?)`)
+      .bind(userId, firstName, firstName, phone, email, passwordHash, DISCOUNT_RATE, "FLY" + phone.slice(-4) + Math.random().toString(36).substring(2, 5).toUpperCase(), Math.floor(Date.now() / 1000)).run();
   } catch (err) {
     console.error("REGISTER INSERT ERROR:", err);
     return json({ success: false, message: "REGISTER_ERROR: " + (err.message || String(err)) }, 500);
@@ -264,6 +210,7 @@ async function register(request, env) {
   const token = await createSession(env, userId);
   return json({ success: true, message: "Compte créé avec succès.", user: { id: userId, firstName, phone, email } }, 201, { "Set-Cookie": cookieHeader(token) });
 }
+
 async function login(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const phone = String(body.phone || "").trim(), password = body.password;
@@ -273,17 +220,20 @@ async function login(request, env) {
   const token = await createSession(env, user.id);
   return json({ success: true, message: "Connexion réussie.", user: publicUser(user) }, 200, { "Set-Cookie": cookieHeader(token) });
 }
+
 async function me(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, authenticated: false, message: "Utilisateur non connecté." }, 401);
   const token = getCookie(request);
   return json({ success: true, authenticated: true, user: publicUser(user) }, 200, { "Set-Cookie": cookieHeader(token) });
 }
+
 async function logout(request, env) {
   const token = getCookie(request);
   if (token) { const tokenHash = await sha256(token); await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run(); }
   return json({ success: true, message: "Déconnexion réussie." }, 200, { "Set-Cookie": clearCookie() });
 }
+
 async function updatePhone(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -295,6 +245,7 @@ async function updatePhone(request, env) {
   await env.DB.prepare("UPDATE users SET phone = ?, email = ?, phone_changed_at = ? WHERE id = ?").bind(phone, `${phone}@gmail.com`, Math.floor(Date.now() / 1000), user.id).run();
   return json({ success: true, message: "Téléphone modifié." });
 }
+
 async function updatePassword(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -307,12 +258,13 @@ async function updatePassword(request, env) {
   await env.DB.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(newHash, user.id).run();
   return json({ success: true, message: "Mot de passe modifié." });
 }
+
 async function profile(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
   const row = await env.DB.prepare(`
     SELECT id, name, first_name, phone, email, points, tier, discount_rate, promo_code, order_count,
-           conso_prize, parrain_prize, unlocked_sunday, first_delivered_at, phone_changed_at, referrals, year_reset_at
+           conso_prize, parrain_prize, first_delivered_at, phone_changed_at, referrals, year_reset_at
     FROM users WHERE id = ? LIMIT 1
   `).bind(user.id).first();
   if (!row) return json({ success: false, message: "Profil introuvable." }, 404);
@@ -320,35 +272,34 @@ async function profile(request, env) {
   let household = null;
   const hRow = await getHouseholdForClient(env, user.id);
   if (hRow) {
-    await resetSundayIfNewWeek(env, hRow);
-    await pruneOldSundayHistory(env, hRow.id);
     const hFull = await getHouseholdFull(env, hRow.id);
     if (hFull) {
       household = {
         id: hFull.id, code: hFull.code, avenue: hFull.avenue, landmark: hFull.landmark,
-        memberCount: hFull.memberCount, sundayCount: hFull.sundayCount,
-        sundayWeekStart: hFull.sundayWeekStart, sundayRewardUsed: hFull.sundayRewardUsed,
-        sundayUsedBy: hFull.sundayUsedBy, sundayUsedByName: hFull.sundayUsedByName,
-        sundayHistory: hFull.sundayHistory
+        memberCount: hFull.memberCount
       };
     }
   }
   return json({
     ...publicUser(row), points: row.points || 0, tier: row.tier || "nouveau",
-    discountRate: row.discount_rate || 0.02, promoCode: row.promo_code || "RAPIDO-—",
+    discountRate: DISCOUNT_RATE, promoCode: row.promo_code || "RAPIDO-—",
     orderCount: row.order_count || 0, consoPrize: row.conso_prize || 0, parrainPrize: row.parrain_prize || 0,
-    unlockedSunday: !!row.unlocked_sunday, firstDeliveredAt: row.first_delivered_at || null,
-    phoneChangedAt: row.phone_changed_at || null, referrals, yearResetAt: row.year_reset_at || new Date().getFullYear(),
+    firstDeliveredAt: row.first_delivered_at || null,
+    phoneChangedAt: row.phone_changed_at || null, referrals,
+    yearResetAt: row.year_reset_at || new Date().getFullYear(),
     household
   });
 }
+
 async function products(request, env) {
   const rows = await env.DB.prepare('SELECT id, name, price, image, category, stock, unit, "desc" as description FROM product ORDER BY name ASC').all();
   const list = (rows.results || []).map(p => ({ id: p.id, name: p.name, price: Number(p.price) || 0, image: p.image || "", category: p.category || "Alimentation", stock: Number(p.stock) || 0, unit: p.unit || "pièce", desc: p.description || "" }));
   return json({ success: true, products: list });
 }
+
 function genOrderCode() { const d = new Date(); return `RPD-${String(d.getFullYear()).slice(-2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`; }
 const genDeliveryCode = () => String(Math.floor(1000 + 9000 * Math.random()));
+
 async function createOrder(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -362,39 +313,20 @@ async function createOrder(request, env) {
   const profileRow = await env.DB.prepare("SELECT points, name, phone FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
   const plafond = getTier(profileRow?.points || 0).plafond;
   if (subtotal > plafond) return json({ success: false, message: "Plafond dépassé." }, 400);
-  let household = await getHouseholdForClient(env, user.id);
-  if (household) {
-    await resetSundayIfNewWeek(env, household);
-    household = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(household.id).first();
-  }
-  const sunOpen = isSundayWindowOpen();
-  const sunElig = !!(household && (household.sunday_count || 0) >= SUNDAY_GOAL && !household.sunday_reward_used);
-  const useSundayReward = sunOpen && sunElig && body.deliverySlot === "sunday";
-  if (body.useSundayReward && !useSundayReward) {
-    return json({ success: false, message: "Offre du dimanche non disponible." }, 400);
-  }
-  const promo = isPromoTime();
-  const delivery = useSundayReward ? 0 : (promo ? DELIVERY_PROMO : DELIVERY_STD);
-  const sundayGift = useSundayReward ? Math.min(SUNDAY_REWARD, subtotal) : 0;
-  const total = Math.max(0, subtotal - sundayGift) + delivery;
+  const household = await getHouseholdForClient(env, user.id);
+  const delivery = DELIVERY_PROMO;
+  const total = Math.max(0, subtotal) + delivery;
   const orderId = crypto.randomUUID(), orderCode = genOrderCode(), deliveryCode = genDeliveryCode(), now = Math.floor(Date.now() / 1000);
   await env.DB.prepare(`
-    INSERT INTO orders (id, user_id, user_name, user_phone, order_code, delivery_code, items, subtotal, delivery, total, address, status, points, discount_rate, delivery_promo, delivery_slot, editable_until, created_at, household_id, household_code, delivery_latitude, delivery_longitude, delivery_landmark, sunday_reward_applied)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ordered', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO orders (id, user_id, user_name, user_phone, order_code, delivery_code, items, subtotal, delivery, total, address, status, points, discount_rate, delivery_promo, delivery_slot, editable_until, created_at, household_id, household_code, delivery_latitude, delivery_longitude, delivery_landmark)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ordered', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).bind(
     orderId, user.id, profileRow?.name || "", profileRow?.phone || "", orderCode, deliveryCode,
     JSON.stringify(items), subtotal, delivery, total, address, points,
-    body.discountRate || 0.02, promo ? 1 : 0, useSundayReward ? "sunday" : (promo ? "promo" : "standard"),
-    now + 600, now,
+    DISCOUNT_RATE, 1, "free", now + 600, now,
     household?.id || null, household?.code || null,
-    household?.latitude || null, household?.longitude || null, household?.landmark || null,
-    useSundayReward ? 1 : 0
+    household?.latitude || null, household?.longitude || null, household?.landmark || null
   ).run();
-  if (useSundayReward && household) {
-    await env.DB.prepare("UPDATE households SET sunday_reward_used = 1, sunday_used_by = ?, sunday_used_by_name = ? WHERE id = ?")
-      .bind(user.id, profileRow?.name || "", household.id).run();
-    await recordSundayHistory(env, household.id, household.sunday_week_start || weekStartTs(), household.sunday_count || 0, true, profileRow?.name || "");
-  }
   const newPoints = (profileRow?.points || 0) + points;
   await env.DB.prepare("UPDATE users SET points = ?, tier = ?, order_count = COALESCE(order_count, 0) + 1 WHERE id = ?").bind(newPoints, getTier(newPoints).id, user.id).run();
   await syncBroadcast(env, {
@@ -408,16 +340,18 @@ async function createOrder(request, env) {
   });
   return json({ success: true, message: "Commande enregistrée.", orderId, orderCode, deliveryCode });
 }
+
 async function listOrders(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
   const rows = await env.DB.prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
   const list = (rows.results || []).map(o => {
     let items = []; try { items = o.items ? JSON.parse(o.items) : []; } catch {}
-    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, editableUntil: o.editable_until ? new Date(o.editable_until * 1000).toISOString() : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, householdLandmark: o.delivery_landmark || null, sundayRewardApplied: !!o.sunday_reward_applied };
+    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, editableUntil: o.editable_until ? new Date(o.editable_until * 1000).toISOString() : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, householdLandmark: o.delivery_landmark || null };
   });
   return json({ success: true, orders: list });
 }
+
 async function updateOrder(request, env, orderId) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -438,6 +372,7 @@ async function updateOrder(request, env, orderId) {
   });
   return json({ success: true, message: "Commande modifiée." });
 }
+
 async function cancelOrder(request, env, orderId) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -452,6 +387,7 @@ async function cancelOrder(request, env, orderId) {
   });
   return json({ success: true, message: "Commande annulée." });
 }
+
 async function exchangeWinner(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -475,6 +411,7 @@ async function exchangeWinner(request, env) {
   `).bind(orderId, user.id, productId, name, image, price, code, now).run();
   return json({ success: true, message: "Réservation enregistrée.", id: orderId, code, productName: name, price });
 }
+
 async function listWinnerOrders(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
@@ -486,6 +423,7 @@ async function listWinnerOrders(request, env) {
   }));
   return json({ success: true, orders: list });
 }
+
 async function staffMe(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false, authenticated: false }, 401);
@@ -493,6 +431,7 @@ async function staffMe(request, env) {
   if (!row || !STAFF_ROLES.includes(row.role)) return json({ success: false, message: "Réservé au staff." }, 403);
   return json({ success: true, authenticated: true, user: { id: row.id, name: row.name, firstName: row.first_name, phone: row.phone, email: row.email, role: row.role, prospectionMode: !!row.prospection_mode, campStart: row.camp_start } });
 }
+
 async function staffLogin(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const phone = String(body.phone || "").trim(), password = body.password;
@@ -504,6 +443,7 @@ async function staffLogin(request, env) {
   const token = await createSession(env, user.id);
   return json({ success: true, message: "Connexion réussie.", user: { id: user.id, name: user.name || user.first_name, phone: user.phone, role: user.role } }, 200, { "Set-Cookie": cookieHeader(token) });
 }
+
 async function staffOrders(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false, message: "Non authentifié." }, 401);
@@ -514,10 +454,11 @@ async function staffOrders(request, env) {
   else { const start = new Date(); start.setHours(0, 0, 0, 0); rows = await env.DB.prepare("SELECT * FROM orders WHERE created_at >= ? ORDER BY created_at DESC LIMIT 200").bind(Math.floor(start.getTime() / 1000)).all(); }
   const list = (rows.results || []).map(o => {
     let items = []; try { items = o.items ? JSON.parse(o.items) : []; } catch {}
-    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, addressAvenue: o.address_avenue || null, addressNumber: o.address_number || null, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveryCodeAttempts: o.delivery_code_attempts || 0, tourneeId: o.tournee_id, tourneeCode: o.tournee_code, tourneeOrdre: o.tournee_ordre, approvisionneurName: o.approvisionneur_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, deliveryLatitude: o.delivery_latitude || null, deliveryLongitude: o.delivery_longitude || null, deliveryLandmark: o.delivery_landmark || null, sundayRewardApplied: !!o.sunday_reward_applied };
+    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, addressAvenue: o.address_avenue || null, addressNumber: o.address_number || null, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveryCodeAttempts: o.delivery_code_attempts || 0, tourneeId: o.tournee_id, tourneeCode: o.tournee_code, tourneeOrdre: o.tournee_ordre, approvisionneurName: o.approvisionneur_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, deliveryLatitude: o.delivery_latitude || null, deliveryLongitude: o.delivery_longitude || null, deliveryLandmark: o.delivery_landmark || null };
   });
   return json({ success: true, orders: list });
 }
+
 async function staffAdvance(request, env, id) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -541,6 +482,7 @@ async function staffAdvance(request, env, id) {
   });
   return json({ success: true, status: fields.status });
 }
+
 async function staffValidateCode(request, env, id) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -571,14 +513,14 @@ async function staffValidateCode(request, env, id) {
       const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
       householdId = crypto.randomUUID();
       await env.DB.prepare(`
-        INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, sunday_week_start)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'livraison', ?, ?)
+        INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'livraison', ?)
       `).bind(
         householdId, codeGen.code, avenue, codeGen.slug,
         Number(nh.latitude) || null, Number(nh.longitude) || null, String(nh.landmark || "").trim() || null,
         String(nh.headName || o.user_name || "").trim() || null,
         String(nh.headPhone || o.user_phone || "").trim() || null,
-        u.id, profileRow.name || "", now, weekStartTs()
+        u.id, profileRow.name || "", now
       ).run();
       householdCode = codeGen.code;
       deliveryLatitude = Number(nh.latitude) || null;
@@ -614,18 +556,6 @@ async function staffValidateCode(request, env, id) {
       delivery_latitude = ?, delivery_longitude = ?, delivery_landmark = ?
     WHERE id = ?
   `).bind(now, u.id, profileRow.name || "", householdId, householdCode, deliveryLatitude, deliveryLongitude, deliveryLandmark, id).run();
-  if (householdId) {
-    let h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
-    if (h) {
-      await resetSundayIfNewWeek(env, h);
-      h = await env.DB.prepare("SELECT * FROM households WHERE id = ? LIMIT 1").bind(householdId).first();
-      const newCount = (h.sunday_count || 0) + 1;
-      const ws = h.sunday_week_start || weekStartTs();
-      await env.DB.prepare("UPDATE households SET sunday_count = ?, sunday_week_start = ?, sunday_unlocked_at = COALESCE(sunday_unlocked_at, ?) WHERE id = ?")
-        .bind(newCount, ws, newCount >= SUNDAY_GOAL ? now : null, householdId).run();
-      await recordSundayHistory(env, householdId, ws, newCount, !!h.sunday_reward_used, h.sunday_used_by_name || null);
-    }
-  }
   await syncBroadcast(env, {
     type: "order_delivered",
     orderId: id,
@@ -635,6 +565,7 @@ async function staffValidateCode(request, env, id) {
   });
   return json({ success: true, status: "delivered_paid", householdId, householdCode });
 }
+
 async function staffTournees(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -645,6 +576,7 @@ async function staffTournees(request, env) {
   const list = (rows.results || []).map(t => ({ id: t.id, code: t.code, status: t.status, orderIds: JSON.parse(t.order_ids || "[]"), totalEncaissement: t.total_encaissement, totalLivrees: t.total_livrees, quartier: t.quartier, createdBy: t.created_by, startedAt: t.started_at ? { seconds: t.started_at } : null, completedAt: t.completed_at ? { seconds: t.completed_at } : null, createdAt: t.created_at ? { seconds: t.created_at } : null }));
   return json({ success: true, tournees: list });
 }
+
 async function staffCreateTournee(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -676,6 +608,7 @@ async function staffCreateTournee(request, env) {
   });
   return json({ success: true, id, code, message: "Tournée créée." });
 }
+
 async function staffStartTournee(request, env, id) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -697,6 +630,7 @@ async function staffStartTournee(request, env, id) {
   });
   return json({ success: true });
 }
+
 async function staffFinishTournee(request, env, id) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -709,6 +643,7 @@ async function staffFinishTournee(request, env, id) {
   });
   return json({ success: true });
 }
+
 async function staffProducts(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -717,6 +652,7 @@ async function staffProducts(request, env) {
   const rows = await env.DB.prepare('SELECT id, name, price, image, category, stock, unit, "desc" as description FROM product').all();
   return json({ success: true, products: rows.results || [] });
 }
+
 async function staffUpdateProduct(request, env, id) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -726,6 +662,7 @@ async function staffUpdateProduct(request, env, id) {
   await env.DB.prepare('UPDATE product SET name = ?, category = ?, price = ?, stock = ?, unit = ?, image = ?, "desc" = ? WHERE id = ?').bind(body.name || "", body.category || "", Number(body.price) || 0, Number(body.stock) || 0, body.unit || "pièce", body.image || "", body.desc || "", id).run();
   return json({ success: true });
 }
+
 async function staffTeam(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -734,6 +671,7 @@ async function staffTeam(request, env) {
   const rows = await env.DB.prepare("SELECT id, name, first_name, phone, email, role FROM users WHERE role IN ('gerant','approvisionneur','livreur')").all();
   return json({ success: true, team: rows.results || [] });
 }
+
 async function staffInvite(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -750,9 +688,10 @@ async function staffInvite(request, env) {
   if (existing) return json({ success: false, message: "Compte existant." }, 409);
   const hash = await hashPassword(password);
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nouveau', 0.02, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@gmail.com", hash, role, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
+  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nouveau', ?, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@gmail.com", hash, role, DISCOUNT_RATE, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
   return json({ success: true, id, message: "Compte créé." });
 }
+
 async function staffProspects(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -761,6 +700,7 @@ async function staffProspects(request, env) {
   const list = (rows.results || []).map(p => ({ id: p.id, headName: p.head_name, phone: p.phone, avenue: p.avenue, parcel: p.parcel, androidCount: p.android_count, accounts: JSON.parse(p.accounts || "[]"), countable: !!p.countable, commissionUsd: p.commission_usd, status: p.status, note: p.note, prospecteurId: p.prospecteur_id, prospecteurName: p.prospecteur_name, prospecteurRole: p.prospecteur_role, createdAt: p.created_at ? { seconds: p.created_at } : null }));
   return json({ success: true, prospects: list });
 }
+
 async function staffCreateProspect(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -773,6 +713,7 @@ async function staffCreateProspect(request, env) {
   await env.DB.prepare("INSERT INTO prospects (id, head_name, phone, avenue, parcel, android_count, accounts, countable, commission_usd, status, note, prospecteur_id, prospecteur_name, prospecteur_role, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'validated', ?, ?, ?, ?, ?)").bind(id, body.headName || "", body.phone || "", body.avenue || "", body.parcel || "", Number(body.androidCount) || 0, JSON.stringify(accounts), countable ? 1 : 0, countable ? CAMP_RATE_USD : 0, body.note || "", u.id, profileRow.name || "", profileRow.role, Math.floor(Date.now() / 1000)).run();
   return json({ success: true, id, countable });
 }
+
 async function staffCampagneToggle(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -783,6 +724,7 @@ async function staffCampagneToggle(request, env) {
   else await env.DB.prepare("UPDATE users SET prospection_mode = 0 WHERE id = ?").bind(u.id).run();
   return json({ success: true });
 }
+
 async function staffWinnerOrders(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -801,6 +743,7 @@ async function staffWinnerOrders(request, env) {
   }));
   return json({ success: true, winnerOrders: list });
 }
+
 async function staffUpdateWinnerOrder(request, env, id) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -813,6 +756,7 @@ async function staffUpdateWinnerOrder(request, env, id) {
   await env.DB.prepare("UPDATE winner_orders SET status = ? WHERE id = ?").bind(next, id).run();
   return json({ success: true, status: next });
 }
+
 async function staffHouseholds(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -825,7 +769,6 @@ async function staffHouseholds(request, env) {
   else rows = await env.DB.prepare("SELECT * FROM households ORDER BY created_at DESC LIMIT 500").all();
   const list = [];
   for (const h of (rows.results || [])) {
-    await resetSundayIfNewWeek(env, h);
     const m = await env.DB.prepare("SELECT COUNT(*) as n FROM persons WHERE household_id = ?").bind(h.id).first();
     list.push({
       id: h.id, code: h.code, avenue: h.avenue, avenueSlug: h.avenue_slug,
@@ -833,14 +776,13 @@ async function staffHouseholds(request, env) {
       headName: h.head_name, headPhone: h.head_phone, androidCount: h.android_count || 0,
       prospecteurId: h.prospecteur_id, prospecteurName: h.prospecteur_name, source: h.source,
       memberCount: m?.n || 0,
-      sundayCount: h.sunday_count || 0, sundayRewardUsed: !!h.sunday_reward_used,
-      sundayUsedBy: h.sunday_used_by || null, sundayUsedByName: h.sunday_used_by_name || null,
       createdAt: h.created_at ? { seconds: h.created_at } : null,
       updatedAt: h.updated_at ? { seconds: h.updated_at } : null
     });
   }
   return json({ success: true, households: list });
 }
+
 async function staffCreateHousehold(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -853,10 +795,9 @@ async function staffCreateHousehold(request, env) {
   const slugUsed = {};
   const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
   const id = crypto.randomUUID();
-  const ws = weekStartTs();
   await env.DB.prepare(`
-    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, sunday_week_start)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).bind(
     id, codeGen.code, avenue, codeGen.slug,
     Number(body.latitude) || null, Number(body.longitude) || null,
@@ -866,7 +807,7 @@ async function staffCreateHousehold(request, env) {
     Number(body.androidCount) || 0,
     profileRow.id, profileRow.name || "",
     body.source || (STAFF_ROLES.includes(profileRow.role) && profileRow.role !== "gerant" ? "prospection" : "gerant"),
-    now, ws
+    now
   ).run();
   const persons = Array.isArray(body.persons) ? body.persons : [];
   for (const p of persons) {
@@ -876,6 +817,7 @@ async function staffCreateHousehold(request, env) {
   }
   return json({ success: true, id, code: codeGen.code, message: "Ménage créé." });
 }
+
 async function staffUpdateHousehold(request, env, id) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -899,6 +841,7 @@ async function staffUpdateHousehold(request, env, id) {
   await env.DB.prepare(`UPDATE households SET ${updates.join(", ")} WHERE id = ?`).bind(...values).run();
   return json({ success: true, message: "Ménage modifié." });
 }
+
 async function staffDeleteHousehold(request, env, id) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -907,10 +850,10 @@ async function staffDeleteHousehold(request, env, id) {
   const h = await env.DB.prepare("SELECT id FROM households WHERE id = ? LIMIT 1").bind(id).first();
   if (!h) return json({ success: false, message: "Introuvable." }, 404);
   await env.DB.prepare("DELETE FROM persons WHERE household_id = ?").bind(id).run();
-  await env.DB.prepare("DELETE FROM sunday_history WHERE household_id = ?").bind(id).run();
   await env.DB.prepare("DELETE FROM households WHERE id = ?").bind(id).run();
   return json({ success: true, message: "Ménage supprimé." });
 }
+
 async function staffHouseholdDetail(request, env, id) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -926,6 +869,7 @@ async function staffHouseholdDetail(request, env, id) {
   }));
   return json({ success: true, household: h });
 }
+
 async function staffHouseholdLookup(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -955,6 +899,7 @@ async function staffHouseholdLookup(request, env) {
   }
   return json({ success: true, households });
 }
+
 async function staffClients(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -985,6 +930,7 @@ async function staffClients(request, env) {
   if (q) list = list.filter(c => (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q) || (c.householdCode || "").toLowerCase().includes(q));
   return json({ success: true, clients: list });
 }
+
 async function staffLinkClient(request, env, clientId) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -1012,6 +958,7 @@ async function staffLinkClient(request, env, clientId) {
   }
   return json({ success: true, message: "Client lié au ménage." });
 }
+
 async function staffUnlinkClient(request, env, clientId) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -1022,6 +969,7 @@ async function staffUnlinkClient(request, env, clientId) {
   await env.DB.prepare("DELETE FROM persons WHERE client_id = ?").bind(clientId).run();
   return json({ success: true, message: "Client délié." });
 }
+
 async function staffCreateHouseholdFromClient(request, env, clientId) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -1037,14 +985,14 @@ async function staffCreateHouseholdFromClient(request, env, clientId) {
   const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
   const id = crypto.randomUUID();
   await env.DB.prepare(`
-    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, sunday_week_start)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'gerant', ?, ?)
+    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'gerant', ?)
   `).bind(
     id, codeGen.code, avenue, codeGen.slug,
     Number(body.latitude) || null, Number(body.longitude) || null,
     String(body.landmark || "").trim() || null,
     client.name || client.first_name || "", client.phone || "",
-    profileRow.id, profileRow.name || "", now, weekStartTs()
+    profileRow.id, profileRow.name || "", now
   ).run();
   await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, 'chef', 'manuel_gerant', ?, ?)")
     .bind(crypto.randomUUID(), id, clientId, client.name || client.first_name || "", client.phone || "", profileRow.id, now).run();
@@ -1056,6 +1004,7 @@ async function staffCreateHouseholdFromClient(request, env, clientId) {
   }
   return json({ success: true, id, code: codeGen.code, message: "Ménage créé et client lié." });
 }
+
 async function staffAddPerson(request, env, householdId) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -1070,6 +1019,7 @@ async function staffAddPerson(request, env, householdId) {
     .bind(id, householdId, body.clientId || null, String(body.name || "").trim() || null, String(body.phone || "").trim() || null, body.role === "chef" ? "chef" : "membre", profileRow.id, Math.floor(Date.now() / 1000)).run();
   return json({ success: true, id, message: "Personne ajoutée." });
 }
+
 async function staffDeletePerson(request, env, personId) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -1078,6 +1028,7 @@ async function staffDeletePerson(request, env, personId) {
   await env.DB.prepare("DELETE FROM persons WHERE id = ?").bind(personId).run();
   return json({ success: true, message: "Personne retirée." });
 }
+
 async function adminLogin(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const phone = String(body.phone || "").trim(), password = body.password;
@@ -1092,6 +1043,7 @@ async function adminLogin(request, env) {
   const token = await createSession(env, user.id);
   return json({ success: true, user: { id: user.id, name: user.name, phone: user.phone, role: user.role } }, 200, { "Set-Cookie": cookieHeader(token) });
 }
+
 async function adminMe(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false, authenticated: false }, 401);
@@ -1099,6 +1051,7 @@ async function adminMe(request, env) {
   if (!row || row.role !== "admin") return json({ success: false, message: "Accès admin requis." }, 403);
   return json({ success: true, authenticated: true, user: { id: row.id, name: row.name, phone: row.phone, role: row.role } });
 }
+
 async function adminCreateStaff(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -1115,9 +1068,10 @@ async function adminCreateStaff(request, env) {
   if (existing) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
   const hash = await hashPassword(password);
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nouveau', 0.02, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, role, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
+  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nouveau', ?, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, role, DISCOUNT_RATE, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
   return json({ success: true, id, message: "Compte créé." });
 }
+
 async function adminListStaff(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -1126,6 +1080,7 @@ async function adminListStaff(request, env) {
   const rows = await env.DB.prepare("SELECT id, name, first_name, phone, email, role FROM users WHERE role IN ('admin','gerant','approvisionneur','livreur') ORDER BY created_at DESC LIMIT 200").all();
   return json({ success: true, staff: rows.results || [] });
 }
+
 async function adminCreateAdmin(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false, message: "Non authentifié." }, 401);
@@ -1143,9 +1098,10 @@ async function adminCreateAdmin(request, env) {
   if (existing) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
   const hash = await hashPassword(password);
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', 0.02, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
+  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', ?, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, DISCOUNT_RATE, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
   return json({ success: true, id, message: "Compte admin créé." });
 }
+
 async function adminIA(request, env) {
   const u = await getAuthenticatedUser(request, env);
   if (!u) return json({ success: false }, 401);
@@ -1192,6 +1148,7 @@ async function adminIA(request, env) {
     return json({ success: false, message: "IA indisponible : " + e.message }, 502);
   }
 }
+
 async function setupAdmin(request, env) {
   try {
     let body;
@@ -1211,14 +1168,15 @@ async function setupAdmin(request, env) {
     const id = crypto.randomUUID();
     await env.DB.prepare(`
       INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', 0.02, ?, 0, ?)
-    `).bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
+      VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', ?, ?, 0, ?)
+    `).bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, DISCOUNT_RATE, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
     return json({ success: true, id, message: "Compte admin créé.", user: { id, name, phone: fullPhone, role: "admin" } });
   } catch (err) {
     console.error("SETUP_ERROR:", err);
     return json({ success: false, message: "SETUP_ERROR: " + (err.message || String(err)), stack: String(err.stack || "").slice(0, 500) }, 500);
   }
 }
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), path = url.pathname, method = request.method;

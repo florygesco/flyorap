@@ -124,9 +124,10 @@ async function getAuthenticatedUser(request, env) {
   if (!token) return null;
   const tokenHash = await sha256(token);
   return (await env.DB.prepare(`
-    SELECT users.id, users.name, users.first_name, users.phone, users.email, users.role
+    SELECT users.id, users.name, users.first_name, users.phone, users.email, users.role, users.blocked
     FROM sessions JOIN users ON users.id = sessions.user_id
     WHERE sessions.token_hash = ? AND (sessions.expires_at = 0 OR sessions.expires_at > ?)
+      AND (users.blocked IS NULL OR users.blocked = 0)
     LIMIT 1
   `).bind(tokenHash, Math.floor(Date.now() / 1000)).first()) || null;
 }
@@ -215,8 +216,9 @@ async function login(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const phone = String(body.phone || "").trim(), password = body.password;
   if (!/^243[0-9]{9}$/.test(phone) || typeof password !== "string" || password.length === 0) return json({ success: false, message: "Numéro ou mot de passe incorrect." }, 401);
-  const user = await env.DB.prepare("SELECT id, name, first_name, phone, email, password_hash FROM users WHERE phone = ? LIMIT 1").bind(phone).first();
+  const user = await env.DB.prepare("SELECT id, name, first_name, phone, email, password_hash, blocked FROM users WHERE phone = ? LIMIT 1").bind(phone).first();
   if (!user || !user.password_hash || !(await verifyPassword(password, user.password_hash))) return json({ success: false, message: "Numéro ou mot de passe incorrect." }, 401);
+  if (user.blocked) return json({ success: false, message: "Ce compte est bloqué." }, 403);
   const token = await createSession(env, user.id);
   return json({ success: true, message: "Connexion réussie.", user: publicUser(user) }, 200, { "Set-Cookie": cookieHeader(token) });
 }
@@ -432,13 +434,26 @@ async function staffMe(request, env) {
   return json({ success: true, authenticated: true, user: { id: row.id, name: row.name, firstName: row.first_name, phone: row.phone, email: row.email, role: row.role, prospectionMode: !!row.prospection_mode, campStart: row.camp_start } });
 }
 
+async function staffUpdateProfile(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT id, role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
+  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
+  const name = String(body.name || "").trim();
+  if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
+  await env.DB.prepare("UPDATE users SET name = ?, first_name = ? WHERE id = ?").bind(name, name, u.id).run();
+  return json({ success: true, message: "Profil modifié." });
+}
+
 async function staffLogin(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const phone = String(body.phone || "").trim(), password = body.password;
   if (!/^\d{9}$/.test(phone) || typeof password !== "string" || password.length === 0) return json({ success: false, message: "Numéro ou mot de passe incorrect." }, 401);
   const fullPhone = "243" + phone;
-  const user = await env.DB.prepare("SELECT id, name, first_name, phone, email, password_hash, role FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
+  const user = await env.DB.prepare("SELECT id, name, first_name, phone, email, password_hash, role, blocked FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
   if (!user || !user.password_hash || !(await verifyPassword(password, user.password_hash))) return json({ success: false, message: "Numéro ou mot de passe incorrect." }, 401);
+  if (user.blocked) return json({ success: false, message: "Ce compte est bloqué." }, 403);
   if (!STAFF_ROLES.includes(user.role)) return json({ success: false, message: "Cette app est réservée à l'équipe." }, 403);
   const token = await createSession(env, user.id);
   return json({ success: true, message: "Connexion réussie.", user: { id: user.id, name: user.name || user.first_name, phone: user.phone, role: user.role } }, 200, { "Set-Cookie": cookieHeader(token) });
@@ -457,6 +472,16 @@ async function staffOrders(request, env) {
     return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, addressAvenue: o.address_avenue || null, addressNumber: o.address_number || null, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveryCodeAttempts: o.delivery_code_attempts || 0, tourneeId: o.tournee_id, tourneeCode: o.tournee_code, tourneeOrdre: o.tournee_ordre, approvisionneurName: o.approvisionneur_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, deliveryLatitude: o.delivery_latitude || null, deliveryLongitude: o.delivery_longitude || null, deliveryLandmark: o.delivery_landmark || null };
   });
   return json({ success: true, orders: list });
+}
+
+async function staffPurgeCancelled(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false, message: "Réservé au gérant." }, 403);
+  const r = await env.DB.prepare("DELETE FROM orders WHERE status = 'cancelled'").run();
+  await syncBroadcast(env, { type: "orders_purged" });
+  return json({ success: true, deleted: r.meta?.changes || 0 });
 }
 
 async function staffAdvance(request, env, id) {
@@ -670,6 +695,118 @@ async function staffTeam(request, env) {
   if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
   const rows = await env.DB.prepare("SELECT id, name, first_name, phone, email, role FROM users WHERE role IN ('gerant','approvisionneur','livreur')").all();
   return json({ success: true, team: rows.results || [] });
+}
+
+async function staffTeamList(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false, message: "Réservé au gérant." }, 403);
+  const rows = await env.DB.prepare("SELECT id, name, first_name, phone, role, blocked FROM users WHERE role IN ('approvisionneur','livreur') ORDER BY created_at DESC LIMIT 100").all();
+  const list = (rows.results || []).map(x => ({
+    id: x.id, name: x.name || x.first_name || "", phone: x.phone || "",
+    role: x.role, blocked: !!x.blocked
+  }));
+  return json({ success: true, team: list });
+}
+
+async function staffTeamAdd(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false, message: "Réservé au gérant." }, 403);
+  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
+  const name = String(body.name || "").trim();
+  const phone = String(body.phone || "").replace(/\D/g, "");
+  const password = String(body.password || "");
+  const role = String(body.role || "");
+  if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
+  if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide (9 chiffres)." }, 400);
+  if (password.length < 6) return json({ success: false, message: "Mot de passe : 6 caractères min." }, 400);
+  if (!["approvisionneur","livreur"].includes(role)) return json({ success: false, message: "Rôle invalide." }, 400);
+  const fullPhone = "243" + phone;
+  const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
+  if (existing) return json({ success: false, message: "Ce numéro existe déjà." }, 409);
+  const hash = await hashPassword(password);
+  const id = crypto.randomUUID();
+  await env.DB.prepare(
+    "INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at, blocked) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nouveau', ?, ?, 0, ?, 0)"
+  ).bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, role, DISCOUNT_RATE, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
+  return json({ success: true, id, message: "Membre ajouté." });
+}
+
+async function staffTeamBlock(request, env, id) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
+  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
+  const blocked = body.blocked ? 1 : 0;
+  await env.DB.prepare("UPDATE users SET blocked = ? WHERE id = ? AND role IN ('approvisionneur','livreur')").bind(blocked, id).run();
+  return json({ success: true, blocked: !!blocked });
+}
+
+async function staffTeamUpdate(request, env, id) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
+  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
+  const row = await env.DB.prepare("SELECT id, role FROM users WHERE id = ? LIMIT 1").bind(id).first();
+  if (!row || !["approvisionneur","livreur"].includes(row.role)) return json({ success: false, message: "Membre introuvable." }, 404);
+  const updates = [], values = [];
+  if (body.name !== undefined && String(body.name).trim().length >= 2) { updates.push("name = ?", "first_name = ?"); values.push(String(body.name).trim(), String(body.name).trim()); }
+  if (body.phone !== undefined) {
+    const ph = String(body.phone).replace(/\D/g, "");
+    if (!/^\d{9}$/.test(ph)) return json({ success: false, message: "Téléphone invalide." }, 400);
+    updates.push("phone = ?", "email = ?"); values.push("243" + ph, "243" + ph + "@rapidodrc.app");
+  }
+  if (body.password && String(body.password).length >= 6) { updates.push("password_hash = ?"); values.push(await hashPassword(String(body.password))); }
+  if (!updates.length) return json({ success: false, message: "Rien à modifier." }, 400);
+  values.push(id);
+  await env.DB.prepare(`UPDATE users SET ${updates.join(", ")} WHERE id = ?`).bind(...values).run();
+  return json({ success: true, message: "Membre modifié." });
+}
+
+async function staffClearMeeting(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || profileRow.role !== "gerant") return json({ success: false, message: "Réservé au gérant." }, 403);
+  await syncBroadcast(env, { type: "meeting_clear" });
+  return json({ success: true });
+}
+
+async function staffPresence(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
+  if (!profileRow || !STAFF_ROLES.includes(profileRow.role)) return json({ success: false }, 403);
+  const now = Math.floor(Date.now() / 1000);
+  const onlineThreshold = 60;
+  const rows = await env.DB.prepare(`
+    SELECT p.client_id, p.household_id, p.name, p.phone, p.role,
+           h.code AS household_code, h.avenue AS household_avenue,
+           u.last_seen AS last_seen
+    FROM persons p
+    LEFT JOIN households h ON h.id = p.household_id
+    LEFT JOIN users u ON u.id = p.client_id
+  `).all();
+  const list = (rows.results || []).map(r => ({
+    clientId: r.client_id, householdId: r.household_id, name: r.name, phone: r.phone, role: r.role,
+    householdCode: r.household_code, householdAvenue: r.household_avenue,
+    lastSeen: r.last_seen || 0,
+    online: r.last_seen && (now - r.last_seen) < onlineThreshold
+  }));
+  return json({ success: true, presence: list });
+}
+
+async function staffPresenceHeartbeat(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare("UPDATE users SET last_seen = ? WHERE id = ?").bind(now, u.id).run();
+  return json({ success: true });
 }
 
 async function staffInvite(request, env) {
@@ -1202,7 +1339,9 @@ export default {
       if (method === "GET"  && path === "/api/winners/orders") return await listWinnerOrders(request, env);
       if (method === "POST" && path === "/api/staff/login") return await staffLogin(request, env);
       if (method === "GET"  && path === "/api/staff/me") return await staffMe(request, env);
+      if (method === "PUT"  && path === "/api/staff/profile") return await staffUpdateProfile(request, env);
       if (method === "GET"  && path === "/api/staff/orders") return await staffOrders(request, env);
+      if (method === "POST" && path === "/api/staff/orders/purge-cancelled") return await staffPurgeCancelled(request, env);
       if (method === "POST" && path.startsWith("/api/staff/orders/") && path.endsWith("/advance")) return await staffAdvance(request, env, path.split("/")[4]);
       if (method === "POST" && path.startsWith("/api/staff/orders/") && path.endsWith("/validate")) return await staffValidateCode(request, env, path.split("/")[4]);
       if (method === "GET"  && path === "/api/staff/tournees") return await staffTournees(request, env);
@@ -1212,7 +1351,14 @@ export default {
       if (method === "GET"  && path === "/api/staff/products") return await staffProducts(request, env);
       if (method === "PUT"  && path.startsWith("/api/staff/products/")) return await staffUpdateProduct(request, env, path.split("/")[4]);
       if (method === "GET"  && path === "/api/staff/team") return await staffTeam(request, env);
+      if (method === "GET"  && path === "/api/staff/team/list") return await staffTeamList(request, env);
+      if (method === "POST" && path === "/api/staff/team/add") return await staffTeamAdd(request, env);
+      if (method === "PUT"  && path.startsWith("/api/staff/team/") && path.endsWith("/block")) return await staffTeamBlock(request, env, path.split("/")[4]);
+      if (method === "PUT"  && path.startsWith("/api/staff/team/")) return await staffTeamUpdate(request, env, path.split("/")[4]);
       if (method === "POST" && path === "/api/staff/invite") return await staffInvite(request, env);
+      if (method === "POST" && path === "/api/staff/meeting/clear") return await staffClearMeeting(request, env);
+      if (method === "GET"  && path === "/api/staff/presence") return await staffPresence(request, env);
+      if (method === "POST" && path === "/api/staff/presence/heartbeat") return await staffPresenceHeartbeat(request, env);
       if (method === "GET"  && path === "/api/staff/prospects") return await staffProspects(request, env);
       if (method === "POST" && path === "/api/staff/prospects") return await staffCreateProspect(request, env);
       if (method === "POST" && path === "/api/staff/campagne/toggle") return await staffCampagneToggle(request, env);

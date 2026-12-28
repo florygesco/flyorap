@@ -253,6 +253,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--grn);box-shadow:0 0 0
 .p-row .inf b{font-size:13.5px;font-weight:900;display:block;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-row .inf span{font-size:11.5px;color:var(--ink2);font-weight:700;display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p-row .badge{padding:4px 10px;border-radius:99px;background:var(--grn-soft);color:#4ade80;font-size:10.5px;font-weight:900;flex-shrink:0}
+.p-row .badge.off{background:rgba(239,68,68,.16);color:#f87171}
 
 #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-140%);z-index:400;background:#0f172a;color:#fff;padding:11px 17px;border-radius:99px;font-size:12.5px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:transform .3s;max-width:92vw;text-align:center}
 #toast.on{transform:translateX(-50%) translateY(0)}
@@ -440,7 +441,7 @@ const todayKey=d=>{const x=d?new Date(d):new Date();return x.getFullYear()+'-'+S
 const FIREBASE_CONFIG={apiKey:"AIzaSyDX430AIfzzgfq3o8tXHwQfIptgWOZ-K8c",authDomain:"gesco-67c43.firebaseapp.com",projectId:"gesco-67c43",storageBucket:"gesco-67c43.firebasestorage.app",messagingSenderId:"333004443566",appId:"1:333004443566:web:76082c319083db10e9023f",measurementId:"G-92L76S4V7H"};
 let fb={app:null,auth:null,db:null};
 
-const st={user:null,role:null,orders:[],mode:'business',tab:'business',codeInputs:new Map(),clientCount:0,householdCount:0,clients:[],households:[],meetingMsgs:[],previousOrderIds:new Map(),timerInterval:null,iaBusy:false};
+const st={user:null,role:null,orders:[],mode:'business',tab:'business',codeInputs:new Map(),clientCount:0,householdCount:0,clients:[],households:[],meetingMsgs:[],previousOrderIds:new Map(),timerInterval:null,iaBusy:false,team:[]};
 
 function toast(msg,type='ok'){
   const t=$('toast');t.textContent=msg;t.className='on '+type;
@@ -474,27 +475,6 @@ function initFirebase(){
     try{fb.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch{}
   }catch(e){console.error('Firebase init:',e);}
 }
-function phoneToEmail(phone){
-  const clean=String(phone||'').replace(/\D/g,'').replace(/^243/,'');
-  return `${clean}@rapidof-staff.app`;
-}
-async function firebaseSignIn(phone,password){
-  if(!fb.auth)return {ok:false,error:'Firebase non prêt'};
-  const email=phoneToEmail(phone);
-  try{await fb.auth.signInWithEmailAndPassword(email,password);return {ok:true};}
-  catch(e){
-    if(e.code==='auth/user-not-found'){
-      try{await fb.auth.createUserWithEmailAndPassword(email,password);return {ok:true};}
-      catch(e2){return {ok:false,error:e2.message||'Firebase création impossible'};}
-    }
-    if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'){
-      try{await fb.auth.createUserWithEmailAndPassword(email,password);return {ok:true};}
-      catch(e2){return {ok:false,error:'Mot de passe Firebase incorrect'};}
-    }
-    return {ok:false,error:e.message||'Firebase auth échouée'};
-  }
-}
-async function firebaseSignOut(){try{if(fb.auth)await fb.auth.signOut();}catch{}}
 
 $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -506,9 +486,6 @@ $('loginForm').addEventListener('submit',async e=>{
   const btn=$('loginBtn');btn.disabled=true;btn.textContent='Connexion...';
   try{
     await api('/api/staff/login','POST',{phone:rp,password:pass});
-    initFirebase();
-    const fbRes=await firebaseSignIn(rp,pass);
-    if(!fbRes.ok){err.textContent=fbRes.error;return;}
     $('inPass').value='';
     await boot();
   }catch(ex){err.textContent=ex.message||'Identifiants incorrects';}
@@ -517,12 +494,11 @@ $('loginForm').addEventListener('submit',async e=>{
 
 async function doLogout(){
   try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});}catch{}
-  await firebaseSignOut();
   try{if(fb.msgUnsub){fb.msgUnsub();fb.msgUnsub=null;}if(fb.modeUnsub){fb.modeUnsub();fb.modeUnsub=null;}}catch{}
   if(boot._interval){clearInterval(boot._interval);boot._interval=null;}
   if(st.timerInterval){clearInterval(st.timerInterval);st.timerInterval=null;}
   if(__syncWS){try{__syncWS.close();}catch{};__syncWS=null;}
-  st.user=null;st.role=null;st.orders=[];st.meetingMsgs=[];st.clients=[];st.households=[];st.previousOrderIds=new Map();
+  st.user=null;st.role=null;st.orders=[];st.meetingMsgs=[];st.clients=[];st.households=[];st.team=[];st.previousOrderIds=new Map();
   $('waFull').classList.remove('on');
   $('appView').classList.add('hidden');$('login').classList.remove('hidden');
   $('inPhone').value='';$('inPass').value='';$('loginErr').textContent='';
@@ -597,6 +573,10 @@ function wsConnect(){
         }else if(ev.status){
           toastForStatusChange(ev.orderId,null,ev.status,code,'Commande modifiée');
         }
+      }else if(ev.type==='orders_purged'){
+        loadOrders().then(()=>{if(st.tab==='business')renderBusiness();}).catch(()=>{});
+      }else if(ev.type==='meeting_clear'){
+        if($('waFull').classList.contains('on'))renderMeetingWA();
       }
       if(/^order_|^tournee_/.test(ev.type)){
         loadOrders().then(()=>{if(st.tab==='business')renderBusiness();}).catch(()=>{});
@@ -612,6 +592,7 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden){
     if(!__syncWS||__syncWS.readyState!==WebSocket.OPEN)wsConnect();
     if(st.role){loadOrders().then(()=>{if(st.tab==='business')renderBusiness();}).catch(()=>{});}
+    api('/api/staff/presence/heartbeat','POST',{}).catch(()=>{});
   }
 });
 window.addEventListener('online',()=>{
@@ -621,6 +602,8 @@ window.addEventListener('online',()=>{
 window.addEventListener('focus',()=>{
   if(st.role)loadOrders().then(()=>{if(st.tab==='business')renderBusiness();}).catch(()=>{});
 });
+
+setInterval(()=>{if(st.role)api('/api/staff/presence/heartbeat','POST',{}).catch(()=>{});},30000);
 
 async function loadOrders(){
   try{
@@ -655,19 +638,8 @@ async function loadClientsHouseholds(){
     st.clientCount=st.clients.length;
     st.householdCount=st.households.length;
   }catch(e){
-    console.warn('loadClientsHouseholds API error, fallback Firestore:',e);
-    if(fb.db){
-      try{
-        const [cs,hs]=await Promise.all([
-          fb.db.collection('rapidof_clients').limit(200).get(),
-          fb.db.collection('rapidof_households').limit(200).get()
-        ]);
-        st.clients=cs.docs.map(d=>({id:d.id,...d.data()}));
-        st.households=hs.docs.map(d=>({id:d.id,...d.data()}));
-        st.clientCount=st.clients.length;
-        st.householdCount=st.households.length;
-      }catch(e2){console.warn('Firestore fallback also failed:',e2);}
-    }
+    console.warn('loadClientsHouseholds error:',e);
+    st.clients=st.clients||[];st.households=st.households||[];
   }
 }
 
@@ -1047,22 +1019,24 @@ async function sendMeetingMessage(){
 }
 
 async function clearMeetingMsgs(){
-  if(!fb.db){toast('Firebase non prêt','err');return;}
-  try{
-    const snap=await fb.db.collection('rapidof_meeting').get();
-    if(snap.empty){toast('Aucun message à effacer','ok');return;}
-    const batch=fb.db.batch();
-    snap.forEach(doc=>batch.delete(doc.ref));
-    await batch.commit();
-    st.meetingMsgs=[];
-    if($('waFull').classList.contains('on'))renderMeetingWA();
-    toast('Messages effacés','ok');
-  }catch(e){
-    const msg=e?.code==='permission-denied'
-      ? 'Permission refusée (règles Firestore)'
-      : (e?.message||'Erreur effacement');
-    toast(msg,'err');
+  if(st.role!=='gerant'){toast('Réservé au gérant','err');return;}
+  let apiOk=false;
+  try{await api('/api/staff/meeting/clear','POST',{});apiOk=true;}catch{}
+  if(fb.db){
+    try{
+      const snap=await fb.db.collection('rapidof_meeting').get();
+      if(!snap.empty){
+        const batch=fb.db.batch();
+        snap.forEach(doc=>batch.delete(doc.ref));
+        await batch.commit();
+      }
+      st.meetingMsgs=[];
+      if($('waFull').classList.contains('on'))renderMeetingWA();
+    }catch(e){
+      if(!apiOk){toast(e?.message||'Erreur effacement','err');return;}
+    }
   }
+  toast('Messages effacés','ok');
 }
 
 $('waBack').onclick=closeMeetingWA;
@@ -1070,10 +1044,11 @@ $('waSend').onclick=sendMeetingMessage;
 $('waInput').addEventListener('input',()=>{$('waInput').style.height='auto';$('waInput').style.height=Math.min($('waInput').scrollHeight,90)+'px';});
 $('waInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMeetingMessage();}});
 $('waMore').onclick=()=>{
+  const gerant=st.role==='gerant';
   openModal(`<h3>${ico('i-more')}Menu Meeting</h3><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
-    <button class="btn-red" id="waClearMsgs" style="padding:12px;border-radius:11px;font-weight:900;font-size:13px">Effacer les messages</button>
+    ${gerant?`<button class="btn-red" id="waClearMsgs" style="padding:12px;border-radius:11px;font-weight:900;font-size:13px">Effacer les messages</button>`:`<p style="font-size:12px;color:var(--mut);text-align:center">Seul le gérant peut effacer l'historique.</p>`}
   </div><div class="actions"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>`);
-  $('waClearMsgs').onclick=async()=>{closeModal();await clearMeetingMsgs();};
+  const b=$('waClearMsgs');if(b)b.onclick=async()=>{closeModal();await clearMeetingMsgs();};
 };
 
 let waDrag={active:false,startY:0,curY:0};
@@ -1098,9 +1073,12 @@ function renderProfil(){
   let special='';
   if(st.role==='gerant'){
     special=`
-      <button class="p-action grn" id="btnRapport">${ico('i-download')}<div class="txt">Générer rapport PDF du jour<span>Synthèse journalière professionnelle</span></div></button>
+      <button class="p-action grn" id="btnRapport">${ico('i-download')}<div class="txt">Générer rapport PDF du jour<span>Toutes les commandes livrées + en cours + annulées</span></div></button>
       <button class="p-action amb" id="btnLink">${ico('i-link')}<div class="txt">Lier le client au ménage<span>Associer un client à un ménage</span></div></button>
-      <button class="p-action ghost" id="btnCoords">${ico('i-map')}<div class="txt">Coordonnées des ménages<span>Adresse domicile + coordonnées GPS</span></div></button>
+      <button class="p-action" id="btnCreateHousehold2" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;box-shadow:0 6px 16px rgba(59,130,246,.28)">${ico('i-home')}<div class="txt">Créer un nouveau ménage<span>Ajouter un ménage sans client lié</span></div></button>
+      <button class="p-action ghost" id="btnTeam">${ico('i-users')}<div class="txt">Gérer l'équipe<span>Ajouter, modifier ou bloquer livreur / approvisionneur</span></div></button>
+      <button class="p-action ghost" id="btnPresence">${ico('i-map')}<div class="txt">Présence en ligne des ménages<span>Voir qui est connecté maintenant</span></div></button>
+      <button class="p-action red" id="btnPurgeCancelled">${ico('i-alert')}<div class="txt">Supprimer toutes les commandes annulées<span>Action irréversible</span></div></button>
       <div class="p-stats">
         <div class="it blu"><div class="top">${ico('i-users')}<span class="v">${st.clientCount}</span></div><div class="l">Clients</div></div>
         <div class="it grn"><div class="top">${ico('i-home')}<span class="v">${st.householdCount}</span></div><div class="l">Ménages</div></div>
@@ -1112,7 +1090,7 @@ function renderProfil(){
       </div>
       <div class="p-list-card">
         <div class="hd">${ico('i-home')}<b>Ménages</b><span class="see" id="seeHouseholds">Voir tout ${ico('i-chevron-right')}</span></div>
-        ${st.households.slice(0,3).map((h,i)=>`<div class="p-row"><div class="av ${['grn','amb','pur'][i%3]}">${ico('i-home')}</div><div class="inf"><b>${esc(h.headName||h.code||'—')}</b><span>${h.memberCount||0} membre${(h.memberCount||0)>1?'s':''}${h.address?' · '+esc(h.address):''}</span></div><span class="badge">Actif</span></div>`).join('')||'<div style="text-align:center;padding:12px;color:var(--mut);font-size:12px;font-weight:700">Aucun ménage</div>'}
+        ${st.households.slice(0,3).map((h,i)=>`<div class="p-row"><div class="av ${['grn','amb','pur'][i%3]}">${ico('i-home')}</div><div class="inf"><b>${esc(h.headName||h.code||'—')}</b><span>${h.memberCount||0} membre${(h.memberCount||0)>1?'s':''}${h.avenue?' · '+esc(h.avenue):''}</span></div><span class="badge">Actif</span></div>`).join('')||'<div style="text-align:center;padding:12px;color:var(--mut);font-size:12px;font-weight:700">Aucun ménage</div>'}
       </div>`;
   }
   $('mainScroll').innerHTML=`
@@ -1134,7 +1112,10 @@ function renderProfil(){
   const lo=$('btnLogout');if(lo)lo.onclick=()=>{openModal(`<h3>Déconnexion ?</h3><p>Votre session sera fermée.</p><div class="actions"><button class="btn-ghost" id="modalClose">Annuler</button><button class="btn-red" id="confirmLogout">Se déconnecter</button></div>`);$('confirmLogout').onclick=()=>{closeModal();doLogout();};};
   const rb=$('btnRapport');if(rb)rb.onclick=generatePdfReport;
   const lk=$('btnLink');if(lk)lk.onclick=openLinkClientHousehold;
-  const co=$('btnCoords');if(co)co.onclick=openHouseholdCoords;
+  const ch2=$('btnCreateHousehold2');if(ch2)ch2.onclick=openCreateHousehold;
+  const bt=$('btnTeam');if(bt)bt.onclick=openTeamManager;
+  const pr=$('btnPresence');if(pr)pr.onclick=openPresence;
+  const pc=$('btnPurgeCancelled');if(pc)pc.onclick=confirmPurgeCancelled;
   const ep=$('btnEditProfil');if(ep)ep.onclick=openEditProfile;
   const sc=$('seeClients');if(sc)sc.onclick=openFullClientsList;
   const sh=$('seeHouseholds');if(sh)sh.onclick=openFullHouseholdsList;
@@ -1156,144 +1137,207 @@ function openFullClientsList(){
   openModal(`<h3>${ico('i-users')} Clients (${st.clients.length})</h3><div style="max-height:60vh;overflow-y:auto">${st.clients.map((c,i)=>`<div class="p-row"><div class="av ${['blu','pur','grn'][i%3]}">${ico('i-user')}</div><div class="inf"><b>${esc(c.name||'—')}</b><span>${esc(normPhone(c.phone))}</span></div></div>`).join('')||'<div class="empty">Aucun client</div>'}</div><div class="actions" style="margin-top:12px"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>`);
 }
 function openFullHouseholdsList(){
-  openModal(`<h3>${ico('i-home')} Ménages (${st.households.length})</h3><div style="max-height:60vh;overflow-y:auto">${st.households.map((h,i)=>`<div class="p-row"><div class="av ${['grn','amb','pur'][i%3]}">${ico('i-home')}</div><div class="inf"><b>${esc(h.headName||h.code||'—')}</b><span>${h.memberCount||0} membre${(h.memberCount||0)>1?'s':''}${h.address?' · '+esc(h.address):''}</span></div></div>`).join('')||'<div class="empty">Aucun ménage</div>'}</div><div class="actions" style="margin-top:12px"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>`);
+  openModal(`<h3>${ico('i-home')} Ménages (${st.households.length})</h3><div style="max-height:60vh;overflow-y:auto">${st.households.map((h,i)=>`<div class="p-row"><div class="av ${['grn','amb','pur'][i%3]}">${ico('i-home')}</div><div class="inf"><b>${esc(h.headName||h.code||'—')}</b><span>${h.memberCount||0} membre${(h.memberCount||0)>1?'s':''}${h.avenue?' · '+esc(h.avenue):''}</span></div></div>`).join('')||'<div class="empty">Aucun ménage</div>'}</div><div class="actions" style="margin-top:12px"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>`);
 }
 
 async function linkClientToHousehold(clientId, householdId) {
-  const hh = (st.households || []).find(h => String(h.id) === String(householdId)) || null;
-  const hhObj = hh ? {
-    id: hh.id,
-    headName: hh.headName || hh.code || '',
-    address: hh.address || '',
-    coords: hh.coords || null,
-    memberCount: hh.memberCount || 0,
-    code: hh.code || ''
-  } : { id: householdId };
-
-  const cl = (st.clients || []).find(c => String(c.id) === String(clientId)) || null;
-
-  let serverOk = false;
-  try {
-    const r = await fetch('/api/staff/link', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify({ clientId, householdId, household: hhObj })
-    });
-    if (r.status !== 404) {
-      const d = await r.json().catch(() => ({}));
-      if (r.ok && d.success !== false) serverOk = true;
-    }
-  } catch (_) { /* fallback Firestore */ }
-
-  if (!fb.db) throw new Error('Firestore indisponible');
-  const db = fb.db;
-
-  await db.collection('rapidof_clients').doc(clientId).set(
-    { householdId, linkedAt: Date.now() },
-    { merge: true }
-  );
-  await db.collection('rapidof_households').doc(householdId).set(
-    { lastClientId: clientId, updatedAt: Date.now() },
-    { merge: true }
-  );
-
-  const uid = cl?.uid || cl?.userId || cl?.authUid
-    || (cl?.phone ? String(cl.phone).replace(/\D/g, '').replace(/^243/, '') : clientId);
-
-  const profileHousehold = {
-    ...hhObj,
-    id: hhObj.id,
-    linkedAt: Date.now()
-  };
-
-  const userCollections = ['users', 'rapidof_users', 'rapidof_clients_users'];
-  let written = false;
-  const errors = [];
-
-  for (const colName of userCollections) {
-    try {
-      const ref = db.collection(colName).doc(uid);
-      const snap = await ref.get();
-      if (snap.exists) {
-        await ref.update({ 'profile.household': profileHousehold });
-        written = true;
-      } else {
-        await ref.set({
-          uid,
-          profile: {
-            household: profileHousehold
-          },
-          updatedAt: Date.now()
-        }, { merge: true });
-        written = true;
-      }
-    } catch (e) {
-      errors.push(colName + ': ' + (e?.message || e));
-    }
-  }
-
-  if (!written && !serverOk) {
-    throw new Error('Impossible d\'écrire la liaison : ' + errors.join(' | '));
-  }
-
-  return { success: true, via: serverOk ? 'api+firestore' : 'firestore' };
+  if (!clientId || !householdId) throw Error('Client ou ménage requis');
+  const d = await api(`/api/staff/clients/${encodeURIComponent(clientId)}/link`, 'POST', { householdId });
+  if (!d.success) throw Error(d.message || 'Liaison impossible');
+  return d;
 }
 
 function openLinkClientHousehold(){
   if(!st.clients.length||!st.households.length){toast('Clients ou ménages indisponibles','err');return;}
   openModal(`<h3>${ico('i-link')} Lier client au ménage</h3>
     <div class="field"><label>Client</label><select id="selClient">${st.clients.map(c=>`<option value="${esc(c.id||'')}">${esc(c.name||'—')} · ${esc(normPhone(c.phone))}</option>`).join('')}</select></div>
-    <div class="field"><label>Ménage</label><select id="selHousehold">${st.households.map(h=>`<option value="${esc(h.id||'')}">${esc(h.headName||h.code||'—')}${h.address?' · '+esc(h.address):''}</option>`).join('')}</select></div>
-    <div class="actions"><button class="btn-ghost" id="modalClose">Annuler</button><button class="btn-grn" id="confirmLink">Lier</button></div>`);
-  $('confirmLink').onclick=async()=>{
-    const cid=$('selClient').value,hid=$('selHousehold').value;
-    if(!cid||!hid){toast('Sélection requise','err');return;}
-    const btn=$('confirmLink');btn.disabled=true;btn.textContent='...';
-    try{
-      await linkClientToHousehold(cid,hid);
-      closeModal();toast('Client lié au ménage ✅','ok');
-      await loadClientsHouseholds();renderProfil();
-    }catch(e){
-      btn.disabled=false;btn.textContent='Lier';
-      toast(e.message||'Échec de liaison','err');
+    <div class="field"><label>Ménage</label><select id="selHousehold">${st.households.map(h=>`<option value="${esc(h.id||'')}">${esc(h.headName||h.code||'—')}${h.avenue?' · '+esc(h.avenue):''}</option>`).join('')}</select></div>
+    <div class="actions"><button class="btn-ghost" id="modalClose">Annuler</button><button class="btn-grn" id="confirmLink">Lier</button></div>
+    <button class="btn-blu" id="btnCreateHousehold" style="width:100%;margin-top:10px;padding:11px;border-radius:11px;font-weight:900;font-size:13px">${ico('i-home')} Créer un nouveau ménage</button>
+  `);
+  $('confirmLink').onclick = async () => {
+    const cid = $('selClient').value, hid = $('selHousehold').value;
+    if (!cid || !hid) { toast('Sélection requise', 'err'); return; }
+    const btn = $('confirmLink'); btn.disabled = true; btn.textContent = '...';
+    try {
+      await linkClientToHousehold(cid, hid);
+      closeModal(); toast('Client lié au ménage ✅', 'ok');
+      await loadClientsHouseholds(); renderProfil();
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Lier';
+      toast(e.message || 'Échec de liaison', 'err');
+    }
+  };
+  $('btnCreateHousehold').onclick = openCreateHousehold;
+}
+
+function openCreateHousehold(){
+  openModal(`<h3>${ico('i-home')} Créer un ménage</h3>
+    <div class="field"><label>Avenue (obligatoire)</label><input id="chAvenue" type="text" placeholder="Av. Kasavubu"></div>
+    <div class="field"><label>Référence / Repère</label><input id="chLandmark" type="text" placeholder="Près de l'église..."></div>
+    <div class="field"><label>Nom du chef de ménage</label><input id="chHeadName" type="text"></div>
+    <div class="field"><label>Téléphone du chef</label><input id="chHeadPhone" type="tel" inputmode="numeric" placeholder="243970000000"></div>
+    <div class="field"><label>Nombre d'Android</label><input id="chAndroid" type="number" min="0" value="0"></div>
+    <div class="field"><label>Latitude (optionnel)</label><input id="chLat" type="text" inputmode="decimal"></div>
+    <div class="field"><label>Longitude (optionnel)</label><input id="chLng" type="text" inputmode="decimal"></div>
+    <div class="actions"><button class="btn-ghost" id="modalClose">Annuler</button><button class="btn-grn" id="confirmCreateH">Créer</button></div>
+  `);
+  $('confirmCreateH').onclick = async () => {
+    const avenue = ($('chAvenue').value || '').trim();
+    if (!avenue) { toast('Avenue requise', 'err'); return; }
+    const payload = {
+      avenue,
+      landmark: ($('chLandmark').value || '').trim(),
+      headName: ($('chHeadName').value || '').trim(),
+      headPhone: ($('chHeadPhone').value || '').replace(/\D/g, ''),
+      androidCount: Number($('chAndroid').value) || 0,
+      latitude: parseFloat($('chLat').value) || null,
+      longitude: parseFloat($('chLng').value) || null,
+      source: 'gerant'
+    };
+    const btn = $('confirmCreateH'); btn.disabled = true; btn.textContent = '...';
+    try {
+      const r = await api('/api/staff/households', 'POST', payload);
+      closeModal();
+      toast('Ménage créé : ' + (r.code || ''), 'ok');
+      await loadClientsHouseholds();
+      renderProfil();
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Créer';
+      toast(e.message || 'Création impossible', 'err');
     }
   };
 }
 
+function confirmPurgeCancelled(){
+  openModal(`<h3>${ico('i-alert')} Supprimer les commandes annulées</h3><p>Cette action supprimera <b>définitivement</b> toutes les commandes annulées. Irréversible.</p><div class="actions"><button class="btn-ghost" id="modalClose">Annuler</button><button class="btn-red" id="confirmPurge">Supprimer</button></div>`);
+  $('confirmPurge').onclick=async()=>{
+    const btn=$('confirmPurge');btn.disabled=true;btn.textContent='...';
+    try{
+      const r=await api('/api/staff/orders/purge-cancelled','POST',{});
+      closeModal();toast('Commandes annulées supprimées ('+(r.deleted||0)+')','ok');
+      await loadOrders();renderProfil();
+    }catch(e){btn.disabled=false;btn.textContent='Supprimer';toast(e.message||'Erreur','err');}
+  };
+}
+
+async function loadTeam(){
+  const r=await api('/api/staff/team/list');
+  st.team=r.team||[];
+  return st.team;
+}
+function openTeamManager(){
+  loadTeam().then(list=>{
+    openModal(`<h3>${ico('i-users')} Équipe</h3>
+      <div style="max-height:50vh;overflow-y:auto;margin-bottom:10px">
+        ${list.map(m=>`
+          <div class="p-row" style="border-bottom:1px solid var(--ln);padding:10px 0">
+            <div class="av ${m.role==='livreur'?'pur':'amb'}">${ico(m.role==='livreur'?'i-truck':'i-box')}</div>
+            <div class="inf"><b>${esc(m.name||'—')} ${m.blocked?'<span style="color:#f87171">(bloqué)</span>':''}</b><span>${esc(roleLabel(m.role))} · ${esc(normPhone(m.phone))}</span></div>
+            <button class="btn-ghost" data-edit-member="${esc(m.id)}" style="padding:6px 10px;border-radius:9px;font-size:11px">Modifier</button>
+            <button class="${m.blocked?'btn-grn':'btn-red'}" data-block-member="${esc(m.id)}" data-blocked="${m.blocked?1:0}" style="padding:6px 10px;border-radius:9px;font-size:11px">${m.blocked?'Débloquer':'Bloquer'}</button>
+          </div>`).join('')||'<div class="empty">Aucun membre</div>'}
+      </div>
+      <button class="btn-grn" id="btnAddMember" style="width:100%;padding:11px;border-radius:11px;font-weight:900;font-size:13px">${ico('i-users')} Ajouter un membre</button>
+      <div class="actions" style="margin-top:10px"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>
+    `);
+    $('btnAddMember').onclick=openAddMember;
+    $('modalBox').querySelectorAll('[data-block-member]').forEach(b=>{
+      b.onclick=async()=>{
+        const id=b.dataset.blockMember, blocked=!b.dataset.blocked;
+        b.disabled=true;
+        try{
+          await api(`/api/staff/team/${id}/block`,'PUT',{blocked});
+          toast(blocked?'Membre bloqué':'Membre débloqué','ok');
+          openTeamManager();
+        }catch(e){b.disabled=false;toast(e.message,'err');}
+      };
+    });
+    $('modalBox').querySelectorAll('[data-edit-member]').forEach(b=>{
+      b.onclick=()=>{
+        const m=list.find(x=>x.id===b.dataset.editMember);
+        if(m) openEditMember(m);
+      };
+    });
+  }).catch(e=>toast(e.message||'Erreur','err'));
+}
+
+function openAddMember(){
+  openModal(`<h3>${ico('i-users')} Ajouter un membre</h3>
+    <div class="field"><label>Rôle</label><select id="mRole"><option value="livreur">Livreur</option><option value="approvisionneur">Approvisionneur</option></select></div>
+    <div class="field"><label>Nom complet</label><input id="mName" type="text" placeholder="Ex. Jean Mwamba"></div>
+    <div class="field"><label>Téléphone (+243, 9 chiffres)</label><input id="mPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="970000000"></div>
+    <div class="field"><label>Mot de passe (6+ caractères)</label><input id="mPass" type="password" placeholder="••••••"></div>
+    <div class="actions"><button class="btn-ghost" id="modalClose">Annuler</button><button class="btn-grn" id="saveMember">Ajouter</button></div>
+  `);
+  $('saveMember').onclick=async()=>{
+    const body={role:$('mRole').value,name:$('mName').value.trim(),phone:$('mPhone').value.replace(/\D/g,''),password:$('mPass').value};
+    const btn=$('saveMember');btn.disabled=true;btn.textContent='...';
+    try{
+      await api('/api/staff/team/add','POST',body);
+      toast('Membre ajouté ✅','ok');
+      openTeamManager();
+    }catch(e){btn.disabled=false;btn.textContent='Ajouter';toast(e.message||'Erreur','err');}
+  };
+}
+
+function openEditMember(m){
+  openModal(`<h3>${ico('i-edit')} Modifier ${esc(m.name)}</h3>
+    <div class="field"><label>Nom complet</label><input id="emName" type="text" value="${esc(m.name||'')}"></div>
+    <div class="field"><label>Téléphone (+243, 9 chiffres)</label><input id="emPhone" type="tel" inputmode="numeric" maxlength="9" value="${esc((m.phone||'').replace(/^243/,''))}"></div>
+    <div class="field"><label>Nouveau mot de passe (optionnel)</label><input id="emPass" type="password" placeholder="Laisser vide = inchangé"></div>
+    <div class="actions"><button class="btn-ghost" id="modalClose">Annuler</button><button class="btn-grn" id="saveEditMember">Enregistrer</button></div>
+  `);
+  $('saveEditMember').onclick=async()=>{
+    const body={};
+    const nm=$('emName').value.trim(); if(nm) body.name=nm;
+    const ph=$('emPhone').value.replace(/\D/g,''); if(/^\d{9}$/.test(ph)) body.phone=ph;
+    const pw=$('emPass').value; if(pw && pw.length>=6) body.password=pw;
+    if(!Object.keys(body).length){toast('Rien à modifier','err');return;}
+    const btn=$('saveEditMember');btn.disabled=true;btn.textContent='...';
+    try{
+      await api(`/api/staff/team/${m.id}`,'PUT',body);
+      toast('Membre modifié ✅','ok');
+      openTeamManager();
+    }catch(e){btn.disabled=false;btn.textContent='Enregistrer';toast(e.message||'Erreur','err');}
+  };
+}
+
+function openPresence(){
+  api('/api/staff/presence').then(r=>{
+    const list = r.presence || [];
+    openModal(`<h3>${ico('i-map')} Présence en ligne</h3>
+      <div style="max-height:60vh;overflow-y:auto">
+        ${list.map(p=>`
+          <div class="p-row" style="border-bottom:1px solid var(--ln);padding:10px 0">
+            <div class="av ${p.online?'grn':'amb'}">${ico('i-user')}</div>
+            <div class="inf"><b>${esc(p.name||'—')} ${p.online?'<span style="color:#4ade80">●</span>':'<span style="color:#f87171">●</span>'}</b>
+              <span>${esc(p.householdCode||'')} · ${esc(p.householdAvenue||'')} · ${p.online?'En ligne':'Hors ligne'}</span>
+            </div>
+          </div>`).join('')||'<div class="empty">Aucune donnée</div>'}
+      </div>
+      <div class="actions" style="margin-top:10px"><button class="btn-ghost" id="modalClose" style="grid-column:span 2">Fermer</button></div>
+    `);
+  }).catch(e=>toast(e.message||'Erreur','err'));
+}
+
 async function saveHouseholdCoords(householdId,address,coords){
   const payload={householdId,address,coords};
-  const tryFetch=async(url)=>{
-    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload)});
-  };
-  let r=await tryFetch('/api/staff/households/coords');
-  if(r.status===404)r=await tryFetch('/api/staff/households/coordinates');
-  if(r.status===404)r=await tryFetch('/api/staff/household/coords');
-  if(r.status===404){
-    if(!fb.db)throw Error('API indisponible');
-    await fb.db.collection('rapidof_households').doc(householdId).set({address:address||'',coords:coords||null,updatedAt:Date.now()},{merge:true});
-    return {success:true,via:'firestore'};
-  }
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok||d.success===false)throw Error(d.message||('Erreur '+r.status));
-  return d;
+  const r = await api('/api/staff/households/' + householdId, 'PATCH', { landmark: address, latitude: coords?.lat ?? null, longitude: coords?.lng ?? null });
+  if (!r.success) throw Error(r.message || 'Erreur');
+  return r;
 }
+
 function openHouseholdCoords(){
   if(!st.households.length){toast('Aucun ménage disponible','err');return;}
   openModal(`<h3>${ico('i-map')} Coordonnées ménages</h3>
-    <div class="field"><label>Ménage</label><select id="selHH" onchange="window.__fillHH&&window.__fillHH()">${st.households.map(h=>`<option value="${esc(h.id||'')}" data-addr="${esc(h.address||'')}" data-lat="${h.coords?.lat??''}" data-lng="${h.coords?.lng??''}">${esc(h.headName||h.code||'—')}</option>`).join('')}</select></div>
+    <div class="field"><label>Ménage</label><select id="selHH">${st.households.map(h=>`<option value="${esc(h.id||'')}" data-addr="${esc(h.landmark||'')}" data-lat="${h.latitude??''}" data-lng="${h.longitude??''}">${esc(h.headName||h.code||'—')}</option>`).join('')}</select></div>
     <div class="field"><label>Adresse à domicile</label><input id="hhAddr" type="text" placeholder="Av. Kasavubu, quartier... référence"></div>
     <div class="field"><label>Latitude</label><input id="hhLat" type="text" inputmode="decimal" placeholder="-11.6642"></div>
     <div class="field"><label>Longitude</label><input id="hhLng" type="text" inputmode="decimal" placeholder="27.4794"></div>
     <div class="actions"><button class="btn-ghost" id="modalClose">Annuler</button><button class="btn-grn" id="saveHH">Enregistrer</button></div>`);
-  window.__fillHH=()=>{
-    const sel=$('selHH');const o=sel.options[sel.selectedIndex];
-    if(!o)return;
-    $('hhAddr').value=o.dataset.addr||'';
-    $('hhLat').value=o.dataset.lat||'';
-    $('hhLng').value=o.dataset.lng||'';
-  };
-  window.__fillHH();
+  const fill=()=>{const sel=$('selHH');const o=sel.options[sel.selectedIndex];if(!o)return;$('hhAddr').value=o.dataset.addr||'';$('hhLat').value=o.dataset.lat||'';$('hhLng').value=o.dataset.lng||'';};
+  $('selHH').onchange=fill;fill();
   $('saveHH').onclick=async()=>{
     const hid=$('selHH').value;
     const address=($('hhAddr').value||'').trim();
@@ -1301,7 +1345,7 @@ function openHouseholdCoords(){
     if(!hid){toast('Ménage requis','err');return;}
     const btn=$('saveHH');btn.disabled=true;btn.textContent='...';
     try{
-      await saveHouseholdCoords(hid,address,(!isNaN(lat)&&!isNaN(lng))?{lat,lng}:null);
+      await api('/api/staff/households/'+encodeURIComponent(hid),'PATCH',{landmark:address||null,latitude:isNaN(lat)?null:lat,longitude:isNaN(lng)?null:lng});
       closeModal();toast('Coordonnées enregistrées ✅','ok');
       await loadClientsHouseholds();renderProfil();
     }catch(e){
@@ -1413,33 +1457,39 @@ function generatePdfReport(){
   });
   y+=2*(22+gap)+8;
 
-  doc.setTextColor(148,163,184);
-  doc.setFont('helvetica','bold');
-  doc.setFontSize(9);
-  doc.text('DETAIL DES COMMANDES',marginL,y);
-  y+=4;
-
-  const colX=[marginL, marginL+36, marginL+92, marginL+132, pageW-marginR];
-  doc.setFillColor(14,22,40);
-  doc.rect(marginL,y,pageW-marginL-marginR,8,'F');
-  doc.setTextColor(148,163,184);
-  doc.setFont('helvetica','bold');
-  doc.setFontSize(7.5);
-  doc.text('CODE',colX[0]+2,y+5.3);
-  doc.text('CLIENT',colX[1]+2,y+5.3);
-  doc.text('STATUT',colX[2]+2,y+5.3);
-  doc.text('ARTICLES',colX[3]+2,y+5.3);
-  doc.text('MONTANT',pageW-marginR-2,y+5.3,{align:'right'});
-  y+=10;
-
-  if(!todayOrders.length){
-    doc.setTextColor(148,163,184);
-    doc.setFont('helvetica','normal');
+  const drawOrdersTable=(title,list,color)=>{
+    if(y>pageH-40){
+      doc.addPage();
+      doc.setFillColor(6,11,23);
+      doc.rect(0,0,pageW,pageH,'F');
+      y=20;
+    }
+    doc.setTextColor(color[0],color[1],color[2]);
+    doc.setFont('helvetica','bold');
     doc.setFontSize(9);
-    doc.text('Aucune commande enregistree aujourd hui.',marginL+2,y+4);
-    y+=12;
-  }else{
-    todayOrders.forEach((o,idx)=>{
+    doc.text(title,marginL,y);
+    y+=4;
+    const colX=[marginL, marginL+36, marginL+92, marginL+132, pageW-marginR];
+    doc.setFillColor(14,22,40);
+    doc.rect(marginL,y,pageW-marginL-marginR,8,'F');
+    doc.setTextColor(148,163,184);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(7.5);
+    doc.text('CODE',colX[0]+2,y+5.3);
+    doc.text('CLIENT',colX[1]+2,y+5.3);
+    doc.text('STATUT',colX[2]+2,y+5.3);
+    doc.text('ARTICLES',colX[3]+2,y+5.3);
+    doc.text('MONTANT',pageW-marginR-2,y+5.3,{align:'right'});
+    y+=10;
+    if(!list.length){
+      doc.setTextColor(148,163,184);
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(9);
+      doc.text('Aucune commande.',marginL+2,y+4);
+      y+=12;
+      return;
+    }
+    list.forEach((o,idx)=>{
       if(y>pageH-28){
         doc.addPage();
         doc.setFillColor(6,11,23);
@@ -1485,9 +1535,14 @@ function generatePdfReport(){
 
       y+=7.5;
     });
-  }
+    y+=4;
+  };
 
-  y+=4;
+  drawOrdersTable('COMMANDES LIVREES',deliveredOrders,[74,222,128]);
+  drawOrdersTable('COMMANDES EN COURS',todayOrders.filter(o=>['ordered','pending','verification','confirmed','supplying','ready','delivering'].includes(o.status)),[251,191,36]);
+  drawOrdersTable('COMMANDES ANNULEES',todayOrders.filter(o=>o.status==='cancelled'),[248,113,113]);
+
+  y+=2;
   if(y>pageH-24){
     doc.addPage();
     doc.setFillColor(6,11,23);
@@ -1575,10 +1630,11 @@ async function boot(){
     subscribeMeetingMode();
     subscribeMeetingMsgs();
     await loadOrders();
-    if(st.role==='gerant')await loadClientsHouseholds();
+    if(st.role==='gerant'){await loadClientsHouseholds();await loadTeam().catch(()=>{});}
     st.mode='business';st.tab='business';
     applyModeFromSync();
     wsConnect();
+    api('/api/staff/presence/heartbeat','POST',{}).catch(()=>{});
     if(boot._interval)clearInterval(boot._interval);
     boot._interval=setInterval(()=>{
       if(!document.hidden&&st.role&&st.tab==='business'){loadOrders().then(renderBusiness).catch(()=>{});}

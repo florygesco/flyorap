@@ -8,7 +8,6 @@ const MIN_ORDER = CONFIG.min_order;
 const DELIVERY_STD = CONFIG.delivery_std;
 const DELIVERY_PROMO = CONFIG.delivery_promo;
 const MAX_CODE_ATTEMPTS = CONFIG.max_code_attempts;
-const COMMISSION_FOURNISSEUR = CONFIG.commission_fournisseur;
 const CAMP_RATE_USD = CONFIG.camp_rate_usd;
 const TIERS = CONFIG.tiers;
 const STAFF_ROLES = CONFIG.staff_roles;
@@ -190,6 +189,21 @@ async function getHouseholdFull(env, householdId) {
   };
 }
 
+async function presenceHeartbeat(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare("UPDATE users SET last_seen = ? WHERE id = ?").bind(now, u.id).run();
+  return json({ success: true });
+}
+
+async function presenceOffline(request, env) {
+  const u = await getAuthenticatedUser(request, env);
+  if (!u) return json({ success: false }, 401);
+  await env.DB.prepare("UPDATE users SET last_seen = 0 WHERE id = ?").bind(u.id).run();
+  return json({ success: true });
+}
+
 async function register(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const firstName = String(body.firstName || "").trim(), phone = String(body.phone || "").trim(), password = body.password;
@@ -232,7 +246,12 @@ async function me(request, env) {
 
 async function logout(request, env) {
   const token = getCookie(request);
-  if (token) { const tokenHash = await sha256(token); await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run(); }
+  const u = token ? await getAuthenticatedUser(request, env) : null;
+  if (u) await env.DB.prepare("UPDATE users SET last_seen = 0 WHERE id = ?").bind(u.id).run();
+  if (token) {
+    const tokenHash = await sha256(token);
+    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run();
+  }
   return json({ success: true, message: "Déconnexion réussie." }, 200, { "Set-Cookie": clearCookie() });
 }
 
@@ -834,7 +853,13 @@ async function staffProspects(request, env) {
   if (!u) return json({ success: false }, 401);
   const since = Math.floor(Date.now() / 1000) - 90 * 86400;
   const rows = await env.DB.prepare("SELECT * FROM prospects WHERE created_at >= ? ORDER BY created_at DESC LIMIT 300").bind(since).all();
-  const list = (rows.results || []).map(p => ({ id: p.id, headName: p.head_name, phone: p.phone, avenue: p.avenue, parcel: p.parcel, androidCount: p.android_count, accounts: JSON.parse(p.accounts || "[]"), countable: !!p.countable, commissionUsd: p.commission_usd, status: p.status, note: p.note, prospecteurId: p.prospecteur_id, prospecteurName: p.prospecteur_name, prospecteurRole: p.prospecteur_role, createdAt: p.created_at ? { seconds: p.created_at } : null }));
+  const list = (rows.results || []).map(p => ({
+    id: p.id, headName: p.head_name, phone: p.phone, avenue: p.avenue, parcel: p.parcel,
+    androidCount: p.android_count, accounts: JSON.parse(p.accounts || "[]"),
+    countable: !!p.countable, status: p.status, note: p.note,
+    prospecteurId: p.prospecteur_id, prospecteurName: p.prospecteur_name, prospecteurRole: p.prospecteur_role,
+    createdAt: p.created_at ? { seconds: p.created_at } : null
+  }));
   return json({ success: true, prospects: list });
 }
 
@@ -847,7 +872,7 @@ async function staffCreateProspect(request, env) {
   const accounts = Array.isArray(body.accounts) ? body.accounts : [];
   const countable = accounts.length >= 2 && (Number(body.androidCount) || 0) >= 2;
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO prospects (id, head_name, phone, avenue, parcel, android_count, accounts, countable, commission_usd, status, note, prospecteur_id, prospecteur_name, prospecteur_role, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'validated', ?, ?, ?, ?, ?)").bind(id, body.headName || "", body.phone || "", body.avenue || "", body.parcel || "", Number(body.androidCount) || 0, JSON.stringify(accounts), countable ? 1 : 0, countable ? CAMP_RATE_USD : 0, body.note || "", u.id, profileRow.name || "", profileRow.role, Math.floor(Date.now() / 1000)).run();
+  await env.DB.prepare("INSERT INTO prospects (id, head_name, phone, avenue, parcel, android_count, accounts, countable, status, note, prospecteur_id, prospecteur_name, prospecteur_role, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'validated', ?, ?, ?, ?, ?)").bind(id, body.headName || "", body.phone || "", body.avenue || "", body.parcel || "", Number(body.androidCount) || 0, JSON.stringify(accounts), countable ? 1 : 0, body.note || "", u.id, profileRow.name || "", profileRow.role, Math.floor(Date.now() / 1000)).run();
   return json({ success: true, id, countable });
 }
 
@@ -1329,6 +1354,8 @@ export default {
       if (method === "POST" && path === "/api/auth/logout") return await logout(request, env);
       if (method === "PUT"  && path === "/api/auth/phone") return await updatePhone(request, env);
       if (method === "PUT"  && path === "/api/auth/password") return await updatePassword(request, env);
+      if (method === "POST" && path === "/api/presence/heartbeat") return await presenceHeartbeat(request, env);
+      if (method === "POST" && path === "/api/presence/offline") return await presenceOffline(request, env);
       if (method === "GET"  && path === "/api/profile") return await profile(request, env);
       if (method === "GET"  && path === "/api/products") return await products(request, env);
       if (method === "GET"  && path === "/api/orders") return await listOrders(request, env);

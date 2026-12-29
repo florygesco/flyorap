@@ -103,7 +103,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .card-name{font-size:13.5px;font-weight:900;color:#fff;line-height:1.15;text-align:center;letter-spacing:.25px;min-height:32px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-transform:capitalize;text-shadow:0 1px 3px rgba(0,0,0,.55);padding:2px 3px;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0))}
 .card-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;margin-top:auto;min-width:0}
 .card-prices{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.card-price{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;padding:4px 9px;border-radius:9px;background:linear-gradient(180deg,#fde047 0%,#facc15 45%,#f59e0b 100%);box-shadow:0 3px 8px rgba(245,158,11,.4);font-size:15.5px;font-weight:900;color:#081226;line-height:1;white-space:nowrap;letter-spacing:-.2px}
+.card-price{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;padding:5px 10px;border-radius:10px;background:linear-gradient(180deg,#fde047 0%,#facc15 45%,#f59e0b 100%);box-shadow:0 3px 8px rgba(245,158,11,.4);font-size:17.5px;font-weight:900;color:#081226;line-height:1;white-space:nowrap;letter-spacing:-.3px}
 .card-subline{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;min-width:0}
 .card-old{padding:1px 5px;border-radius:6px;background:linear-gradient(180deg,#f8fafc,#cbd5e1);color:#0f172a;font-size:10px;font-weight:900;position:relative;white-space:nowrap;display:inline-flex;align-items:center;flex-shrink:0}
 .card-old::after{content:'';position:absolute;left:2px;right:2px;top:50%;height:2px;background:#dc2626;border-radius:2px;transform:rotate(-8deg)}
@@ -200,22 +200,28 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .primary-btn .btn-lbl{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px}
 .primary-btn .btn-lbl .ico{width:20px;height:20px}
 .ghost-btn{width:100%;padding:13px;border-radius:16px;font-weight:900;font-size:14.5px;background:var(--sf);border:1.5px solid rgba(59,130,246,.35);color:var(--ink);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}
-.del-addr{background:linear-gradient(160deg,var(--del-addr-1,#0d1930),var(--del-addr-2,#091224));border:1.5px solid #f59e0b;border-radius:18px;padding:12px;margin-bottom:10px;position:relative;overflow:hidden}
+.del-addr{background:linear-gradient(160deg,var(--del-addr-1,#0d1930),var(--del-addr-2,#091224));border:1.5px solid #f59e0b;border-radius:18px;padding:12px;margin-bottom:10px;position:relative;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.del-addr.ready{border:2px solid #22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18),0 6px 18px rgba(22,163,74,.25)}
 .del-addr-pin-bg{position:absolute;top:8px;right:10px;width:54px;height:54px;color:rgba(148,163,184,.16);pointer-events:none}
 .del-addr-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:relative;z-index:1}
 .del-addr-top .ic{width:24px;height:24px;color:#fbbf24;display:grid;place-items:center}
+.del-addr.ready .del-addr-top .ic{color:#4ade80}
 .del-addr-top .ic .ico{width:22px;height:22px}
 .del-addr-top b{font-size:15px;font-weight:900;color:var(--ink)}
 .del-addr-top .auto-tag{margin-left:auto;padding:2px 8px;border-radius:99px;background:rgba(16,185,129,.18);border:1px solid rgba(16,185,129,.45);color:#34d399;font-size:9.5px;font-weight:900;text-transform:uppercase}
 .del-addr-top .auto-tag.manual{background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.45);color:#fbbf24}
+.del-addr-top .auto-tag.ready{background:rgba(34,197,94,.22);border-color:rgba(34,197,94,.65);color:#4ade80}
 .del-addr-field{display:flex;align-items:center;gap:8px;background:var(--sf2);border:1.5px solid rgba(148,163,184,.28);border-radius:12px;padding:3px 6px 3px 10px;position:relative;z-index:1}
+.del-addr.ready .del-addr-field{border-color:rgba(34,197,94,.45);background:rgba(22,163,74,.08)}
 .del-addr-field .home-ic{width:18px;height:18px;color:var(--ink2);flex-shrink:0}
 .del-addr-field textarea{flex:1;border:0;background:transparent;padding:8px 0;font-size:13.5px;font-weight:800;color:var(--ink2);resize:none;min-height:38px;box-shadow:none}
 .del-addr-field textarea::placeholder{color:var(--mut)}
 .del-addr-field .edit-btn{width:34px;height:34px;border-radius:9px;border:1.5px solid #f59e0b;background:rgba(245,158,11,.08);display:grid;place-items:center;color:#fbbf24;flex-shrink:0}
 .del-addr-field .edit-btn .ico{width:16px;height:16px}
 .del-addr small{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink2);font-weight:800;margin-top:8px;position:relative;z-index:1}
+.del-addr.ready small{color:#86efac}
 .del-addr small .info-ic{width:16px;height:16px;border-radius:50%;background:#f59e0b;color:#1c1405;display:grid;place-items:center;font-size:10px;font-weight:900;flex-shrink:0}
+.del-addr.ready small .info-ic{background:#22c55e;color:#fff}
 .del-sum{background:linear-gradient(160deg,var(--cart-item-1,#0b162b),var(--cart-item-2,#081122));border:1.5px solid rgba(59,130,246,.32);border-radius:18px;padding:12px;margin-bottom:10px}
 .del-sum h4{font-size:15px;font-weight:900;display:flex;align-items:center;gap:7px;padding-bottom:8px;border-bottom:1.5px solid #f59e0b;margin-bottom:6px;color:var(--ink)}
 .del-sum h4 .ico{width:20px;height:20px;color:#fbbf24}
@@ -250,6 +256,11 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .del-min p b{color:#fbbf24}
 .del-min.ok p b{color:#4ade80}
 .del-min.over p b{color:#f87171}
+.zone-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.zone-btn{padding:10px 8px;border-radius:12px;background:var(--sf2);border:1.5px solid var(--ln);color:var(--ink2);font-size:12.5px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.2}
+.zone-btn small{font-size:10px;font-weight:700;color:var(--mut)}
+.zone-btn.on{background:linear-gradient(160deg,#22c55e,#16a34a);color:#fff;border-color:#22c55e;box-shadow:0 5px 14px rgba(22,163,74,.35)}
+.zone-btn.on small{color:rgba(255,255,255,.85)}
 .order-card{background:linear-gradient(180deg,var(--order-card-1,#111827) 0%,var(--order-card-2,#0b1220) 100%);border:1.5px solid var(--ln);border-radius:18px;padding:12px;margin-bottom:14px;color:var(--ink2);position:relative;overflow:hidden;cursor:pointer}
 .order-card.compact{padding:10px 12px;border-radius:16px;display:flex;align-items:center;gap:12px;border-width:2px}
 .order-card.compact.preparing{background:linear-gradient(100deg,#062a52 0%,#041226 60%,#02101f 100%);border-color:#00a3ff}
@@ -812,6 +823,8 @@ let CONFIG = {
   cookie_max_age: 2592000,
   pbkdf2_iterations: 100000,
   min_order: 10000,
+  min_order_proche: 3000,
+  min_order_loin: 10000,
   delivery_promo: 0,
   discount_rate: .10,
   max_code_attempts: 3,
@@ -823,7 +836,8 @@ let CONFIG = {
   footer_show_delay: 2000,
   scroll_fab_threshold: 400,
   ia_idle_hint_ms: 5000,
-  welcome_back_ms: 1800000
+  welcome_back_ms: 1800000,
+  search_idle_ms: 300000
 };
 let CATEGORIES = {
   alim: { label: "Alimentation", icon: "i-box", colors: ["#7c3aed", "#4c1d95"] },
@@ -952,9 +966,14 @@ let TRANSLATIONS = {
     addr_hint: "Précisez votre avenue, quartier et référence.",
     addr_ph: "Av. Kasavubu, quartier... référence",
     tag_promo: "PROMO",
-    delivery_free: "Gratuite à vie",
+    delivery_free: "Gratuite",
     tag_auto: "Auto",
     tag_manual: "Manuel",
+    tag_ready: "Prêt",
+    zone_proche: "Proche",
+    zone_loin: "Loin",
+    zone_proche_hint: "Minimum {x} FC",
+    zone_loin_hint: "Minimum {x} FC",
     sending: "Envoi...",
     order_error: "Commande impossible",
     logout_confirm_title: "Se déconnecter ?",
@@ -970,7 +989,7 @@ let TRANSLATIONS = {
     trust_1: "Paiement",
     trust_1_sub: "à la livraison",
     trust_2: "Livraison",
-    trust_2_sub: "gratuite à vie",
+    trust_2_sub: "gratuite",
     trust_3: "Assistance",
     trust_3_sub: "24/7",
     status_preparing: "Commande reçue",
@@ -1069,9 +1088,14 @@ let TRANSLATIONS = {
     addr_hint: "Specify your avenue, neighborhood and landmark.",
     addr_ph: "Av. Kasavubu, neighborhood... landmark",
     tag_promo: "PROMO",
-    delivery_free: "Free for life",
+    delivery_free: "Free",
     tag_auto: "Auto",
     tag_manual: "Manual",
+    tag_ready: "Ready",
+    zone_proche: "Close",
+    zone_loin: "Far",
+    zone_proche_hint: "Minimum {x} FC",
+    zone_loin_hint: "Minimum {x} FC",
     sending: "Sending...",
     order_error: "Order failed",
     logout_confirm_title: "Log out?",
@@ -1087,7 +1111,7 @@ let TRANSLATIONS = {
     trust_1: "Payment",
     trust_1_sub: "on delivery",
     trust_2: "Delivery",
-    trust_2_sub: "free for life",
+    trust_2_sub: "free",
     trust_3: "Support",
     trust_3_sub: "24/7",
     status_preparing: "Order received",
@@ -1186,9 +1210,14 @@ let TRANSLATIONS = {
     addr_hint: "Lakisa avenue, quartier mpe référence na yo.",
     addr_ph: "Av. Kasavubu, quartier... référence",
     tag_promo: "PROMO",
-    delivery_free: "Ofele libela",
+    delivery_free: "Ofele",
     tag_auto: "Auto",
     tag_manual: "Manuel",
+    tag_ready: "Prêt",
+    zone_proche: "Proche",
+    zone_loin: "Loin",
+    zone_proche_hint: "Minimum {x} FC",
+    zone_loin_hint: "Minimum {x} FC",
     sending: "Ezali kotinda...",
     order_error: "Commande ekoki te",
     logout_confirm_title: "Kobima ?",
@@ -1204,7 +1233,7 @@ let TRANSLATIONS = {
     trust_1: "Kofuta",
     trust_1_sub: "na bokaboli",
     trust_2: "Bokaboli",
-    trust_2_sub: "ofele libela",
+    trust_2_sub: "ofele",
     trust_3: "Lisungi",
     trust_3_sub: "24/7",
     status_preparing: "Commande ezwami",
@@ -1303,9 +1332,14 @@ let TRANSLATIONS = {
     addr_hint: "Eleza barabara, mtaa na alama.",
     addr_ph: "Av. Kasavubu, mtaa... alama",
     tag_promo: "PROMO",
-    delivery_free: "Bure maisha yote",
+    delivery_free: "Bure",
     tag_auto: "Auto",
     tag_manual: "Manual",
+    tag_ready: "Tayari",
+    zone_proche: "Karibu",
+    zone_loin: "Mbali",
+    zone_proche_hint: "Kiwango {x} FC",
+    zone_loin_hint: "Kiwango {x} FC",
     sending: "Inatuma...",
     order_error: "Oda imeshindikana",
     logout_confirm_title: "Toka?",
@@ -1321,7 +1355,7 @@ let TRANSLATIONS = {
     trust_1: "Malipo",
     trust_1_sub: "wakati wa kufikisha",
     trust_2: "Usafirishaji",
-    trust_2_sub: "bure maisha yote",
+    trust_2_sub: "bure",
     trust_3: "Msaada",
     trust_3_sub: "24/7",
     status_preparing: "Oda imepokelewa",
@@ -1596,7 +1630,8 @@ const state = {
   cart: JSON.parse(localStorage.getItem(CART_KEY) || "[]"),
   cat: "all", search: "", cartStep: 1, visibleCount: 6,
   loading: true, loadingOrders: true, editing: null, lastAddr: "",
-  expandedOrders: new Set(), householdAddressDirty: false, householdAddress: ""
+  expandedOrders: new Set(), householdAddressDirty: false, householdAddress: "",
+  zone: "proche", minOrderProche: 3000, minOrderLoin: 10000
 };
 const WM_BASE = "https://florygesco.github.io/flyora-im/", PRODUCTS_JSON = WM_BASE + "products.json";
 const IMG_DB_NAME = "rapido_img_db", IMG_STORE = "images", IMG_CACHE_TTL = 86400000;
@@ -1841,7 +1876,12 @@ async function loadOrders() {
 async function loadProfile() {
   try {
     const r = await fetchWithRetry("/api/profile", { credentials: "same-origin" }, { timeout: 6000, retries: 1 });
-    if (r.ok) { const d = await r.json(); state.profile = { ...(state.profile || {}), ...d }; }
+    if (r.ok) {
+      const d = await r.json();
+      state.profile = { ...(state.profile || {}), ...d };
+      if (typeof d.minOrderProche === "number") state.minOrderProche = d.minOrderProche;
+      if (typeof d.minOrderLoin === "number") state.minOrderLoin = d.minOrderLoin;
+    }
   } catch {}
 }
 function renderChips() {
@@ -2077,7 +2117,7 @@ function renderCart() {
   $("cartStepTag").textContent = "2 / 2";
   b.innerHTML = "";
   const sub = cartTotal(),
-    minOrder = CONFIG.min_order ?? 10000,
+    minOrder = state.zone === "loin" ? state.minOrderLoin : state.minOrderProche,
     del = CONFIG.delivery_promo ?? 0,
     total = Math.max(0, sub) + del,
     low = sub < minOrder, ed = !!state.editing;
@@ -2096,6 +2136,7 @@ function renderCart() {
     if (!state.householdAddressDirty && autoAddr) state.householdAddress = autoAddr;
   }
   const addrIsAuto = addrLocked || (!state.householdAddressDirty && !!autoAddr && addr === autoAddr);
+  const addrReady = addrLocked || (addrIsAuto && addr.trim().length >= 5);
   let mb;
   if (low) {
     const rest = minOrder - sub, pct = Math.min(100, sub / minOrder * 100);
@@ -2103,12 +2144,26 @@ function renderCart() {
   } else {
     mb = `<div class="del-min ok"><div class="top"><b>${ico("i-clock")}${t("min_reached")}</b><span>${fmt(sub)} FC</span></div><div class="bar"><i style="width:100%"></i></div><p><span class="ok-ic">✓</span>${t("can_continue")}</p></div>`;
   }
-  const addrTag = addrLocked
-    ? `<span class="auto-tag" style="background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.55);color:#93c5fd">🔒 ${t("tag_auto")}</span>`
-    : addrIsAuto
-      ? `<span class="auto-tag">${t("tag_auto")}</span>`
-      : `<span class="auto-tag manual">${t("tag_manual")}</span>`;
-  b.innerHTML = `<div class="del-addr"><svg class="del-addr-pin-bg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b162b"/></svg><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>${t("address")}</b>${addrTag}</div><div class="del-addr-field"><span class="home-ic ico"><svg><use href="#i-home"/></svg></span><textarea id="addrInput" rows="1" placeholder="${esc(t("addr_ph"))}" ${addrLocked ? "readonly" : ""} style="${addrLocked ? "opacity:.9;cursor:not-allowed" : ""}">${esc(addr)}</textarea>${addrLocked ? "" : `<button type="button" class="edit-btn" id="addrEditBtn" aria-label="Modifier adresse">${ico("i-edit")}</button>`}</div><small><span class="info-ic">i</span>${hasHousehold ? (addrLocked ? "Adresse du ménage (verrouillée)" : t("addr_household_auto")) : t("addr_hint")}</small></div><div class="del-sum"><h4>${ico("i-file")}${t("order_summary")}</h4><div class="r"><span class="l">${ico("i-cart")} ${t("subtotal")}</span><b>${fmt(sub)} FC</b></div><div class="r"><span class="l">${ico("i-truck")} ${t("delivery_promo")}<span class="promo-tag">${t("tag_promo")}</span></span><b>${t("delivery_free")}</b></div><div class="total"><span>${ico("i-wallet")}${t("total_pay")}</span><b>${fmt(total)} FC</b></div></div>${mb}`;
+  const addrTag = addrReady
+    ? `<span class="auto-tag ready">✓ ${t("tag_ready")}</span>`
+    : addrLocked
+      ? `<span class="auto-tag" style="background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.55);color:#93c5fd">🔒 ${t("tag_auto")}</span>`
+      : addrIsAuto
+        ? `<span class="auto-tag">${t("tag_auto")}</span>`
+        : `<span class="auto-tag manual">${t("tag_manual")}</span>`;
+  b.innerHTML = `<div class="zone-switch">
+    <button type="button" class="zone-btn ${state.zone === "proche" ? "on" : ""}" data-zone="proche">
+      <span>${t("zone_proche")}</span>
+      <small>${t("zone_proche_hint", { x: fmt(state.minOrderProche) })}</small>
+    </button>
+    <button type="button" class="zone-btn ${state.zone === "loin" ? "on" : ""}" data-zone="loin">
+      <span>${t("zone_loin")}</span>
+      <small>${t("zone_loin_hint", { x: fmt(state.minOrderLoin) })}</small>
+    </button>
+  </div><div class="del-addr ${addrReady ? "ready" : ""}"><svg class="del-addr-pin-bg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b162b"/></svg><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>${t("address")}</b>${addrTag}</div><div class="del-addr-field"><span class="home-ic ico"><svg><use href="#i-home"/></svg></span><textarea id="addrInput" rows="1" placeholder="${esc(t("addr_ph"))}" ${addrLocked ? "readonly" : ""} style="${addrLocked ? "opacity:.9;cursor:not-allowed" : ""}">${esc(addr)}</textarea>${addrLocked ? "" : `<button type="button" class="edit-btn" id="addrEditBtn" aria-label="Modifier adresse">${ico("i-edit")}</button>`}</div><small><span class="info-ic">i</span>${hasHousehold ? (addrLocked ? "Adresse du ménage (verrouillée)" : t("addr_household_auto")) : t("addr_hint")}</small></div><div class="del-sum"><h4>${ico("i-file")}${t("order_summary")}</h4><div class="r"><span class="l">${ico("i-cart")} ${t("subtotal")}</span><b>${fmt(sub)} FC</b></div><div class="r"><span class="l">${ico("i-truck")} ${t("delivery_promo")}<span class="promo-tag">${t("tag_promo")}</span></span><b>${t("delivery_free")}</b></div><div class="total"><span>${ico("i-wallet")}${t("total_pay")}</span><b>${fmt(total)} FC</b></div></div>${mb}`;
+  b.querySelectorAll("[data-zone]").forEach(btn => {
+    btn.onclick = () => { state.zone = btn.dataset.zone; renderCart(); haptic(6); };
+  });
   const upd = () => {
     const v = ($("addrInput")?.value || "").trim(), ok = v.length >= 5, can = !low && ok, btn = $("orderBtn");
     if (!btn) return;
@@ -2125,8 +2180,15 @@ function renderCart() {
   if (!addrLocked) {
     $("addrInput").oninput = () => {
       state.householdAddress = $("addrInput").value; state.householdAddressDirty = true;
+      const box = b.querySelector(".del-addr");
       const tag = b.querySelector(".del-addr-top .auto-tag");
-      if (tag) { tag.className = "auto-tag manual"; tag.textContent = t("tag_manual"); }
+      const v = ($("addrInput").value || "").trim();
+      const ready = autoAddr && v === autoAddr && v.length >= 5;
+      if (tag) {
+        tag.className = "auto-tag " + (ready ? "ready" : "manual");
+        tag.textContent = ready ? ("✓ " + t("tag_ready")) : t("tag_manual");
+      }
+      if (box) box.classList.toggle("ready", ready);
       upd();
     };
     const ae = $("addrEditBtn"); ae && (ae.onclick = () => $("addrInput").focus());
@@ -2141,7 +2203,7 @@ function renderCart() {
 async function submitOrder(isEdit = false) {
   if (!state.user || !state.profile) return;
   const sub = cartTotal(),
-    minOrder = CONFIG.min_order ?? 10000,
+    minOrder = state.zone === "loin" ? state.minOrderLoin : state.minOrderProche,
     del = CONFIG.delivery_promo ?? 0,
     total = sub + del, points = Math.floor(sub / 1000),
     household = getHousehold();
@@ -2164,7 +2226,8 @@ async function submitOrder(isEdit = false) {
       items, subtotal: sub, delivery: del, total, address: addr, points,
       deliveryPromo: true,
       deliverySlot: "free",
-      householdId: household?.id || null
+      householdId: household?.id || null,
+      zone: state.zone
     };
     let res;
     if (isEdit && state.editing) {
@@ -2311,6 +2374,7 @@ function renderOrders() {
       ev.stopPropagation();
       const o = state.orders.find(x => x.id === e.dataset.edit); if (!o) return;
       state.editing = o;
+      state.zone = (o.zone === "loin") ? "loin" : "proche";
       state.cart = (o.items || []).map(it => ({
         key: it.key || cartKey(it.id, it.unit || "pièce"), id: it.id, name: it.name,
         unit: cleanUnit(it.unit || "pièce"), unitPrice: it.unitPrice || it.price,
@@ -2426,7 +2490,23 @@ $("promoBanner").onclick = () => {
   haptic(8);
 };
 $("cartBackBtn").onclick = () => { if (state.cartStep === 2 && !state.editing) { state.cartStep = 1; renderCart(); } else closeCart(); };
-$("search").oninput = e => { state.search = e.target.value; state.visibleCount = 6; filterShop(); };
+let __searchIdleTimer = null;
+function scheduleSearchClear() {
+  clearTimeout(__searchIdleTimer);
+  if (!state.search) return;
+  __searchIdleTimer = setTimeout(() => {
+    if (state.search) {
+      state.search = "";
+      if ($("search")) $("search").value = "";
+      state.visibleCount = 6;
+      filterShop();
+    }
+  }, CONFIG.search_idle_ms ?? 300000);
+}
+$("search").oninput = e => {
+  state.search = e.target.value; state.visibleCount = 6; filterShop();
+  scheduleSearchClear();
+};
 $("searchAiBtn").onclick = () => { ia.navBtn.click(); };
 document.querySelector('.nav-btn[data-tab="orders"]').addEventListener("touchstart", () => { if (!state.orders.length && !state.loadingOrders) loadOrders(); }, { once: true, passive: true });
 document.querySelector('.head-profile').addEventListener("touchstart", () => { if (!state.profile) loadProfile(); }, { once: true, passive: true });
@@ -2781,6 +2861,13 @@ function __syncHandle(ev) {
           if (!$("viewOrders").classList.contains("hidden")) renderOrders();
           renderPromoBanner();
         }).catch(() => {});
+      }
+      break;
+    case "config_updated":
+      if (ev.config) {
+        if (typeof ev.config.minOrderProche === "number") state.minOrderProche = ev.config.minOrderProche;
+        if (typeof ev.config.minOrderLoin === "number") state.minOrderLoin = ev.config.minOrderLoin;
+        if ($("cartFull").classList.contains("on") && state.cartStep === 2) renderCart();
       }
       break;
   }

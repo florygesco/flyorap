@@ -256,11 +256,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px 
 .del-min p b{color:#fbbf24}
 .del-min.ok p b{color:#4ade80}
 .del-min.over p b{color:#f87171}
-.zone-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.zone-btn{padding:10px 8px;border-radius:12px;background:var(--sf2);border:1.5px solid var(--ln);color:var(--ink2);font-size:12.5px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.2}
-.zone-btn small{font-size:10px;font-weight:700;color:var(--mut)}
-.zone-btn.on{background:linear-gradient(160deg,#22c55e,#16a34a);color:#fff;border-color:#22c55e;box-shadow:0 5px 14px rgba(22,163,74,.35)}
-.zone-btn.on small{color:rgba(255,255,255,.85)}
 .order-card{background:linear-gradient(180deg,var(--order-card-1,#111827) 0%,var(--order-card-2,#0b1220) 100%);border:1.5px solid var(--ln);border-radius:18px;padding:12px;margin-bottom:14px;color:var(--ink2);position:relative;overflow:hidden;cursor:pointer}
 .order-card.compact{padding:10px 12px;border-radius:16px;display:flex;align-items:center;gap:12px;border-width:2px}
 .order-card.compact.preparing{background:linear-gradient(100deg,#062a52 0%,#041226 60%,#02101f 100%);border-color:#00a3ff}
@@ -962,7 +957,7 @@ let TRANSLATIONS = {
     min_required: "Minimum requis",
     min_reached: "Minimum atteint",
     can_continue: "Vous pouvez continuer votre commande.",
-    addr_household_auto: "Adresse du ménage pré-remplie · modifiable",
+    addr_household_auto: "Adresse du ménage pré-remplie",
     addr_hint: "Précisez votre avenue, quartier et référence.",
     addr_ph: "Av. Kasavubu, quartier... référence",
     tag_promo: "PROMO",
@@ -1084,7 +1079,7 @@ let TRANSLATIONS = {
     min_required: "Minimum required",
     min_reached: "Minimum reached",
     can_continue: "You can continue your order.",
-    addr_household_auto: "Household address pre-filled · editable",
+    addr_household_auto: "Household address pre-filled",
     addr_hint: "Specify your avenue, neighborhood and landmark.",
     addr_ph: "Av. Kasavubu, neighborhood... landmark",
     tag_promo: "PROMO",
@@ -1206,7 +1201,7 @@ let TRANSLATIONS = {
     min_required: "Minimum esengeli",
     min_reached: "Minimum ekuti",
     can_continue: "Okoki kokoba commande na yo.",
-    addr_household_auto: "Adresse ya ndako etondami · ekoki kobongwana",
+    addr_household_auto: "Adresse ya ndako etondami",
     addr_hint: "Lakisa avenue, quartier mpe référence na yo.",
     addr_ph: "Av. Kasavubu, quartier... référence",
     tag_promo: "PROMO",
@@ -1328,7 +1323,7 @@ let TRANSLATIONS = {
     min_required: "Kiwango cha chini kinahitajika",
     min_reached: "Kiwango cha chini kimefikiwa",
     can_continue: "Unaweza kuendelea na oda yako.",
-    addr_household_auto: "Anwani ya nyumba imejazwa · inaweza kubadilishwa",
+    addr_household_auto: "Anwani ya nyumba imejazwa",
     addr_hint: "Eleza barabara, mtaa na alama.",
     addr_ph: "Av. Kasavubu, mtaa... alama",
     tag_promo: "PROMO",
@@ -1776,6 +1771,11 @@ function getHouseholdAutoAddress() {
   const parts = []; if (h.code) parts.push(h.code); if (h.avenue) parts.push(h.avenue); if (h.landmark) parts.push(h.landmark);
   return parts.join(" · ");
 }
+function getHouseholdZone() {
+  const h = getHousehold();
+  if (!h) return "proche";
+  return h.zone === "loin" ? "loin" : "proche";
+}
 function toast(ttl, m) {
   const w = $("toastWrap"), e = document.createElement("div");
   e.className = "lat-toast";
@@ -2116,6 +2116,7 @@ function renderCart() {
   $("cartHeadTitle").textContent = t("delivery");
   $("cartStepTag").textContent = "2 / 2";
   b.innerHTML = "";
+  state.zone = getHouseholdZone();
   const sub = cartTotal(),
     minOrder = state.zone === "loin" ? state.minOrderLoin : state.minOrderProche,
     del = CONFIG.delivery_promo ?? 0,
@@ -2151,19 +2152,7 @@ function renderCart() {
       : addrIsAuto
         ? `<span class="auto-tag">${t("tag_auto")}</span>`
         : `<span class="auto-tag manual">${t("tag_manual")}</span>`;
-  b.innerHTML = `<div class="zone-switch">
-    <button type="button" class="zone-btn ${state.zone === "proche" ? "on" : ""}" data-zone="proche">
-      <span>${t("zone_proche")}</span>
-      <small>${t("zone_proche_hint", { x: fmt(state.minOrderProche) })}</small>
-    </button>
-    <button type="button" class="zone-btn ${state.zone === "loin" ? "on" : ""}" data-zone="loin">
-      <span>${t("zone_loin")}</span>
-      <small>${t("zone_loin_hint", { x: fmt(state.minOrderLoin) })}</small>
-    </button>
-  </div><div class="del-addr ${addrReady ? "ready" : ""}"><svg class="del-addr-pin-bg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b162b"/></svg><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>${t("address")}</b>${addrTag}</div><div class="del-addr-field"><span class="home-ic ico"><svg><use href="#i-home"/></svg></span><textarea id="addrInput" rows="1" placeholder="${esc(t("addr_ph"))}" ${addrLocked ? "readonly" : ""} style="${addrLocked ? "opacity:.9;cursor:not-allowed" : ""}">${esc(addr)}</textarea>${addrLocked ? "" : `<button type="button" class="edit-btn" id="addrEditBtn" aria-label="Modifier adresse">${ico("i-edit")}</button>`}</div><small><span class="info-ic">i</span>${hasHousehold ? (addrLocked ? "Adresse du ménage (verrouillée)" : t("addr_household_auto")) : t("addr_hint")}</small></div><div class="del-sum"><h4>${ico("i-file")}${t("order_summary")}</h4><div class="r"><span class="l">${ico("i-cart")} ${t("subtotal")}</span><b>${fmt(sub)} FC</b></div><div class="r"><span class="l">${ico("i-truck")} ${t("delivery_promo")}<span class="promo-tag">${t("tag_promo")}</span></span><b>${t("delivery_free")}</b></div><div class="total"><span>${ico("i-wallet")}${t("total_pay")}</span><b>${fmt(total)} FC</b></div></div>${mb}`;
-  b.querySelectorAll("[data-zone]").forEach(btn => {
-    btn.onclick = () => { state.zone = btn.dataset.zone; renderCart(); haptic(6); };
-  });
+  b.innerHTML = `<div class="del-addr ${addrReady ? "ready" : ""}"><svg class="del-addr-pin-bg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b162b"/></svg><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>${t("address")}</b>${addrTag}</div><div class="del-addr-field"><span class="home-ic ico"><svg><use href="#i-home"/></svg></span><textarea id="addrInput" rows="1" placeholder="${esc(t("addr_ph"))}" ${addrLocked ? "readonly" : ""} style="${addrLocked ? "opacity:.9;cursor:not-allowed" : ""}">${esc(addr)}</textarea>${addrLocked ? "" : `<button type="button" class="edit-btn" id="addrEditBtn" aria-label="Modifier adresse">${ico("i-edit")}</button>`}</div><small><span class="info-ic">i</span>${hasHousehold ? t("addr_household_auto") : t("addr_hint")}</small></div><div class="del-sum"><h4>${ico("i-file")}${t("order_summary")}</h4><div class="r"><span class="l">${ico("i-cart")} ${t("subtotal")}</span><b>${fmt(sub)} FC</b></div><div class="r"><span class="l">${ico("i-truck")} ${t("delivery_promo")}<span class="promo-tag">${t("tag_promo")}</span></span><b>${t("delivery_free")}</b></div><div class="total"><span>${ico("i-wallet")}${t("total_pay")}</span><b>${fmt(total)} FC</b></div></div>${mb}`;
   const upd = () => {
     const v = ($("addrInput")?.value || "").trim(), ok = v.length >= 5, can = !low && ok, btn = $("orderBtn");
     if (!btn) return;
@@ -2202,6 +2191,7 @@ function renderCart() {
 }
 async function submitOrder(isEdit = false) {
   if (!state.user || !state.profile) return;
+  state.zone = getHouseholdZone();
   const sub = cartTotal(),
     minOrder = state.zone === "loin" ? state.minOrderLoin : state.minOrderProche,
     del = CONFIG.delivery_promo ?? 0,
@@ -2374,7 +2364,6 @@ function renderOrders() {
       ev.stopPropagation();
       const o = state.orders.find(x => x.id === e.dataset.edit); if (!o) return;
       state.editing = o;
-      state.zone = (o.zone === "loin") ? "loin" : "proche";
       state.cart = (o.items || []).map(it => ({
         key: it.key || cartKey(it.id, it.unit || "pièce"), id: it.id, name: it.name,
         unit: cleanUnit(it.unit || "pièce"), unitPrice: it.unitPrice || it.price,

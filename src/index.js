@@ -4,12 +4,10 @@ import CONFIG from "./config.json";
 const COOKIE_NAME = CONFIG.cookie_name;
 const PBKDF2_ITERATIONS = CONFIG.pbkdf2_iterations;
 const COOKIE_MAX_AGE = CONFIG.cookie_max_age;
-const MIN_ORDER = CONFIG.min_order;
 const DELIVERY_STD = CONFIG.delivery_std;
 const DELIVERY_PROMO = CONFIG.delivery_promo;
 const MAX_CODE_ATTEMPTS = CONFIG.max_code_attempts;
 const CAMP_RATE_USD = CONFIG.camp_rate_usd;
-const TIERS = CONFIG.tiers;
 const STAFF_ROLES = CONFIG.staff_roles;
 const DISCOUNT_RATE = typeof CONFIG.discount_rate === "number" ? CONFIG.discount_rate : 0.10;
 const ORDER_CEILING = 100000;
@@ -136,17 +134,14 @@ function publicUser(user) {
   return { id: user.id, name: user.name || user.first_name || "", firstName: user.first_name || user.name || "", phone: user.phone, email: user.email };
 }
 
-const getTier = p => { let t = TIERS[0]; for (const x of TIERS) if (p >= x.min) t = x; return t; };
-
 async function getGlobalConfig(env) {
   const row = await env.DB.prepare("SELECT value FROM app_config WHERE key = 'settings' LIMIT 1").first();
   let stored = {};
   try { stored = row?.value ? JSON.parse(row.value) : {}; } catch {}
-  const defDel = (typeof CONFIG.delivery_promo === "number") ? CONFIG.delivery_promo : 2000;
   return {
     minOrderProche: Number(stored.minOrderProche) > 0 ? Number(stored.minOrderProche) : 3000,
-    minOrderLoin: Number(stored.minOrderLoin) > 0 ? Number(stored.minOrderLoin) : (Number(CONFIG.min_order) || 10000),
-    deliveryPromo: Number.isFinite(Number(stored.deliveryPromo)) ? Number(stored.deliveryPromo) : defDel,
+    minOrderLoin: Number(stored.minOrderLoin) > 0 ? Number(stored.minOrderLoin) : 10000,
+    deliveryPromo: Number.isFinite(Number(stored.deliveryPromo)) ? Number(stored.deliveryPromo) : (DELIVERY_PROMO ?? 2000),
     discountRate: DISCOUNT_RATE
   };
 }
@@ -273,7 +268,7 @@ async function register(request, env) {
   const passwordHash = await hashPassword(password);
   const userId = crypto.randomUUID();
   try {
-    await env.DB.prepare(`INSERT INTO users (id, name, first_name, phone, email, password_hash, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, 'nouveau', ?, ?, 0, ?)`)
+    await env.DB.prepare(`INSERT INTO users (id, name, first_name, phone, email, password_hash, points, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?)`)
       .bind(userId, firstName, firstName, phone, email, passwordHash, DISCOUNT_RATE, "FLY" + phone.slice(-4) + Math.random().toString(36).substring(2, 5).toUpperCase(), Math.floor(Date.now() / 1000)).run();
   } catch (err) {
     console.error("REGISTER INSERT ERROR:", err);
@@ -341,7 +336,7 @@ async function profile(request, env) {
   const user = await getAuthenticatedUser(request, env);
   if (!user) return json({ success: false, message: "Non authentifié." }, 401);
   const row = await env.DB.prepare(`
-    SELECT id, name, first_name, phone, email, points, tier, discount_rate, promo_code, order_count,
+    SELECT id, name, first_name, phone, email, points, discount_rate, promo_code, order_count,
            conso_prize, parrain_prize, first_delivered_at, phone_changed_at, referrals, year_reset_at
     FROM users WHERE id = ? LIMIT 1
   `).bind(user.id).first();
@@ -362,7 +357,7 @@ async function profile(request, env) {
   }
   const cfg = await getGlobalConfig(env);
   return json({
-    ...publicUser(row), points: row.points || 0, tier: row.tier || "nouveau",
+    ...publicUser(row), points: row.points || 0,
     discountRate: cfg.discountRate, promoCode: row.promo_code || "RAPIDO-—",
     orderCount: row.order_count || 0, consoPrize: row.conso_prize || 0, parrainPrize: row.parrain_prize || 0,
     firstDeliveredAt: row.first_delivered_at || null,
@@ -416,7 +411,7 @@ async function createOrder(request, env) {
     zone
   ).run();
   const newPoints = (profileRow?.points || 0) + points;
-  await env.DB.prepare("UPDATE users SET points = ?, tier = ?, order_count = COALESCE(order_count, 0) + 1 WHERE id = ?").bind(newPoints, getTier(newPoints).id, user.id).run();
+  await env.DB.prepare("UPDATE users SET points = ?, order_count = COALESCE(order_count, 0) + 1 WHERE id = ?").bind(newPoints, user.id).run();
   await syncBroadcast(env, {
     type: "order_created",
     orderId,
@@ -824,7 +819,7 @@ async function staffTeamAdd(request, env) {
   const hash = await hashPassword(password);
   const id = crypto.randomUUID();
   await env.DB.prepare(
-    "INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at, blocked) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nouveau', ?, ?, 0, ?, 0)"
+    "INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, discount_rate, promo_code, order_count, created_at, blocked) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, 0)"
   ).bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, role, DISCOUNT_RATE, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
   return json({ success: true, id, message: "Membre ajouté." });
 }
@@ -901,26 +896,6 @@ async function staffPresenceHeartbeat(request, env) {
   const now = Math.floor(Date.now() / 1000);
   await env.DB.prepare("UPDATE users SET last_seen = ? WHERE id = ?").bind(now, u.id).run();
   return json({ success: true });
-}
-
-async function staffInvite(request, env) {
-  const u = await getAuthenticatedUser(request, env);
-  if (!u) return json({ success: false }, 401);
-  const profileRow = await env.DB.prepare("SELECT role FROM users WHERE id = ? LIMIT 1").bind(u.id).first();
-  if (!profileRow || profileRow.role !== "gerant") return json({ success: false }, 403);
-  let body; try { body = await request.json(); } catch { return json({ success: false }, 400); }
-  const name = String(body.name || "").trim(), phone = String(body.phone || "").replace(/\D/g, ""), password = String(body.password || ""), role = String(body.role || "");
-  if (name.length < 2) return json({ success: false, message: "Nom requis." }, 400);
-  if (!/^\d{9}$/.test(phone)) return json({ success: false, message: "Téléphone invalide." }, 400);
-  if (password.length < 6) return json({ success: false, message: "Mot de passe min 6 car." }, 400);
-  if (!["approvisionneur","livreur"].includes(role)) return json({ success: false, message: "Rôle invalide." }, 400);
-  const fullPhone = "243" + phone;
-  const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ? LIMIT 1").bind(fullPhone).first();
-  if (existing) return json({ success: false, message: "Compte existant." }, 409);
-  const hash = await hashPassword(password);
-  const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nouveau', ?, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@gmail.com", hash, role, DISCOUNT_RATE, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
-  return json({ success: true, id, message: "Compte créé." });
 }
 
 async function staffProspects(request, env) {
@@ -1146,7 +1121,7 @@ async function staffClients(request, env) {
   const url = new URL(request.url);
   const q = String(url.searchParams.get("q") || "").trim().toLowerCase();
   const rows = await env.DB.prepare(`
-    SELECT u.id, u.name, u.first_name, u.phone, u.points, u.tier, u.order_count,
+    SELECT u.id, u.name, u.first_name, u.phone, u.points, u.order_count,
       p.household_id, p.role as household_role, p.name as person_name,
       h.code as household_code, h.avenue as household_avenue, h.head_name as household_head
     FROM users u
@@ -1158,7 +1133,7 @@ async function staffClients(request, env) {
   `).all();
   let list = (rows.results || []).map(c => ({
     id: c.id, name: c.name || c.first_name || "", phone: c.phone,
-    points: c.points || 0, tier: c.tier || "nouveau", orderCount: c.order_count || 0,
+    points: c.points || 0, orderCount: c.order_count || 0,
     householdId: c.household_id || null,
     householdCode: c.household_code || null,
     householdAvenue: c.household_avenue || null,
@@ -1307,7 +1282,7 @@ async function adminCreateStaff(request, env) {
   if (existing) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
   const hash = await hashPassword(password);
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nouveau', ?, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, role, DISCOUNT_RATE, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
+  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, role, DISCOUNT_RATE, "STAFF" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
   return json({ success: true, id, message: "Compte créé." });
 }
 
@@ -1337,7 +1312,7 @@ async function adminCreateAdmin(request, env) {
   if (existing) return json({ success: false, message: "Ce numéro est déjà inscrit." }, 409);
   const hash = await hashPassword(password);
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', ?, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, DISCOUNT_RATE, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
+  await env.DB.prepare("INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, discount_rate, promo_code, order_count, created_at) VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, ?, ?, 0, ?)").bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, DISCOUNT_RATE, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
   return json({ success: true, id, message: "Compte admin créé." });
 }
 
@@ -1406,8 +1381,8 @@ async function setupAdmin(request, env) {
     const hash = await hashPassword(password);
     const id = crypto.randomUUID();
     await env.DB.prepare(`
-      INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, tier, discount_rate, promo_code, order_count, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, 'nouveau', ?, ?, 0, ?)
+      INSERT INTO users (id, name, first_name, phone, email, password_hash, role, points, discount_rate, promo_code, order_count, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, 'admin', 0, ?, ?, 0, ?)
     `).bind(id, name, name, fullPhone, fullPhone + "@rapidodrc.app", hash, DISCOUNT_RATE, "ADMIN" + phone.slice(-4), Math.floor(Date.now() / 1000)).run();
     return json({ success: true, id, message: "Compte admin créé.", user: { id, name, phone: fullPhone, role: "admin" } });
   } catch (err) {
@@ -1461,7 +1436,6 @@ export default {
       if (method === "POST" && path === "/api/staff/team/add") return await staffTeamAdd(request, env);
       if (method === "PUT"  && path.startsWith("/api/staff/team/") && path.endsWith("/block")) return await staffTeamBlock(request, env, path.split("/")[4]);
       if (method === "PUT"  && path.startsWith("/api/staff/team/")) return await staffTeamUpdate(request, env, path.split("/")[4]);
-      if (method === "POST" && path === "/api/staff/invite") return await staffInvite(request, env);
       if (method === "POST" && path === "/api/staff/meeting/clear") return await staffClearMeeting(request, env);
       if (method === "GET"  && path === "/api/staff/presence") return await staffPresence(request, env);
       if (method === "POST" && path === "/api/staff/presence/heartbeat") return await staffPresenceHeartbeat(request, env);

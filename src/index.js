@@ -12,6 +12,7 @@ const CAMP_RATE_USD = CONFIG.camp_rate_usd;
 const TIERS = CONFIG.tiers;
 const STAFF_ROLES = CONFIG.staff_roles;
 const DISCOUNT_RATE = typeof CONFIG.discount_rate === "number" ? CONFIG.discount_rate : 0.10;
+const ORDER_CEILING = 100000;
 
 export class RapidoSync extends DurableObject {
   async fetch(request) {
@@ -141,11 +142,12 @@ async function getGlobalConfig(env) {
   const row = await env.DB.prepare("SELECT value FROM app_config WHERE key = 'settings' LIMIT 1").first();
   let stored = {};
   try { stored = row?.value ? JSON.parse(row.value) : {}; } catch {}
+  const defDel = (typeof CONFIG.delivery_promo === "number") ? CONFIG.delivery_promo : 2000;
   return {
     minOrderProche: Number(stored.minOrderProche) > 0 ? Number(stored.minOrderProche) : 3000,
     minOrderLoin: Number(stored.minOrderLoin) > 0 ? Number(stored.minOrderLoin) : (Number(CONFIG.min_order) || 10000),
-    discountRate: DISCOUNT_RATE,
-    deliveryPromo: DELIVERY_PROMO
+    deliveryPromo: Number.isFinite(Number(stored.deliveryPromo)) ? Number(stored.deliveryPromo) : defDel,
+    discountRate: DISCOUNT_RATE
   };
 }
 
@@ -203,6 +205,7 @@ async function getHouseholdFull(env, householdId) {
     headName: h.head_name, headPhone: h.head_phone, androidCount: h.android_count || 0,
     prospecteurId: h.prospecteur_id, prospecteurName: h.prospecteur_name,
     source: h.source,
+    zone: h.zone === "proche" ? "proche" : "loin",
     createdAt: h.created_at ? { seconds: h.created_at } : null,
     updatedAt: h.updated_at ? { seconds: h.updated_at } : null,
     memberCount: persons.length,
@@ -246,6 +249,11 @@ async function staffUpdateConfig(request, env) {
     const v = Number(body.minOrderLoin);
     if (!isFinite(v) || v < 0) return json({ success: false, message: "Minimum loin invalide." }, 400);
     patch.minOrderLoin = Math.round(v);
+  }
+  if (body.deliveryPromo !== undefined) {
+    const v = Number(body.deliveryPromo);
+    if (!isFinite(v) || v < 0) return json({ success: false, message: "Frais de livraison invalides." }, 400);
+    patch.deliveryPromo = Math.round(v);
   }
   if (!Object.keys(patch).length) return json({ success: false, message: "Rien à modifier." }, 400);
   const next = await setGlobalConfig(env, patch);
@@ -346,7 +354,9 @@ async function profile(request, env) {
     if (hFull) {
       household = {
         id: hFull.id, code: hFull.code, avenue: hFull.avenue, landmark: hFull.landmark,
-        memberCount: hFull.memberCount
+        memberCount: hFull.memberCount,
+        zone: hFull.zone,
+        latitude: hFull.latitude, longitude: hFull.longitude
       };
     }
   }
@@ -360,7 +370,9 @@ async function profile(request, env) {
     yearResetAt: row.year_reset_at || new Date().getFullYear(),
     household,
     minOrderProche: cfg.minOrderProche,
-    minOrderLoin: cfg.minOrderLoin
+    minOrderLoin: cfg.minOrderLoin,
+    deliveryPromo: cfg.deliveryPromo,
+    orderCeiling: ORDER_CEILING
   });
 }
 
@@ -380,16 +392,15 @@ async function createOrder(request, env) {
   const items = Array.isArray(body.items) ? body.items : [];
   const subtotal = Number(body.subtotal) || 0;
   const address = String(body.address || "").trim(), points = Number(body.points) || Math.floor(subtotal / 1000);
-  const zone = (body.zone === "loin" || body.zone === "proche") ? body.zone : "proche";
   if (!items.length) return json({ success: false, message: "Panier vide." }, 400);
   if (address.length < 5) return json({ success: false, message: "Adresse invalide." }, 400);
   const cfg = await getGlobalConfig(env);
-  const minOrder = zone === "loin" ? cfg.minOrderLoin : cfg.minOrderProche;
-  if (subtotal < minOrder) return json({ success: false, message: "Montant inférieur au minimum (" + (zone === "loin" ? "loin" : "proche") + ") de " + minOrder + " FC." }, 400);
-  const profileRow = await env.DB.prepare("SELECT points, name, phone FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
-  const plafond = getTier(profileRow?.points || 0).plafond;
-  if (subtotal > plafond) return json({ success: false, message: "Plafond dépassé." }, 400);
   const household = await getHouseholdForClient(env, user.id);
+  const zone = household && household.zone === "proche" ? "proche" : "loin";
+  const minOrder = zone === "proche" ? cfg.minOrderProche : cfg.minOrderLoin;
+  if (subtotal < minOrder) return json({ success: false, message: "Montant inférieur au minimum (" + (zone === "proche" ? "proche" : "loin") + ") de " + minOrder + " FC." }, 400);
+  if (subtotal > ORDER_CEILING) return json({ success: false, message: "Plafond dépassé (" + ORDER_CEILING + " FC)." }, 400);
+  const profileRow = await env.DB.prepare("SELECT points, name, phone FROM users WHERE id = ? LIMIT 1").bind(user.id).first();
   const delivery = cfg.deliveryPromo ?? DELIVERY_PROMO;
   const total = Math.max(0, subtotal) + delivery;
   const orderId = crypto.randomUUID(), orderCode = genOrderCode(), deliveryCode = genDeliveryCode(), now = Math.floor(Date.now() / 1000);
@@ -399,7 +410,7 @@ async function createOrder(request, env) {
   `).bind(
     orderId, user.id, profileRow?.name || "", profileRow?.phone || "", orderCode, deliveryCode,
     JSON.stringify(items), subtotal, delivery, total, address, points,
-    cfg.discountRate, 1, "free", now + 600, now,
+    cfg.discountRate, 1, "standard", now + 600, now,
     household?.id || null, household?.code || null,
     household?.latitude || null, household?.longitude || null, household?.landmark || null,
     zone
@@ -425,7 +436,7 @@ async function listOrders(request, env) {
   const rows = await env.DB.prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
   const list = (rows.results || []).map(o => {
     let items = []; try { items = o.items ? JSON.parse(o.items) : []; } catch {}
-    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, editableUntil: o.editable_until ? new Date(o.editable_until * 1000).toISOString() : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, householdLandmark: o.delivery_landmark || null, zone: o.zone || "proche" };
+    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, editableUntil: o.editable_until ? new Date(o.editable_until * 1000).toISOString() : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, householdLandmark: o.delivery_landmark || null, zone: o.zone || "loin" };
   });
   return json({ success: true, orders: list });
 }
@@ -442,9 +453,11 @@ async function updateOrder(request, env, orderId) {
   if (!items.length) return json({ success: false, message: "Panier vide." }, 400);
   if (address.length < 5) return json({ success: false, message: "Adresse invalide." }, 400);
   const cfg = await getGlobalConfig(env);
-  const zone = (body.zone === "loin" || body.zone === "proche") ? body.zone : (existing.zone || "proche");
-  const minOrder = zone === "loin" ? cfg.minOrderLoin : cfg.minOrderProche;
-  if (subtotal < minOrder) return json({ success: false, message: "Montant inférieur au minimum " + (zone === "loin" ? "loin" : "proche") + " de " + minOrder + " FC." }, 400);
+  const household = await getHouseholdForClient(env, user.id);
+  const zone = household && household.zone === "proche" ? "proche" : "loin";
+  const minOrder = zone === "proche" ? cfg.minOrderProche : cfg.minOrderLoin;
+  if (subtotal < minOrder) return json({ success: false, message: "Montant inférieur au minimum " + (zone === "proche" ? "proche" : "loin") + " de " + minOrder + " FC." }, 400);
+  if (subtotal > ORDER_CEILING) return json({ success: false, message: "Plafond dépassé (" + ORDER_CEILING + " FC)." }, 400);
   await env.DB.prepare("UPDATE orders SET items = ?, subtotal = ?, delivery = ?, total = ?, address = ?, zone = ?, updated_at = ? WHERE id = ?").bind(JSON.stringify(items), subtotal, delivery, total, address, zone, Math.floor(Date.now() / 1000), orderId).run();
   await syncBroadcast(env, {
     type: "order_updated",
@@ -549,7 +562,7 @@ async function staffOrders(request, env) {
   else { const start = new Date(); start.setHours(0, 0, 0, 0); rows = await env.DB.prepare("SELECT * FROM orders WHERE created_at >= ? ORDER BY created_at DESC LIMIT 200").bind(Math.floor(start.getTime() / 1000)).all(); }
   const list = (rows.results || []).map(o => {
     let items = []; try { items = o.items ? JSON.parse(o.items) : []; } catch {}
-    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, addressAvenue: o.address_avenue || null, addressNumber: o.address_number || null, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveryCodeAttempts: o.delivery_code_attempts || 0, tourneeId: o.tournee_id, tourneeCode: o.tournee_code, tourneeOrdre: o.tournee_ordre, approvisionneurName: o.approvisionneur_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, deliveryLatitude: o.delivery_latitude || null, deliveryLongitude: o.delivery_longitude || null, deliveryLandmark: o.delivery_landmark || null, zone: o.zone || "proche" };
+    return { id: o.id, userId: o.user_id, userName: o.user_name, userPhone: o.user_phone, orderCode: o.order_code, deliveryCode: o.delivery_code, items, subtotal: o.subtotal, delivery: o.delivery, total: o.total, address: o.address, addressAvenue: o.address_avenue || null, addressNumber: o.address_number || null, status: o.status, points: o.points, discountRate: o.discount_rate, deliveryPromo: !!o.delivery_promo, deliverySlot: o.delivery_slot, deliveryUserName: o.delivery_user_name || null, deliveryCodeAttempts: o.delivery_code_attempts || 0, tourneeId: o.tournee_id, tourneeCode: o.tournee_code, tourneeOrdre: o.tournee_ordre, approvisionneurName: o.approvisionneur_name || null, deliveredAt: o.delivered_at ? { seconds: o.delivered_at } : null, createdAt: o.created_at ? { seconds: o.created_at } : null, householdId: o.household_id || null, householdCode: o.household_code || null, deliveryLatitude: o.delivery_latitude || null, deliveryLongitude: o.delivery_longitude || null, deliveryLandmark: o.delivery_landmark || null, zone: o.zone || "loin" };
   });
   return json({ success: true, orders: list });
 }
@@ -618,14 +631,15 @@ async function staffValidateCode(request, env, id) {
       const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
       householdId = crypto.randomUUID();
       await env.DB.prepare(`
-        INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'livraison', ?)
+        INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, zone)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'livraison', ?, ?)
       `).bind(
         householdId, codeGen.code, avenue, codeGen.slug,
         Number(nh.latitude) || null, Number(nh.longitude) || null, String(nh.landmark || "").trim() || null,
         String(nh.headName || o.user_name || "").trim() || null,
         String(nh.headPhone || o.user_phone || "").trim() || null,
-        u.id, profileRow.name || "", now
+        u.id, profileRow.name || "", now,
+        nh.zone === "proche" ? "proche" : "loin"
       ).run();
       householdCode = codeGen.code;
       deliveryLatitude = Number(nh.latitude) || null;
@@ -998,6 +1012,7 @@ async function staffHouseholds(request, env) {
       latitude: h.latitude, longitude: h.longitude, landmark: h.landmark || null,
       headName: h.head_name, headPhone: h.head_phone, androidCount: h.android_count || 0,
       prospecteurId: h.prospecteur_id, prospecteurName: h.prospecteur_name, source: h.source,
+      zone: h.zone === "proche" ? "proche" : "loin",
       memberCount: m?.n || 0,
       createdAt: h.created_at ? { seconds: h.created_at } : null,
       updatedAt: h.updated_at ? { seconds: h.updated_at } : null
@@ -1014,23 +1029,23 @@ async function staffCreateHousehold(request, env) {
   let body; try { body = await request.json(); } catch { return json({ success: false, message: "Données invalides." }, 400); }
   const avenue = String(body.avenue || "").trim();
   if (!avenue) return json({ success: false, message: "Avenue requise." }, 400);
+  const zone = body.zone === "proche" ? "proche" : "loin";
   const now = Math.floor(Date.now() / 1000);
   const slugUsed = {};
   const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
   const id = crypto.randomUUID();
   await env.DB.prepare(`
-    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, zone)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)
   `).bind(
     id, codeGen.code, avenue, codeGen.slug,
     Number(body.latitude) || null, Number(body.longitude) || null,
     String(body.landmark || "").trim() || null,
     String(body.headName || "").trim() || null,
     String(body.headPhone || "").trim() || null,
-    Number(body.androidCount) || 0,
     profileRow.id, profileRow.name || "",
     body.source || (STAFF_ROLES.includes(profileRow.role) && profileRow.role !== "gerant" ? "prospection" : "gerant"),
-    now
+    now, zone
   ).run();
   const persons = Array.isArray(body.persons) ? body.persons : [];
   for (const p of persons) {
@@ -1057,7 +1072,7 @@ async function staffUpdateHousehold(request, env, id) {
   if (body.landmark !== undefined) set("landmark", String(body.landmark || "").trim() || null);
   if (body.headName !== undefined) set("head_name", String(body.headName || "").trim() || null);
   if (body.headPhone !== undefined) set("head_phone", String(body.headPhone || "").trim() || null);
-  if (body.androidCount !== undefined) set("android_count", Number(body.androidCount) || 0);
+  if (body.zone !== undefined) set("zone", body.zone === "proche" ? "proche" : "loin");
   if (!updates.length) return json({ success: false, message: "Rien à modifier." }, 400);
   set("updated_at", Math.floor(Date.now() / 1000));
   values.push(id);
@@ -1111,13 +1126,13 @@ async function staffHouseholdLookup(request, env) {
   const households = [];
   for (const row of (found.results || [])) {
     const h = await getHouseholdFull(env, row.household_id);
-    if (h) households.push({ id: h.id, code: h.code, avenue: h.avenue, landmark: h.landmark, headName: h.headName, memberCount: h.memberCount });
+    if (h) households.push({ id: h.id, code: h.code, avenue: h.avenue, landmark: h.landmark, headName: h.headName, memberCount: h.memberCount, zone: h.zone });
   }
   if (!households.length) {
     const hDirect = await env.DB.prepare(`SELECT id FROM households WHERE head_phone IN (${ph}) LIMIT 5`).bind(...arr).all();
     for (const row of (hDirect.results || [])) {
       const h = await getHouseholdFull(env, row.id);
-      if (h) households.push({ id: h.id, code: h.code, avenue: h.avenue, landmark: h.landmark, headName: h.headName, memberCount: h.memberCount });
+      if (h) households.push({ id: h.id, code: h.code, avenue: h.avenue, landmark: h.landmark, headName: h.headName, memberCount: h.memberCount, zone: h.zone });
     }
   }
   return json({ success: true, households });
@@ -1203,19 +1218,20 @@ async function staffCreateHouseholdFromClient(request, env, clientId) {
   let body; try { body = await request.json(); } catch { body = {}; }
   const avenue = String(body.avenue || "").trim();
   if (!avenue) return json({ success: false, message: "Avenue requise." }, 400);
+  const zone = body.zone === "proche" ? "proche" : "loin";
   const now = Math.floor(Date.now() / 1000);
   const slugUsed = {};
   const codeGen = await generateHouseholdCode(env, avenue, slugUsed);
   const id = crypto.randomUUID();
   await env.DB.prepare(`
-    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'gerant', ?)
+    INSERT INTO households (id, code, avenue, avenue_slug, latitude, longitude, landmark, head_name, head_phone, android_count, prospecteur_id, prospecteur_name, source, created_at, zone)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'gerant', ?, ?)
   `).bind(
     id, codeGen.code, avenue, codeGen.slug,
     Number(body.latitude) || null, Number(body.longitude) || null,
     String(body.landmark || "").trim() || null,
     client.name || client.first_name || "", client.phone || "",
-    profileRow.id, profileRow.name || "", now
+    profileRow.id, profileRow.name || "", now, zone
   ).run();
   await env.DB.prepare("INSERT INTO persons (id, household_id, client_id, name, phone, role, source, linked_by, created_at) VALUES (?, ?, ?, ?, ?, 'chef', 'manuel_gerant', ?, ?)")
     .bind(crypto.randomUUID(), id, clientId, client.name || client.first_name || "", client.phone || "", profileRow.id, now).run();

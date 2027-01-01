@@ -820,11 +820,9 @@ let CONFIG = {
   min_order: 10000,
   min_order_proche: 3000,
   min_order_loin: 10000,
-  delivery_promo: 0,
+  delivery_promo: 2000,
   discount_rate: .10,
   max_code_attempts: 3,
-  commission_fournisseur: 0,
-  camp_rate_usd: 5,
   whatsapp_service: "243845048412",
   ia_max_len: 500,
   order_collapse_ms: 300000,
@@ -891,7 +889,7 @@ let TRANSLATIONS = {
     offline_bar: "Hors ligne — reconnexion automatique...",
     search_ph: "Rechercher un produit...",
     all_products: "Tous les produits",
-    all_products_sub: "Remise 10% · Livraison gratuite",
+    all_products_sub: "Remise 10% · Livraison 2 000 FC",
     no_product: "Aucun produit trouvé",
     my_orders: "Mes commandes",
     profile: "PROFIL",
@@ -961,14 +959,10 @@ let TRANSLATIONS = {
     addr_hint: "Précisez votre avenue, quartier et référence.",
     addr_ph: "Av. Kasavubu, quartier... référence",
     tag_promo: "PROMO",
-    delivery_free: "Gratuite",
+    delivery_free: "2 000 FC",
     tag_auto: "Auto",
     tag_manual: "Manuel",
     tag_ready: "Prêt",
-    zone_proche: "Proche",
-    zone_loin: "Loin",
-    zone_proche_hint: "Minimum {x} FC",
-    zone_loin_hint: "Minimum {x} FC",
     sending: "Envoi...",
     order_error: "Commande impossible",
     logout_confirm_title: "Se déconnecter ?",
@@ -984,7 +978,7 @@ let TRANSLATIONS = {
     trust_1: "Paiement",
     trust_1_sub: "à la livraison",
     trust_2: "Livraison",
-    trust_2_sub: "gratuite",
+    trust_2_sub: "2 000 FC",
     trust_3: "Assistance",
     trust_3_sub: "24/7",
     status_preparing: "Commande reçue",
@@ -1013,7 +1007,7 @@ let TRANSLATIONS = {
     offline_bar: "Offline — auto-reconnecting...",
     search_ph: "Search a product...",
     all_products: "All products",
-    all_products_sub: "10% discount · Free delivery",
+    all_products_sub: "10% discount · Delivery 2,000 FC",
     no_product: "No product found",
     my_orders: "My orders",
     profile: "PROFILE",
@@ -1083,14 +1077,10 @@ let TRANSLATIONS = {
     addr_hint: "Specify your avenue, neighborhood and landmark.",
     addr_ph: "Av. Kasavubu, neighborhood... landmark",
     tag_promo: "PROMO",
-    delivery_free: "Free",
+    delivery_free: "2,000 FC",
     tag_auto: "Auto",
     tag_manual: "Manual",
     tag_ready: "Ready",
-    zone_proche: "Close",
-    zone_loin: "Far",
-    zone_proche_hint: "Minimum {x} FC",
-    zone_loin_hint: "Minimum {x} FC",
     sending: "Sending...",
     order_error: "Order failed",
     logout_confirm_title: "Log out?",
@@ -1106,7 +1096,7 @@ let TRANSLATIONS = {
     trust_1: "Payment",
     trust_1_sub: "on delivery",
     trust_2: "Delivery",
-    trust_2_sub: "free",
+    trust_2_sub: "2,000 FC",
     trust_3: "Support",
     trust_3_sub: "24/7",
     status_preparing: "Order received",
@@ -1135,7 +1125,7 @@ let TRANSLATIONS = {
     offline_bar: "Ozali na internet te — ezali kozonga...",
     search_ph: "Luka biloko...",
     all_products: "Biloko nyonso",
-    all_products_sub: "Remise 10% · Bokaboli ofele",
+    all_products_sub: "Remise 10% · Bokaboli 2 000 FC",
     no_product: "Biloko ekutani te",
     my_orders: "Ba commandes na ngai",
     profile: "PROFIL",
@@ -1205,14 +1195,10 @@ let TRANSLATIONS = {
     addr_hint: "Lakisa avenue, quartier mpe référence na yo.",
     addr_ph: "Av. Kasavubu, quartier... référence",
     tag_promo: "PROMO",
-    delivery_free: "Ofele",
+    delivery_free: "2 000 FC",
     tag_auto: "Auto",
     tag_manual: "Manuel",
     tag_ready: "Prêt",
-    zone_proche: "Proche",
-    zone_loin: "Loin",
-    zone_proche_hint: "Minimum {x} FC",
-    zone_loin_hint: "Minimum {x} FC",
     sending: "Ezali kotinda...",
     order_error: "Commande ekoki te",
     logout_confirm_title: "Kobima ?",
@@ -1228,7 +1214,7 @@ let TRANSLATIONS = {
     trust_1: "Kofuta",
     trust_1_sub: "na bokaboli",
     trust_2: "Bokaboli",
-    trust_2_sub: "ofele",
+    trust_2_sub: "2 000 FC",
     trust_3: "Lisungi",
     trust_3_sub: "24/7",
     status_preparing: "Commande ezwami",
@@ -1257,7 +1243,7 @@ let TRANSLATIONS = {
     offline_bar: "Hakuna mtandao — inaunganisha tena...",
     search_ph: "Tafuta bidhaa...",
     all_products: "Bidhaa zote",
-    all_products_sub: "Punguzo 10% · Usafirishaji bure",
+    all_products_sub: "Punguzo 10% · Usafirishaji 2,000 FC",
     no_product: "Hakuna bidhaa",
     my_orders: "Oda zangu",
     profile: "WASIFU",
@@ -1327,14 +1313,10 @@ let TRANSLATIONS = {
     addr_hint: "Eleza barabara, mtaa na alama.",
     addr_ph: "Av. Kasavubu, mtaa... alama",
     tag_promo: "PROMO",
-    delivery_free: "Bure",
+    delivery_free: "2,000 FC",
     tag_auto: "Auto",
     tag_manual: "Manual",
     tag_ready: "Tayari",
-    zone_proche: "Karibu",
-    zone_loin: "Mbali",
-    zone_proche_hint: "Kiwango {x} FC",
-    zone_loin_hint: "Kiwango {x} FC",
     sending: "Inatuma...",
     order_error: "Oda imeshindikana",
     logout_confirm_title: "Toka?",
@@ -1350,7 +1332,7 @@ let TRANSLATIONS = {
     trust_1: "Malipo",
     trust_1_sub: "wakati wa kufikisha",
     trust_2: "Usafirishaji",
-    trust_2_sub: "bure",
+    trust_2_sub: "2,000 FC",
     trust_3: "Msaada",
     trust_3_sub: "24/7",
     status_preparing: "Oda imepokelewa",
@@ -1626,12 +1608,13 @@ const state = {
   cat: "all", search: "", cartStep: 1, visibleCount: 6,
   loading: true, loadingOrders: true, editing: null, lastAddr: "",
   expandedOrders: new Set(), householdAddressDirty: false, householdAddress: "",
-  zone: "proche", minOrderProche: 3000, minOrderLoin: 10000
+  zone: "loin", minOrderProche: 3000, minOrderLoin: 10000
 };
 const WM_BASE = "https://florygesco.github.io/flyora-im/", PRODUCTS_JSON = WM_BASE + "products.json";
-const IMG_DB_NAME = "rapido_img_db", IMG_STORE = "images", IMG_CACHE_TTL = 86400000;
+const IMG_DB_NAME = "rapido_img_db_v2", IMG_STORE = "images", IMG_CACHE_TTL = 30 * 86400000;
 let __imgDB = null;
 const __blobURLs = new Map();
+const __imgInflight = new Map();
 function openImgDB() {
   return new Promise((resolve, reject) => {
     if (__imgDB) return resolve(__imgDB);
@@ -1702,20 +1685,39 @@ function getCachedImageURLSync(url) { return __blobURLs.get(url) || null; }
 async function fetchAndCacheImage(url) {
   if (!url) return null;
   if (__blobURLs.has(url)) return __blobURLs.get(url);
-  const cached = await imgCacheGet(url);
-  if (cached) { const b = URL.createObjectURL(cached); __blobURLs.set(url, b); return b; }
-  try {
-    const r = await fetch(url, { mode: "cors" });
-    if (!r.ok) return null;
-    const blob = await r.blob();
-    await imgCacheSet(url, blob);
-    const b = URL.createObjectURL(blob);
-    __blobURLs.set(url, b);
-    return b;
-  } catch { return null; }
+  if (__imgInflight.has(url)) return __imgInflight.get(url);
+  const p = (async () => {
+    const cached = await imgCacheGet(url);
+    if (cached) { const b = URL.createObjectURL(cached); __blobURLs.set(url, b); return b; }
+    try {
+      let r = await fetch(url, { mode: "cors", cache: "force-cache" });
+      if (!r.ok) r = await fetch(url, { mode: "no-cors", cache: "force-cache" });
+      if (!r || (!r.ok && r.type !== "opaque")) return null;
+      const blob = await r.blob();
+      await imgCacheSet(url, blob);
+      const b = URL.createObjectURL(blob);
+      __blobURLs.set(url, b);
+      return b;
+    } catch { return null; }
+  })();
+  __imgInflight.set(url, p);
+  try { return await p; } finally { __imgInflight.delete(url); }
 }
 imgCacheCleanup();
 setInterval(imgCacheCleanup, 60 * 60 * 1000);
+async function preloadImagesFor(list) {
+  const urls = list.map(p => p.image).filter(Boolean);
+  const toFetch = urls.filter(u => !__blobURLs.has(u));
+  for (let i = 0; i < toFetch.length; i += 6) {
+    const chunk = toFetch.slice(i, i + 6);
+    await Promise.allSettled(chunk.map(u => fetchAndCacheImage(u)));
+  }
+  document.querySelectorAll("img[data-src]").forEach(img => {
+    const u = img.dataset.src;
+    const b = __blobURLs.get(u);
+    if (b) { img.src = b; img.removeAttribute("data-src"); }
+  });
+}
 async function fetchWithRetry(url, opts = {}, cfg = {}) {
   const timeout = cfg.timeout ?? 4000, retries = cfg.retries ?? 2;
   for (let i = 0; i <= retries; i++) {
@@ -1773,8 +1775,8 @@ function getHouseholdAutoAddress() {
 }
 function getHouseholdZone() {
   const h = getHousehold();
-  if (!h) return "proche";
-  return h.zone === "loin" ? "loin" : "proche";
+  if (!h) return "loin";
+  return h.zone === "proche" ? "proche" : "loin";
 }
 function toast(ttl, m) {
   const w = $("toastWrap"), e = document.createElement("div");
@@ -1826,7 +1828,7 @@ function getImgObserver() {
       img.src = url; img.removeAttribute("data-src");
       fetchAndCacheImage(url).then(b => { if (b && img.isConnected) img.src = b; });
     }
-  }, { root: $("mainScroll"), rootMargin: "200px 0px" });
+  }, { root: $("mainScroll"), rootMargin: "400px 0px" });
   return __imgObserver;
 }
 function observeImages() {
@@ -1840,6 +1842,7 @@ async function loadProducts() {
     const list = Array.isArray(d) ? d : (d.products || d.items || []);
     state.products = list.map(normalizeProduct).filter(Boolean).filter(p => p.published);
     if (!state.loading) { renderChips(); renderShop(); }
+    preloadImagesFor(state.products.slice(0, 8));
   } catch { state.products = []; }
 }
 async function loadOrders() {
@@ -1881,6 +1884,7 @@ async function loadProfile() {
       state.profile = { ...(state.profile || {}), ...d };
       if (typeof d.minOrderProche === "number") state.minOrderProche = d.minOrderProche;
       if (typeof d.minOrderLoin === "number") state.minOrderLoin = d.minOrderLoin;
+      if (typeof d.deliveryPromo === "number") CONFIG.delivery_promo = d.deliveryPromo;
     }
   } catch {}
 }
@@ -1924,6 +1928,11 @@ function renderShop() {
     return `<div class="card" data-id="${esc(p.id)}" style="display:none"><div class="card-img" style="${bg}"><img data-src="${esc(p.image)}" decoding="async" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('no-img')"></div><div class="card-body"><div class="card-name">${esc(p.name)}</div><div class="card-foot"><div class="card-prices"><div class="card-price">${fmt(price)} FC</div><div class="card-subline">${old > price ? `<span class="card-old">${fmt(old)} FC</span><span class="card-sep"></span>` : ""}<span class="card-unit">/ ${esc(unit)}</span></div></div><button class="card-add ${inAll ? "added" : ""}" data-add="${esc(p.id)}" ${out ? "disabled" : ""} aria-label="Ajouter au panier">${ico(out ? "i-x" : inAll ? "i-check" : "i-cart")}</button></div></div></div>`;
   }).join("");
   $("cards").innerHTML = h;
+  document.querySelectorAll("img[data-src]").forEach(img => {
+    const u = img.dataset.src;
+    const b = __blobURLs.get(u);
+    if (b) { img.src = b; img.removeAttribute("data-src"); }
+  });
   $("cards").querySelectorAll(".card").forEach(e => { e.onclick = ev => { ev.target.closest("[data-add]") || openProductModal(e.dataset.id); }; });
   $("cards").querySelectorAll("[data-add]").forEach(b => {
     b.onclick = e => {
@@ -2119,7 +2128,7 @@ function renderCart() {
   state.zone = getHouseholdZone();
   const sub = cartTotal(),
     minOrder = state.zone === "loin" ? state.minOrderLoin : state.minOrderProche,
-    del = CONFIG.delivery_promo ?? 0,
+    del = Number(CONFIG.delivery_promo) || 0,
     total = Math.max(0, sub) + del,
     low = sub < minOrder, ed = !!state.editing;
   const autoAddr = getHouseholdAutoAddress();
@@ -2152,7 +2161,7 @@ function renderCart() {
       : addrIsAuto
         ? `<span class="auto-tag">${t("tag_auto")}</span>`
         : `<span class="auto-tag manual">${t("tag_manual")}</span>`;
-  b.innerHTML = `<div class="del-addr ${addrReady ? "ready" : ""}"><svg class="del-addr-pin-bg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b162b"/></svg><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>${t("address")}</b>${addrTag}</div><div class="del-addr-field"><span class="home-ic ico"><svg><use href="#i-home"/></svg></span><textarea id="addrInput" rows="1" placeholder="${esc(t("addr_ph"))}" ${addrLocked ? "readonly" : ""} style="${addrLocked ? "opacity:.9;cursor:not-allowed" : ""}">${esc(addr)}</textarea>${addrLocked ? "" : `<button type="button" class="edit-btn" id="addrEditBtn" aria-label="Modifier adresse">${ico("i-edit")}</button>`}</div><small><span class="info-ic">i</span>${hasHousehold ? t("addr_household_auto") : t("addr_hint")}</small></div><div class="del-sum"><h4>${ico("i-file")}${t("order_summary")}</h4><div class="r"><span class="l">${ico("i-cart")} ${t("subtotal")}</span><b>${fmt(sub)} FC</b></div><div class="r"><span class="l">${ico("i-truck")} ${t("delivery_promo")}<span class="promo-tag">${t("tag_promo")}</span></span><b>${t("delivery_free")}</b></div><div class="total"><span>${ico("i-wallet")}${t("total_pay")}</span><b>${fmt(total)} FC</b></div></div>${mb}`;
+  b.innerHTML = `<div class="del-addr ${addrReady ? "ready" : ""}"><svg class="del-addr-pin-bg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="#0b162b"/></svg><div class="del-addr-top"><span class="ic">${ico("i-pin")}</span><b>${t("address")}</b>${addrTag}</div><div class="del-addr-field"><span class="home-ic ico"><svg><use href="#i-home"/></svg></span><textarea id="addrInput" rows="1" placeholder="${esc(t("addr_ph"))}" ${addrLocked ? "readonly" : ""} style="${addrLocked ? "opacity:.9;cursor:not-allowed" : ""}">${esc(addr)}</textarea>${addrLocked ? "" : `<button type="button" class="edit-btn" id="addrEditBtn" aria-label="Modifier adresse">${ico("i-edit")}</button>`}</div><small><span class="info-ic">i</span>${hasHousehold ? t("addr_household_auto") : t("addr_hint")}</small></div><div class="del-sum"><h4>${ico("i-file")}${t("order_summary")}</h4><div class="r"><span class="l">${ico("i-cart")} ${t("subtotal")}</span><b>${fmt(sub)} FC</b></div><div class="r"><span class="l">${ico("i-truck")} ${t("delivery_promo")}<span class="promo-tag">${t("tag_promo")}</span></span><b>${fmt(del)} FC</b></div><div class="total"><span>${ico("i-wallet")}${t("total_pay")}</span><b>${fmt(total)} FC</b></div></div>${mb}`;
   const upd = () => {
     const v = ($("addrInput")?.value || "").trim(), ok = v.length >= 5, can = !low && ok, btn = $("orderBtn");
     if (!btn) return;
@@ -2194,7 +2203,7 @@ async function submitOrder(isEdit = false) {
   state.zone = getHouseholdZone();
   const sub = cartTotal(),
     minOrder = state.zone === "loin" ? state.minOrderLoin : state.minOrderProche,
-    del = CONFIG.delivery_promo ?? 0,
+    del = Number(CONFIG.delivery_promo) || 0,
     total = sub + del, points = Math.floor(sub / 1000),
     household = getHousehold();
   if (sub < minOrder) { toast(tm("toast_min_order"), tm("toast_min_order_sub", { x: fmt(minOrder - sub), y: fmt(minOrder) })); return; }
@@ -2215,7 +2224,7 @@ async function submitOrder(isEdit = false) {
     const payload = {
       items, subtotal: sub, delivery: del, total, address: addr, points,
       deliveryPromo: true,
-      deliverySlot: "free",
+      deliverySlot: "standard",
       householdId: household?.id || null,
       zone: state.zone
     };
@@ -2294,7 +2303,7 @@ function renderPromoBanner() {
     return;
   }
   el.className = "promo-banner";
-  el.innerHTML = `<div class="promo-banner-left"><b>-10%</b><small>PROMO</small></div><div class="promo-banner-mid"><div class="promo-line1">Livraison <em>GRATUITE</em></div><div class="promo-line2">Remise <em>10%</em> sur tous les produits</div><span class="promo-golf"><span class="ico pin-ic"><svg><use href="#i-pin"/></svg></span>à GOLF KARAVIA</span></div><div class="promo-banner-right"><span class="ico promo-cart-ic"><svg><use href="#i-cart"/></svg></span><div class="promo-zero">0 FC<small>LIVRAISON</small></div></div>`;
+  el.innerHTML = `<div class="promo-banner-left"><b>-10%</b><small>PROMO</small></div><div class="promo-banner-mid"><div class="promo-line1">Livraison <em>${fmt(CONFIG.delivery_promo || 2000)} FC</em></div><div class="promo-line2">Remise <em>10%</em> sur tous les produits</div><span class="promo-golf"><span class="ico pin-ic"><svg><use href="#i-pin"/></svg></span>à GOLF KARAVIA</span></div><div class="promo-banner-right"><span class="ico promo-cart-ic"><svg><use href="#i-cart"/></svg></span><div class="promo-zero">${fmt(CONFIG.delivery_promo || 2000)} FC<small>LIVRAISON</small></div></div>`;
 }
 setInterval(() => { renderPromoBanner(); }, 30000);
 function renderOrders() {
@@ -2522,6 +2531,7 @@ $("mainScroll").addEventListener("scroll", () => {
     const el = $("mainScroll");
     if (el.scrollTop + el.clientHeight >= el.scrollHeight - 200) {
       __scrollLock = true; state.visibleCount += 6; filterShop();
+      preloadImagesFor(state.products.slice(state.visibleCount - 6, state.visibleCount + 8));
       setTimeout(() => { __scrollLock = false; }, 250);
     }
   }, 60);
@@ -2856,7 +2866,9 @@ function __syncHandle(ev) {
       if (ev.config) {
         if (typeof ev.config.minOrderProche === "number") state.minOrderProche = ev.config.minOrderProche;
         if (typeof ev.config.minOrderLoin === "number") state.minOrderLoin = ev.config.minOrderLoin;
+        if (typeof ev.config.deliveryPromo === "number") CONFIG.delivery_promo = ev.config.deliveryPromo;
         if ($("cartFull").classList.contains("on") && state.cartStep === 2) renderCart();
+        renderPromoBanner();
       }
       break;
   }
